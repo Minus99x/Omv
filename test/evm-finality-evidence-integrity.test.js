@@ -99,23 +99,31 @@ test('rehashing forged receipt canonicality or method cannot bypass the XDC evid
   }
 });
 
-test('Sepolia confirmation count remains chain-policy-bound with canonical receipt check', () => {
+test('Sepolia requires finalized-tag evidence and rejects confirmation-only history', () => {
   const a = args('ethereum:sepolia');
-  const evidence = createEvmBlockFinalityEvidence({
-    ...a, finalizedBlock: null, latestBlock: { number: '0x2b', hash: FINALIZED_HASH }
-  });
-  assert.equal(evidence.method, 'confirmations');
-  assert.equal(evidence.finality.confirmations, '2');
-  assert.equal(evmFinalityMatchesProof(evidence, a.proof, {
-    networkId: 'ethereum:sepolia', kind: 'native-recovery'
-  }), true);
-  const alteredCount = rehash(evidence, { finality: { ...evidence.finality, confirmations: '3' } });
-  assert.equal(evmFinalityMatchesProof(alteredCount, a.proof, {
-    networkId: 'ethereum:sepolia', kind: 'native-recovery'
-  }), false);
+  const options = { networkId: a.networkId, kind: 'native-recovery' };
+  const evidence = createEvmBlockFinalityEvidence(a);
+  assert.equal(evidence.method, 'finalized-tag');
+  assert.equal(evmFinalityMatchesProof(evidence, a.proof, options), true);
+  for (const number of ['0x2b', '0xffff']) {
+    assert.throws(() => createEvmBlockFinalityEvidence({
+      ...a, finalizedBlock: null, latestBlock: { number, hash: FINALIZED_HASH }
+    }), /requires evidence from the finalized block tag/);
+  }
+  const legacy = rehash(evidence, { method: 'confirmations', finality: {
+    finalizedBlockNumber: null, finalizedBlockHash: null,
+    headBlockNumber: '43', confirmations: '2', requiredConfirmations: 2
+  }});
+  assert.equal(evmFinalityMatchesProof(legacy, a.proof, options), false);
   assert.throws(() => createEvmBlockFinalityEvidence({
-    ...a, finalizedBlock: null, latestBlock: { number: '0x2a', hash: RECEIPT_HASH }
-  }), /fewer than 2/);
+    ...a, finalizedBlock: { number: '0x29', hash: FINALIZED_HASH }
+  }), /newer than the finalized chain head/);
+  assert.throws(() => createEvmBlockFinalityEvidence({
+    ...a, receiptBlock: { number: '0x2a', hash: WRONG_HASH }
+  }), /not bound to the observed canonical block/);
+  assert.throws(() => createEvmBlockFinalityEvidence({
+    ...a, finalizedBlock: { number: '0x2a', hash: WRONG_HASH }
+  }), /Finalized head hash contradicts/);
 });
 
 test('finality verifier rejects evidence bound to another network, recovery proof, or recovery kind', () => {

@@ -57,7 +57,7 @@ export const CHAIN_MATURITY_PROFILES = Object.freeze({
       'evidence-export': Object.freeze({ passed: true, level: 'offline-test', refs: ref('0.6.49:STELLAR_NATIVE_RECOVERY_EXECUTION') })
     }),
     notes: ref(
-      'Pinned @stellar/stellar-sdk 17.1.0 execution is verified offline.',
+      'Pinned @stellar/stellar-sdk 17.4.0; unsigned recovery construction is verified offline.',
       '2026-10-12: Disposable-account public Stellar Testnet recovered exactly 1.0000000 fake XLM via preAuthTx plus one contact extra-signer, with on-ledger setup 5165976 and recovery 5165980, observed finality, rescue credit and single-use signer consumption (GitHub Actions run 38330316217). This is a narrow real-network proof, not a complete lifecycle or audit.',
       '2026-10-12 independent two-guardian 2-of-2 public-Testnet recovery: owner setup ledger 5166913, heartbeat ledger 5166914, two early rejections, exact 1 fake XLM recovered in ledger 5166924, and consumed preAuthTx signer (Actions run 38336534794). This remains a bounded native 2-of-2 proof, not broad M-of-N support.',
       '2026-10-12 follow-up: public Testnet observed genuine tx_bad_minseq_age_or_gap rejection, owner-signed heartbeat (ledger 5166182), second post-heartbeat rejection of the same envelope and successful 1.0000000 fake-XLM rescue (ledger 5166192), verified single-use signer consumption (GitHub Actions run 38331699707). Does not prove all policy modes or production safety.',

@@ -2,7 +2,7 @@
 // Licenses require confirmation against the exact release before redistribution.
 const item = value => Object.freeze(value);
 export const UPSTREAM_REUSE_CATALOG = Object.freeze([
-  item({id:'stellar-sdk',packageName:'@stellar/stellar-sdk',pinned:'17.1.0',license:'Apache-2.0',decision:'already-integrated',ecosystem:'stellar',project:'https://github.com/stellar/js-stellar-sdk',seam:'src/chains/stellar/native-recovery.js',purpose:'Reuse official Stellar XDR and Horizon primitives'}),
+  item({id:'stellar-sdk',packageName:'@stellar/stellar-sdk',pinned:'17.4.0',license:'Apache-2.0',decision:'already-integrated',ecosystem:'stellar',project:'https://github.com/stellar/js-stellar-sdk',seam:'src/chains/stellar/native-recovery.js',purpose:'Reuse official Stellar XDR and Horizon primitives'}),
   item({id:'cardano-serialization',packageName:'@emurgo/cardano-serialization-lib-nodejs',pinned:'17.0.0',license:'verify-package-metadata',decision:'already-integrated',ecosystem:'cardano',project:'https://github.com/Emurgo/cardano-serialization-lib',seam:'src/chains/cardano/transaction-body.js',purpose:'Reuse serializing Cardano transactions and Plutus data'}),
   item({id:'noble-curves',packageName:'@noble/curves',pinned:'2.4.0',license:'MIT',decision:'already-integrated',ecosystem:'bitcoin',project:'https://github.com/paulmillr/noble-curves',seam:'src/chains/bitcoin/descriptor.js',purpose:'Reuse audited secp256k1 building blocks'}),
   item({id:'aiken',packageName:'@aiken-lang/aiken',pinned:'1.1.24',license:'Apache-2.0',decision:'already-integrated',ecosystem:'cardano',project:'https://github.com/aiken-lang/aiken',seam:'programs',purpose:'Keep existing Cardano validator toolchain'}),

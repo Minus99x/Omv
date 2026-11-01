@@ -95,7 +95,8 @@
     "cardano:preprod:ogmios:diagnose": "node scripts/cardano-preprod-ogmios-reconnect-diagnostic.js",
     "test:cardano-ogmios-transport": "node --test test/cardano-preprod-live-capture.test.js test/cardano-preprod-ogmios-reconnect-diagnostic-cli.test.js",
     "test:cardano-real-lifecycle": "node --test test/cardano-preprod-initialize-state-observation.test.js test/cardano-preprod-real-heartbeat-plan.test.js test/cardano-preprod-real-heartbeat.test.js test/cardano-preprod-real-approval.test.js test/cardano-preprod-real-execute.test.js test/cardano-preprod-active-state-observation.test.js test/cardano-preprod-inclusion-finality-evidence.test.js test/cardano-preprod-real-lifecycle-adversarial.test.js",
-    "ethereum:legacy:inspect": "node scripts/inspect-ethereum-sepolia-legacy-proof.js"
+    "ethereum:legacy:inspect": "node scripts/inspect-ethereum-sepolia-legacy-proof.js",
+    "test:preuse-unsigned": "node --test test/evm-finality-evidence-integrity.test.js test/evm-finality-quantity-boundaries.test.js test/evm-compatibility-finality-gate.test.js test/ci-workflow-chain-isolation.test.js test/preflight-finality.test.js test/static-path.test.js test/stellar-protocol30-unsigned.test.js test/upstream-reuse-catalog.test.js test/bitcoin-recovery-policy.test.js test/xrpl-native.test.js test/xrpl-native-composition.test.js test/xrpl-permission-delegation.test.js test/stellar-strkey.test.js test/core-invariant-hardening.test.js test/property-invariants.test.js"
   },
   "engines": {
     "node": ">=22.12"
@@ -104,10 +105,10 @@
     "@emurgo/cardano-serialization-lib-nodejs": "17.0.0",
     "@noble/curves": "2.4.0",
     "@noble/hashes": "2.4.0",
-    "@stellar/stellar-sdk": "17.1.0",
+    "@stellar/stellar-sdk": "17.4.0",
     "bs58": "6.0.0",
-    "xrpl": "4.6.0",
-    "ws": "8.22.0"
+    "ws": "8.22.0",
+    "xrpl": "4.6.0"
   },
   "devDependencies": {
     "@aiken-lang/aiken": "1.1.24"

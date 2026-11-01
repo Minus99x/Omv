@@ -1,7 +1,7 @@
 import { Account, Asset, Keypair, Operation, SignerKey, StrKey, TransactionBuilder } from '@stellar/stellar-sdk';
 
 const MAX_INT64 = 9223372036854775807n;
-const STELLAR_SDK_VERSION = '17.1.0';
+const STELLAR_SDK_VERSION = '17.4.0';
 const TESTNET_PASSPHRASE = 'Test SDF Network ; September 2015';
 
 function assertAccount(address, label) {

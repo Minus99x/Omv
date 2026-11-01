@@ -40,3 +40,22 @@ test('existing complete OmegaVault verification remains a required, unmasked CI 
   }
   assert.doesNotMatch(body, /^\s+continue-on-error:/m);
 });
+
+test('verification covers pull requests and audit branches without cross-branch cancellation', () => {
+  assert.match(workflow, /^  pull_request:/m);
+  assert.match(workflow, /'audit\/\*\*'/);
+  assert.ok(workflow.includes('github.event.pull_request.number || github.ref'));
+  assert.match(workflow, /permissions:\n  contents: read/);
+  assert.doesNotMatch(workflow, /pull_request_target:/);
+});
+
+test('unsigned security regressions and runtime advisory gate are independent', () => {
+  const body = jobBody('preuse-unsigned');
+  assert.doesNotMatch(body, /^\s+(needs|continue-on-error):/m);
+  for (const command of ['npm ci --ignore-scripts', 'npm run test:preuse-unsigned', 'npm audit --omit=dev --audit-level=high']) {
+    assert.ok(body.includes(command));
+  }
+  for (const match of workflow.matchAll(/uses: (actions\/(?:checkout|setup-node))@([^\s]+)/g)) {
+    assert.match(match[2], /^[a-f0-9]{40}$/);
+  }
+});
