@@ -110,9 +110,16 @@ test('Stellar reserve calculator treats signers and trustlines as subentries and
 
 test('Stellar classic-asset preflight rejects missing rescue trustline or insufficient capacity', () => {
   const asset = { code: 'USDC', issuer: G(6) };
-  const blocked = createClassicAssetPreflight({ asset, vaultTrustline: { exists: true }, rescueTrustline: { exists: false }, vaultBalance: '100', paymentAmount: '25' });
+  const blocked = createClassicAssetPreflight({ asset, vaultTrustline: { exists: true, authorized: true }, rescueTrustline: { exists: false }, vaultBalance: '100', paymentAmount: '25' });
   assert.equal(blocked.ready, false);
-  const ready = createClassicAssetPreflight({ asset, vaultTrustline: { exists: true }, rescueTrustline: { exists: true, authorized: true, limit: '1000', balance: '10' }, vaultBalance: '100', paymentAmount: '25' });
+  const unauthorizedVault = createClassicAssetPreflight({
+    asset, vaultTrustline: { exists: true, authorized: false },
+    rescueTrustline: { exists: true, authorized: true, limit: '1000', balance: '10' },
+    vaultBalance: '100', paymentAmount: '25'
+  });
+  assert.equal(unauthorizedVault.ready, false);
+  assert.ok(unauthorizedVault.errors.some(error => /vault trustline is not positively authorized/i.test(error)));
+  const ready = createClassicAssetPreflight({ asset, vaultTrustline: { exists: true, authorized: true }, rescueTrustline: { exists: true, authorized: true, limit: '1000', balance: '10' }, vaultBalance: '100', paymentAmount: '25' });
   assert.equal(ready.ready, true);
 });
 
@@ -630,7 +637,7 @@ test('Stellar recovery planner rejects coerced and imprecise transaction fee inp
 test('Stellar classic-asset preflight compares exact seven-decimal stroops and fails closed on missing capacity', () => {
   const asset={code:'USDC',issuer:G(6)};
   const args={
-    asset,vaultTrustline:{exists:true},
+    asset,vaultTrustline:{exists:true,authorized:true},
     rescueTrustline:{exists:true,authorized:true,limit:'0.0000002',balance:'0.0000001'},
     vaultBalance:'0.0000001',paymentAmount:'0.0000001'
   };
@@ -640,6 +647,8 @@ test('Stellar classic-asset preflight compares exact seven-decimal stroops and f
     {rescueTrustline:{exists:true,authorized:true}},
     {rescueTrustline:{exists:true,limit:'1',balance:'0'}},
     {rescueTrustline:{exists:'true',authorized:true,limit:'1',balance:'0'}},
+    {vaultTrustline:{exists:true,authorized:false}},
+    {vaultTrustline:{exists:true}},
     {vaultBalance:'0.0000000'},
     {paymentAmount:0.0000001},
     {paymentAmount:[0.0000001]},

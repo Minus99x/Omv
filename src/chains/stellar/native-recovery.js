@@ -431,6 +431,9 @@ export function createClassicAssetPreflight({ asset, vaultTrustline, rescueTrust
   if (normalized.type === 'native') throw new TypeError('Classic-asset preflight requires a non-native Stellar asset.');
   const errors = [];
   if (vaultTrustline?.exists !== true) errors.push('Vault trustline missing.');
+  if (vaultTrustline?.exists === true && vaultTrustline?.authorized !== true) {
+    errors.push('Vault trustline is not positively authorized for outbound recovery payments.');
+  }
   if (rescueTrustline?.exists !== true) errors.push('Rescue trustline missing.');
   if (rescueTrustline?.exists === true && rescueTrustline?.authorized !== true) {
     errors.push('Rescue trustline is not positively authorized by issuer.');
