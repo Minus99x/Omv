@@ -1,5 +1,6 @@
 // The local proof server has unauthenticated mutating test APIs.
-// Exposure beyond loopback is a conscious operator-only test exception.
+// Exposure beyond loopback requires an explicit secret, in addition to operator acknowledgement.
+import { validateOperatorToken } from './request-guard.js';
 export const UNSAFE_LAN_ACKNOWLEDGEMENT = 'I_ACCEPT_UNAUTHENTICATED_HTTP';
 
 export function isLoopbackBindHost(host) {
@@ -15,6 +16,9 @@ export function resolveServerBindHost(env = process.env) {
       + 'For trusted disposable test LAN use only, explicitly set '
       + 'OMEGAVAULT_ENABLE_UNSAFE_LAN=I_ACCEPT_UNAUTHENTICATED_HTTP. '
       + 'Never expose this test server to the internet or use it for real assets.');
+  }
+  if (!validateOperatorToken(env.OMEGAVAULT_OPERATOR_TOKEN)) {
+    throw new Error('Non-loopback binding requires OMEGAVAULT_OPERATOR_TOKEN with at least 32 random characters.');
   }
   return host;
 }
