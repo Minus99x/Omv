@@ -26,14 +26,14 @@ jobs:
     outputs:
       has_patch: ${{ steps.patch.outputs.has_patch }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: dev/0.6.60-reconcile-overnight-bitcoin
           persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
-          node-version: '22.12.0'
+          node-version: '22.23.4'
           cache: npm
 
       - name: Install pinned project dependencies
@@ -80,25 +80,28 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  validate-and-commit:
-    name: Validate and commit to dev only
+  validate:
+    name: Validate candidate with read-only token
     needs: engineer
     if: needs.engineer.outputs.has_patch == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
-      contents: write
+      contents: read
+    outputs:
+      validated_digest: ${{ steps.seal.outputs.digest }}
+      validated_base: ${{ steps.seal.outputs.base_sha }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: dev/0.6.60-reconcile-overnight-bitcoin
           persist-credentials: false
           # Preserve old blob objects for safe three-way reconciliation.
           fetch-depth: 0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
-          node-version: '22.12.0'
+          node-version: '22.23.4'
           cache: npm
 
       - uses: actions/download-artifact@v4
@@ -141,6 +144,78 @@ jobs:
           npm ci
           npm test
           npm run check
+
+      - name: Seal reviewed patch and exact base commit
+        id: seal
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --cached --check
+          git diff --cached --binary -- src/chains test > verified.patch
+          test -s verified.patch
+          echo "digest=$(sha256sum verified.patch | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "base_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: omegavault-verified-patch
+          path: verified.patch
+          if-no-files-found: error
+          retention-days: 7
+
+  commit:
+    name: Apply verified patch on clean write-only runner
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: dev/0.6.60-reconcile-overnight-bitcoin
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: omegavault-verified-patch
+
+      - name: Verify base, digest and permissible paths without executing candidate code
+        shell: bash
+        env:
+          EXPECTED_DIGEST: ${{ needs.validate.outputs.validated_digest }}
+          EXPECTED_BASE: ${{ needs.validate.outputs.validated_base }}
+        run: |
+          set -euo pipefail
+          test -s verified.patch
+          test -n "$EXPECTED_BASE"
+          test -n "$EXPECTED_DIGEST"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_BASE" || {
+            echo "::warning::Development HEAD advanced after verification; refusing untested merge."
+            exit 1
+          }
+          echo "$EXPECTED_DIGEST  verified.patch" | sha256sum -c -
+          git apply --check --index verified.patch
+          git apply --index verified.patch
+          python3 - <<'PYGUARD'
+          import subprocess
+          records = subprocess.check_output([
+              'git', 'diff', '--cached', '--raw', '--no-renames', '-z'
+          ]).split(b'\0')
+          count = 0
+          for index in range(0, len(records) - 1, 2):
+              header, path = records[index:index + 2]
+              old_mode, new_mode = header.split()[:2]
+              if not path.startswith((b'src/chains/', b'test/')):
+                  raise SystemExit('Disallowed candidate path: ' + repr(path))
+              if old_mode[1:] not in (b'000000', b'100644', b'100755') or new_mode not in (b'000000', b'100644', b'100755'):
+                  raise SystemExit('Disallowed candidate file mode: ' + repr(path))
+              count += 1
+          if not count:
+              raise SystemExit('No implementation or test changes')
+          PYGUARD
+          git diff --cached --check
 
       - name: Commit verified engineering change without changing main
         env:

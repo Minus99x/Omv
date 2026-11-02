@@ -142,5 +142,32 @@ class GuardTests(unittest.TestCase):
         subprocess.run(['bash', '-n'], input=script, text=True, check=True)
 
 
+    def test_write_token_job_never_executes_generated_code(self):
+        workflow = WORKFLOW.read_text()
+        self.assertIn('\n  validate:\n', workflow)
+        self.assertIn('\n  commit:\n', workflow)
+        validate = workflow.split('\n  validate:\n', 1)[1].split('\n  commit:\n', 1)[0]
+        commit = workflow.split('\n  commit:\n', 1)[1]
+        self.assertIn('permissions:\n      contents: read', validate)
+        self.assertIn('permissions:\n      contents: write', commit)
+        self.assertNotIn('contents: write', validate)
+        self.assertNotIn('npm test', commit)
+        self.assertNotIn('npm ci', commit)
+        self.assertNotIn('setup-node@', commit)
+        self.assertIn('sha256sum -c -', commit)
+        self.assertIn('git apply --check --index verified.patch', commit)
+        self.assertIn('Disallowed candidate file mode', commit)
+        self.assertIn('base_sha=$(git rev-parse HEAD)', validate)
+        self.assertIn('git diff --cached --binary -- src/chains test', validate)
+        self.assertIn("test \"$(git rev-parse HEAD)\" = \"$EXPECTED_BASE\"", commit)
+
+    def test_worker_runtime_is_post_october_security_release(self):
+        workflow = WORKFLOW.read_text()
+        self.assertNotIn("node-version: '22.12.0'", workflow)
+        self.assertEqual(workflow.count("node-version: '22.23.4'"), 2)
+        self.assertIn('workflow_call:', workflow)
+
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)
