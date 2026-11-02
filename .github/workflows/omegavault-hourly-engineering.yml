@@ -37,10 +37,17 @@ jobs:
           cache: npm
 
       - name: Install pinned project dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Install GitHub Copilot CLI
         run: npm install -g @github/copilot
+
+      - name: Install checksum-verified Aiken compiler from dev checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/install-aiken-verified.sh "$RUNNER_TEMP/omegavault-aiken-bin"
+          echo "$RUNNER_TEMP/omegavault-aiken-bin" >> "$GITHUB_PATH"
 
       - name: Implement substantive offline engineering with adversarial tests
         timeout-minutes: 25
@@ -104,6 +111,13 @@ jobs:
           node-version: '22.23.4'
           cache: npm
 
+      - name: Install checksum-verified Aiken compiler from dev checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/install-aiken-verified.sh "$RUNNER_TEMP/omegavault-aiken-bin"
+          echo "$RUNNER_TEMP/omegavault-aiken-bin" >> "$GITHUB_PATH"
+
       - uses: actions/download-artifact@v4
         with:
           name: omegavault-proposed-patch
@@ -141,7 +155,7 @@ jobs:
               raise SystemExit('No implementation or test changes')
           PYGUARD
           git diff --cached --check
-          npm ci
+          npm ci --ignore-scripts --no-audit --no-fund
           npm test
           npm run check
 
