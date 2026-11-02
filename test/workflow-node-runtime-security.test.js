@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, existsSync } from 'node:fs';
 
 const root = new URL('../.github/workflows/', import.meta.url);
 
@@ -28,4 +28,12 @@ test('every OmegaVault GitHub workflow using Node has a patched, non-floating ru
     checked++;
   }
   assert.ok(checked >= 18, 'workflow security scan unexpectedly skipped most Node workflows');
+});
+
+test('development branch cannot reintroduce the retired duplicate Git-writer workflow', () => {
+  assert.equal(
+    existsSync(new URL('../.github/workflows/omegavault-hourly-engineering.yml', import.meta.url)),
+    false,
+    'the only authorized unattended writer is the separate SHA-pinned worker invoked by main'
+  );
 });
