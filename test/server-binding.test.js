@@ -28,5 +28,7 @@ test('non-loopback binding fails closed without exact unsafe-LAN acknowledgement
 });
 
 test('empty explicit bind host fails rather than silently exposing the server', () => {
-  assert.throws(() => resolveServerBindHost({ OMEGAVAULT_BIND_HOST: '  ' }), /must not be empty/);
+  for (const value of ['', '  ']) {
+    assert.throws(() => resolveServerBindHost({ OMEGAVAULT_BIND_HOST: value }), /must not be empty/);
+  }
 });
