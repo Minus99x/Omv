@@ -24,6 +24,9 @@ test('pinned release archive has checksum validation before safe single-file ext
 });
 
 test('CI verifies compiler without running npm lifecycle scripts, scans all dependencies', () => {
+  assert.match(pkg.scripts['check:cardano'], /aiken fmt --check/);
+  assert.doesNotMatch(pkg.scripts['check:cardano'], /node_modules\/\.bin\/aiken/);
+  assert.match(workflow, /Install checksum-verified Aiken binary for Cardano compiler checks/);
   assert.match(workflow, /name: Verified Aiken 1\\.1\\.24 compiler binary/);
   assert.match(workflow, /bash scripts\\/install-aiken-verified\\.sh/);
   assert.doesNotMatch(workflow, /^\\s+- run: npm ci\\s*$/m);
