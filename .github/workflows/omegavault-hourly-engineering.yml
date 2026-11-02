@@ -184,8 +184,8 @@ jobs:
       - name: Verify base, digest and permissible paths without executing candidate code
         shell: bash
         env:
-          EXPECTED_DIGEST: DOLLAR{{ needs.validate.outputs.validated_digest }}
-          EXPECTED_BASE: DOLLAR{{ needs.validate.outputs.validated_base }}
+          EXPECTED_DIGEST: ${{ needs.validate.outputs.validated_digest }}
+          EXPECTED_BASE: ${{ needs.validate.outputs.validated_base }}
         run: |
           set -euo pipefail
           test -s verified.patch
