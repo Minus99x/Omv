@@ -21,7 +21,7 @@ async function exists(path) {
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const cardanoDir = join(root, 'validators', 'cardano');
-const aikenRunner = join(root, 'node_modules', '@aiken-lang', 'aiken', 'run-aiken.js');
+const aikenBinary = process.env.OMEGAVAULT_AIKEN_BIN || 'aiken';
 const blueprintPath = join(cardanoDir, 'plutus.json');
 
 const seedTxId = String(arg('--seed-tx-id', '')).toLowerCase();
@@ -58,11 +58,16 @@ if (!/^[0-9a-f]{64}$/.test(seedTxId)) {
     const vaultStep = join(work, 'vault-step.json');
     const vaultApplied = join(work, 'vault-applied.json');
 
-    const run = args => execFileSync(process.execPath, [aikenRunner, ...args], {
+    const run = args => execFileSync(aikenBinary, args, {
       cwd: cardanoDir,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe']
     }).trim();
+
+    const verifiedVersion = run(['--version']);
+    if (verifiedVersion !== 'aiken v1.1.24+bacbeb3') {
+      throw new Error('Aiken CLI version does not match the pinned 1.1.24 compiler evidence.');
+    }
 
     run(['blueprint', 'apply', '-m', 'omegavault', '-v', 'state_beacon', seedData, '-i', 'plutus.json', '-o', beaconStep]);
     run(['blueprint', 'apply', '-m', 'omegavault', '-v', 'state_beacon', assetData, '-i', beaconStep, '-o', beaconApplied]);
@@ -93,7 +98,7 @@ if (!/^[0-9a-f]{64}$/.test(seedTxId)) {
     const result = Object.freeze({
       ...identity,
       provenance: Object.freeze({
-        aikenVersion: run(['--version']),
+        aikenVersion: verifiedVersion,
         sourceBlueprint: 'validators/cardano/plutus.json',
         beaconAppliedBlueprintSha256: createHash('sha256').update(await readFile(beaconApplied)).digest('hex'),
         recoveryAppliedBlueprintSha256: createHash('sha256').update(await readFile(vaultApplied)).digest('hex')

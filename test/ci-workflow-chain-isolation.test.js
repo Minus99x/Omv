@@ -52,7 +52,7 @@ test('verification covers pull requests and audit branches without cross-branch 
 test('unsigned security regressions and runtime advisory gate are independent', () => {
   const body = jobBody('preuse-unsigned');
   assert.doesNotMatch(body, /^\s+(needs|continue-on-error):/m);
-  for (const command of ['npm ci --ignore-scripts', 'npm run test:preuse-unsigned', 'npm audit --omit=dev --audit-level=high']) {
+  for (const command of ['npm ci --ignore-scripts', 'npm run test:preuse-unsigned', 'npm audit --audit-level=high']) {
     assert.ok(body.includes(command));
   }
   for (const match of workflow.matchAll(/uses: (actions\/(?:checkout|setup-node))@([^\s]+)/g)) {
@@ -61,7 +61,7 @@ test('unsigned security regressions and runtime advisory gate are independent', 
 });
 
 test('every development verification job uses patched Node 22 with no older fallback', () => {
-  const jobs = ['preuse-unsigned', 'cardano-scalus-independent', 'bitcoin-independent',
+  const jobs = ['preuse-unsigned', 'aiken-binary-independent', 'cardano-scalus-independent', 'bitcoin-independent',
     'stellar-independent', 'verify'];
   assert.equal((workflow.match(/node-version:\s*'22\.23\.4'/g) || []).length, jobs.length,
     'each job must pin the minimum patched Node 22 runtime');

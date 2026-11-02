@@ -49,13 +49,19 @@ function localEmulator(slot = SLOT) {
   });
 }
 
-function signedPayment({ fee = 200_000n, ttl = SLOT + 100, signed = true } = {}) {
+function signedPayment({ fee = 200_000n, ttl = SLOT + 100, signed = true, withCollateral = false } = {}) {
   const ins = CSL.TransactionInputs.new();
   ins.add(CSL.TransactionInput.new(CSL.TransactionHash.from_hex(TEST_TXID), 0));
   const outs = CSL.TransactionOutputs.new();
   outs.add(CSL.TransactionOutput.new(ownerAddress, CSL.Value.new(CSL.BigNum.from_str((COIN - fee).toString()))));
   const body = CSL.TransactionBody.new(ins, outs, CSL.BigNum.from_str(fee.toString()), ttl);
   body.set_validity_start_interval(SLOT - 10);
+  if (withCollateral) {
+    // Adapter pre-submit evidence binds this separate, synthetic collateral UTxO.
+    const collateral = CSL.TransactionInputs.new();
+    collateral.add(CSL.TransactionInput.new(CSL.TransactionHash.from_hex('fe'.repeat(32)), 0));
+    body.set_collateral(collateral);
+  }
   const witnessSet = CSL.TransactionWitnessSet.new();
   if (signed) {
     const witnesses = CSL.Vkeywitnesses.new();
@@ -143,7 +149,7 @@ function syntheticAdapterEvidence(bytes) {
 }
 
 test('real Scalus adapter accepts test-only signed CBOR with digest-bound inputs, without public authority', async () => {
-  const bytes = signedPayment();
+  const bytes = signedPayment({ withCollateral: true });
   const output = await runCardanoScalusInitializeTrial({
     signedTransactionCborHex: Buffer.from(bytes).toString('hex'),
     preSubmitEvidence: syntheticAdapterEvidence(bytes),
@@ -158,7 +164,7 @@ test('real Scalus adapter accepts test-only signed CBOR with digest-bound inputs
 });
 
 test('real Scalus adapter rejects test-only expired and unsigned CBOR without inventing public proof', async () => {
-  const expired = signedPayment();
+  const expired = signedPayment({ withCollateral: true });
   // The adapter now rejects an out-of-interval slot before emulator creation.
   // Direct emulator expiry rejection remains covered by the test above.
   await assert.rejects(runCardanoScalusInitializeTrial({
@@ -167,7 +173,7 @@ test('real Scalus adapter rejects test-only expired and unsigned CBOR without in
     simulatedSlot: SLOT + 101
   }), /simulated slot is outside the evidence-bound validity interval/);
   {
-    const bytes = signedPayment({ signed: false });
+    const bytes = signedPayment({ signed: false, withCollateral: true });
     const outcome = await runCardanoScalusInitializeTrial({
       signedTransactionCborHex: Buffer.from(bytes).toString('hex'),
       preSubmitEvidence: syntheticAdapterEvidence(bytes),
@@ -180,7 +186,7 @@ test('real Scalus adapter rejects test-only expired and unsigned CBOR without in
 });
 
 test('Scalus adapter enforces both validity interval boundaries before local emulation', async () => {
-  const bytes = signedPayment();
+  const bytes = signedPayment({ withCollateral: true });
   const evidence = syntheticAdapterEvidence(bytes);
   const signedTransactionCborHex = Buffer.from(bytes).toString('hex');
   for (const simulatedSlot of [SLOT - 11, SLOT + 100, SLOT + 101, -1, Number.MAX_SAFE_INTEGER + 1]) {
@@ -201,7 +207,7 @@ test('Scalus adapter enforces both validity interval boundaries before local emu
 });
 
 test('Scalus pre-submit gate refuses time travel behind attested ledger tip', async () => {
-  const signed = signedPayment();
+  const signed = signedPayment({ withCollateral: true });
   const signedTransactionCborHex = Buffer.from(signed).toString('hex');
   const evidence = syntheticAdapterEvidence(signed);
   // SLOT - 1 is *inside* the signed transaction validity interval
@@ -222,7 +228,7 @@ test('Scalus pre-submit gate refuses time travel behind attested ledger tip', as
 });
 
 test('real Scalus adapter fails closed before emulation for signed CBOR evidence drift', async () => {
-  const bytes = signedPayment();
+  const bytes = signedPayment({ withCollateral: true });
   const altered = Buffer.from(bytes);
   altered[altered.length - 1] ^= 1;
   await assert.rejects(

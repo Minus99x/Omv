@@ -15,7 +15,7 @@
     "check:solana": "node --check src/chains/solana/program-codec.js && node --check scripts/verify-solana-program-source.js && node scripts/verify-solana-program-source.js",
     "check:bitcoin": "node --check src/chains/bitcoin/descriptor.js && node --check src/chains/bitcoin/psbt-v2.js && node --check src/chains/bitcoin/execution-evidence.js && node --check src/chains/bitcoin/finalizer-evidence.js && node --check src/chains/bitcoin/transaction-finalizer.js && node --check src/chains/bitcoin/core-cross-check.js && node --check src/chains/bitcoin/core-cli-driver.js && node --check src/chains/bitcoin/signet-evidence.js && node --check scripts/prepare-bitcoin-signet-offline-recovery.js && node --check scripts/verify-bitcoin-core-cross-check.js && node --check scripts/verify-bitcoin-evidence.js && node scripts/verify-bitcoin-evidence.js",
     "bitcoin:signet:prepare:offline": "node scripts/prepare-bitcoin-signet-offline-recovery.js",
-    "check:cardano": "node --check src/chains/cardano/recovery-validator.js && node --check src/chains/cardano/transaction-body.js && node --check src/chains/cardano/protocol-parameters.js && node --check src/chains/cardano/witness-set.js && node --check src/chains/cardano/ogmios-evaluation.js && node --check src/chains/cardano/evidence-binding.js && node --check scripts/verify-cardano-applied-fixtures.js && node --check scripts/verify-cardano-witness-evidence.js && cd validators/cardano && ../../node_modules/.bin/aiken fmt --check && ../../node_modules/.bin/aiken check && ../../node_modules/.bin/aiken build && cd ../.. && node scripts/verify-cardano-blueprint.js && node scripts/verify-cardano-applied-fixtures.js && node scripts/verify-cardano-witness-evidence.js",
+    "check:cardano": "node --check src/chains/cardano/recovery-validator.js && node --check src/chains/cardano/transaction-body.js && node --check src/chains/cardano/protocol-parameters.js && node --check src/chains/cardano/witness-set.js && node --check src/chains/cardano/ogmios-evaluation.js && node --check src/chains/cardano/evidence-binding.js && node --check scripts/verify-cardano-applied-fixtures.js && node --check scripts/verify-cardano-witness-evidence.js && cd validators/cardano && aiken fmt --check && aiken check && aiken build && cd ../.. && node scripts/verify-cardano-blueprint.js && node scripts/verify-cardano-applied-fixtures.js && node scripts/verify-cardano-witness-evidence.js",
     "preflight:workstation": "node scripts/workstation-preflight.js",
     "verify:offline-resume": "node scripts/verify-offline-resume.js",
     "checkpoint:manifest": "node scripts/generate-checkpoint-manifest.js",
@@ -101,7 +101,7 @@
     "test:safe-offline": "node --test test/safe-multisend.test.js"
   },
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22.23.4"
   },
   "dependencies": {
     "@emurgo/cardano-serialization-lib-nodejs": "17.0.0",
@@ -111,8 +111,5 @@
     "bs58": "6.0.0",
     "ws": "8.22.0",
     "xrpl": "4.6.0"
-  },
-  "devDependencies": {
-    "@aiken-lang/aiken": "1.1.24"
   }
 }
