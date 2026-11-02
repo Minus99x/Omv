@@ -74,6 +74,18 @@ http://localhost:8787
 
 ### Keep MetaMask on the phone
 
+The test server now listens on loopback (127.0.0.1) by default because the mutating test API is **not authenticated**. It must not be exposed to the public internet.
+
+For a deliberately isolated, trusted **test-only** LAN session with MetaMask Mobile, explicitly opt in before starting from PowerShell:
+
+```powershell
+$env:OMEGAVAULT_BIND_HOST = "0.0.0.0"
+$env:OMEGAVAULT_ENABLE_UNSAFE_LAN = "I_ACCEPT_UNAUTHENTICATED_HTTP"
+npm start
+```
+
+Remove both environment variables after the test session. Never use this arrangement on public or shared Wi-Fi or with real assets. LAN opt-in is not an authentication or production-hardening mechanism.
+
 When the computer and phone are on the same **trusted** Wi-Fi/LAN, the server also prints addresses similar to:
 
 ```text

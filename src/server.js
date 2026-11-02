@@ -26,6 +26,7 @@ import { createOperatorAuditIndex } from './chains/operator-audit-index.js';
 import { createValidatedCapabilityCatalogResponse, createValidatedEvidenceProvenanceCatalogResponse, createValidatedEvidenceHistoryCatalogResponse, createValidatedEvidenceDiagnosticsCatalogResponse, createValidatedProvenanceIntegrityAuditResponse, createValidatedExternalReviewBasisResponse, createValidatedOperatorAuditIndexResponse } from './api/response-contracts.js';
 import { ensureSolcCompiler, SOLC_0_8_24 } from './ethereum/compiler-cache.js';
 import { resolveStaticFile } from './api/static-path.js';
+import { isLoopbackBindHost, resolveServerBindHost } from './api/server-binding.js';
 
 const APP_VERSION = '0.4.3';
 const CONTRACT_VERSION = '0.4.0';
@@ -328,14 +329,21 @@ export function createOmegaVaultServer() {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const bindHost = resolveServerBindHost(process.env);
   const server = createOmegaVaultServer();
-  server.listen(port, () => {
-    console.log(`OmegaVault ${APP_VERSION} test-proof running at http://localhost:${port}`);
+  server.listen(port, bindHost, () => {
+    const localName = bindHost === '0.0.0.0' || isLoopbackBindHost(bindHost) ? 'localhost' : bindHost;
+    console.log(`OmegaVault ${APP_VERSION} test-proof running at http://${localName}:${port}`);
     console.log(`Persistent test data: ${dataDir}`);
     if (migrationResult.imported) console.log(`Imported ${migrationResult.imported} prior vault(s) from ${migrationResult.sources.length} local build(s).`);
     if (migrationResult.compilerFilesCopied) console.log(`Reused ${migrationResult.compilerFilesCopied} cached Solidity compiler file(s) from a prior build.`);
-    const interfaces = os.networkInterfaces();
-    const lan = Object.values(interfaces).flat().filter(item => item?.family === 'IPv4' && !item.internal);
-    for (const item of lan) console.log(`Phone on the same trusted LAN: http://${item.address}:${port}`);
+    if (isLoopbackBindHost(bindHost)) {
+      console.log('LAN access is disabled by default: only this computer can reach the test server.');
+    } else {
+      console.warn('WARNING: unauthenticated test-only HTTP LAN binding enabled. No real assets; trusted isolated LAN only.');
+      const interfaces = os.networkInterfaces();
+      const lan = Object.values(interfaces).flat().filter(item => item?.family === 'IPv4' && !item.internal);
+      for (const item of lan) console.log(`Phone on the same trusted LAN: http://${item.address}:${port}`);
+    }
   });
 }
