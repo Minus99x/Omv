@@ -59,3 +59,15 @@ test('unsigned security regressions and runtime advisory gate are independent', 
     assert.match(match[2], /^[a-f0-9]{40}$/);
   }
 });
+
+test('every development verification job uses patched Node 22 with no older fallback', () => {
+  const jobs = ['preuse-unsigned', 'cardano-scalus-independent', 'bitcoin-independent',
+    'stellar-independent', 'verify'];
+  assert.equal((workflow.match(/node-version:\s*'22\.23\.4'/g) || []).length, jobs.length,
+    'each job must pin the minimum patched Node 22 runtime');
+  assert.doesNotMatch(workflow, /node-version:\s*'(?:22\.(?:0|[1-9]|1[0-9]|2[0-2])\.|22\.23\.[0-3])/);
+  for (const name of jobs) {
+    assert.match(jobBody(name), /node-version:\s*'22\.23\.4'/,
+      name + ' must use the patched Node.js runtime');
+  }
+});
