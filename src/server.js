@@ -25,6 +25,7 @@ import { createExternalReviewBasis } from './chains/review-basis.js';
 import { createOperatorAuditIndex } from './chains/operator-audit-index.js';
 import { createValidatedCapabilityCatalogResponse, createValidatedEvidenceProvenanceCatalogResponse, createValidatedEvidenceHistoryCatalogResponse, createValidatedEvidenceDiagnosticsCatalogResponse, createValidatedProvenanceIntegrityAuditResponse, createValidatedExternalReviewBasisResponse, createValidatedOperatorAuditIndexResponse } from './api/response-contracts.js';
 import { ensureSolcCompiler, SOLC_0_8_24 } from './ethereum/compiler-cache.js';
+import { resolveStaticFile } from './api/static-path.js';
 
 const APP_VERSION = '0.4.3';
 const CONTRACT_VERSION = '0.4.0';
@@ -297,10 +298,8 @@ async function serveCompiler(res) {
 }
 
 function serveStatic(req, res, url) {
-  const requested = decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname);
-  const filePath = path.normalize(path.join(publicDir, requested));
-  if (!filePath.startsWith(publicDir)) return json(res, 403, { error: 'Forbidden.' });
   try {
+    const filePath = resolveStaticFile(publicDir, url.pathname);
     const stat = fs.statSync(filePath);
     if (!stat.isFile()) throw new Error('not a file');
     res.writeHead(200, securityHeaders({

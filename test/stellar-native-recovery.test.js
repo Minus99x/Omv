@@ -135,7 +135,7 @@ test('pinned Stellar SDK builds and round-trips the exact recovery XDR', () => {
   const plan = recoveryPlan();
   const artifact = buildRecoveryEnvelopeArtifact(plan);
   assert.equal(artifact.sdk.package, '@stellar/stellar-sdk');
-  assert.equal(artifact.sdk.version, '17.1.0');
+  assert.equal(artifact.sdk.version, '17.4.0');
   assert.equal(artifact.transactionSequence, plan.sequence.recoverySequence);
   assert.equal(artifact.minAccountSequenceAge, '2592000');
   assert.equal(artifact.operationCount, 2);

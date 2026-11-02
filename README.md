@@ -54,7 +54,7 @@ Chain-agnostic non-custodial recovery-wallet proof with **Ethereum Sepolia as th
 
 ## Requirements
 
-- Node.js 22.12+
+- Node.js 22.23.4 or newer patched Node 22.x release for the supported Node 22 toolchain (October 2026 security baseline). Older Node 22 builds, including 22.12.0, are prohibited for OmegaVault verification.
 - a browser wallet for the Ethereum proof
 - Sepolia test ETH only
 
