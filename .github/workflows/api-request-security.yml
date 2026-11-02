@@ -1,0 +1,31 @@
+name: OmegaVault API Request Boundary
+on:
+  push:
+    branches:
+      - audit/api-origin-token-boundary-20261101
+  pull_request:
+    branches:
+      - dev/0.6.60-reconcile-overnight-bitcoin
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  api-request-security:
+    name: Local API Host, Origin and token regressions
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.4'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Exercise actual HTTP guards and legacy server compatibility
+        run: node --test test/request-guard-http.test.js test/server-binding.test.js test/server.test.js
+      - name: Verify JS syntax and manifest controls
+        run: npm run check
