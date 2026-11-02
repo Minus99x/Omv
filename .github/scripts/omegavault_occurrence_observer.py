@@ -136,7 +136,7 @@ def observe_completion(repo, token, event, seen):
             (raw_path and raw_path != LAUNCHER_PATH) or
             (run.get("head_branch") and run["head_branch"] != "main")):
         print("Skipping completion: not the configured main launcher workflow.")
-        return
+        return False
     run_id = run.get("id")
     attempt = run.get("run_attempt") or 1
     if type(run_id) is not int or run_id <= 0 or type(attempt) is not int or attempt <= 0:
@@ -157,16 +157,11 @@ def observe_completion(repo, token, event, seen):
         "GitHub does not authenticate which ChatGPT conversation, if any, originated this event."
     ]
     post_once(repo, token, "run:%s:%s" % (run_id, attempt), "\n".join(fields), seen)
+    return True
 
 
-def observe_schedule(repo, token, now, seen):
-    start, end = audited_hour(now)  # Entire hour finished over 60 minutes ago.
-    expected = expected_per_hour(start)
-    if expected is None:
-        print("Historical or cadence-transition hour: no shortfall inference.", iso(start))
-        return
-
-    runs = fetch_scheduled_window(repo, token, start, end)
+def observe_hour_rows(repo, token, start, end, seen, runs, expected):
+    """Write a deduplicated shortfall only for a verified UTC hour."""
     matching = matching_scheduled(runs, start, end)
     actual = len(matching)
     missing = max(0, expected - actual)
@@ -191,6 +186,37 @@ def observe_schedule(repo, token, now, seen):
         )
         post_once(repo, token, "shortfall:" + iso(start), body, seen)
 
+def observe_schedule(repo, token, now, seen):
+    start, end = audited_hour(now)  # Entire hour finished over 60 minutes ago.
+    expected = expected_per_hour(start)
+    if expected is None:
+        print("Historical or cadence-transition hour: no shortfall inference.", iso(start))
+        return
+    runs = fetch_scheduled_window(repo, token, start, end)
+    observe_hour_rows(repo, token, start, end, seen, runs, expected)
+
+
+def observe_recent_shortfalls(repo, token, now, seen, lookback_hours=24):
+    """On an authenticated launcher completion, audit missed hours even if
+    the observer's own schedule was skipped. This is read-only run discovery
+    plus append-only issue evidence; it cannot create a missed GitHub run.
+    Use ONE paginated query across the lookback rather than one per hour.
+    The newest hour is deliberately excluded for late GitHub events.
+    """
+    if type(lookback_hours) is not int or not 1 <= lookback_hours <= 24:
+        raise ValueError("Lookback must be an integer from 1 to 24 hours")
+    _, end = audited_hour(now)
+    start = end - timedelta(hours=lookback_hours)
+    runs = fetch_scheduled_window(repo, token, start, end)
+    for offset in range(lookback_hours):
+        hour = start + timedelta(hours=offset)
+        expected = expected_per_hour(hour)
+        if expected is None:
+            continue
+        observe_hour_rows(repo, token, hour, hour + timedelta(hours=1),
+                          seen, runs, expected)
+
+
 
 def main():
     repo = os.environ["GITHUB_REPOSITORY"]
@@ -200,7 +226,8 @@ def main():
     seen = existing_ids(repo, token, now)
     if event == "workflow_run":
         with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as f:
-            observe_completion(repo, token, json.load(f), seen)
+            if observe_completion(repo, token, json.load(f), seen):
+                observe_recent_shortfalls(repo, token, now, seen)
     elif event in ("schedule", "workflow_dispatch"):
         observe_schedule(repo, token, now, seen)
     else:
