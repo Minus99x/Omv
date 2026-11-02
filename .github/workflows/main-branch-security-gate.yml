@@ -1,0 +1,35 @@
+name: OmegaVault Main Branch Security Gate
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: omegavault-main-pr-security-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  main-security-gate:
+    name: Main scheduler and worker security gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Validate main launcher and observer security invariants
+        run: |
+          python3 -m unittest discover -s .github/tests -p 'test_main_security_gate.py' -v
+          python3 -m unittest discover -s .github/tests -p 'test_occurrence_observer.py' -v
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 2181baa358b495f6fa00648f40c546b1547b5894
+          persist-credentials: false
+          path: .worker-security-recheck
+      - name: Reverify the exact pinned worker's write-token guard tests
+        run: python3 .worker-security-recheck/.github/tests/test_worker_controls.py
