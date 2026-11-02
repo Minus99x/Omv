@@ -192,6 +192,64 @@ class ObserverTests(TestCase):
                 with patch.object(observer, "api", side_effect=AssertionError("bad event cannot post")):
                     observer.observe_completion("Minus99x/Omv", "fake", {"workflow_run": run}, set())
 
+    def test_backfill_reconciles_24_hours_on_completion_with_single_query(self):
+        """A missing observer schedule cannot hide the last day's missing launchers."""
+        now = observer.parse_time("2026-11-02T22:38:00Z")
+        # Audit 2026-11-01 21:00 through 2026-11-02 21:00;
+        # 21:00-22:00 is omitted for the deliberate one-hour delay.
+        actual = [
+            {"id": 8, "event": "schedule", "created_at": "2026-11-02T09:57:22Z"},
+            {"id": 9, "event": "schedule", "created_at": "2026-11-02T20:19:54Z"},
+            {"id": 10, "event": "push", "created_at": "2026-11-02T15:30:06Z"},
+        ]
+        calls = []
+        def mock_api(method, repo, path, token, body=None):
+            calls.append((method, path, body))
+            return {"workflow_runs": actual} if method == "GET" else {"id": len(calls)}
+        seen = set()
+        with patch.object(observer, "api", mock_api):
+            observer.observe_recent_shortfalls("Minus99x/Omv", "fake", now, seen)
+            observer.observe_recent_shortfalls("Minus99x/Omv", "fake", now, seen)
+        posts = [item for item in calls if item[0] == "POST"]
+        gets = [item for item in calls if item[0] == "GET"]
+        self.assertEqual(len(gets), 2)
+        self.assertEqual(len(posts), 24, "one unique shortfall report per missing hour")
+        self.assertEqual(sum(4 - observer.count_scheduled(actual,
+            observer.parse_time("2026-11-01T21:00:00Z") + observer.timedelta(hours=i),
+            observer.parse_time("2026-11-01T22:00:00Z") + observer.timedelta(hours=i))
+            for i in range(24)), 94)
+        self.assertTrue(all("event=schedule" in row[1] for row in gets))
+        self.assertIn("shortfall:2026-11-01T21:00:00Z", posts[0][2]["body"])
+        self.assertIn("shortfall:2026-11-02T20:00:00Z", posts[-1][2]["body"])
+        self.assertFalse(any("shortfall:2026-11-02T21:00:00Z" in row[2]["body"]
+                             for row in posts))
+        self.assertTrue(any("Observed distinct schedule-triggered runs created in window: 1"
+                            in row[2]["body"] for row in posts))
+
+    def test_backfill_rejects_unbounded_or_nonintegral_lookback(self):
+        now = observer.parse_time("2026-11-02T22:38:00Z")
+        for hours in (0, 25, True, "24", -1):
+            with self.subTest(hours=hours):
+                with patch.object(observer, "api", side_effect=AssertionError("no fetch")):
+                    with self.assertRaisesRegex(ValueError, "Lookback"):
+                        observer.observe_recent_shortfalls(
+                            "Minus99x/Omv", "fake", now, set(), hours)
+
+    def test_authenticated_completion_controls_backfill_invocation(self):
+        script = SCRIPT.read_text(encoding="utf-8")
+        self.assertIn("if observe_completion(repo, token, json.load(f), seen):", script)
+        self.assertIn("observe_recent_shortfalls(repo, token, now, seen)", script)
+        good = {"workflow_id": observer.LAUNCHER_WORKFLOW_ID,
+                "path": observer.LAUNCHER_PATH,
+                "head_branch": "main", "id": 123, "run_attempt": 1}
+        with patch.object(observer, "post_once") as post:
+            self.assertTrue(observer.observe_completion(
+                "Minus99x/Omv", "fake", {"workflow_run": good}, set()))
+            self.assertFalse(observer.observe_completion(
+                "Minus99x/Omv", "fake",
+                {"workflow_run": {**good, "workflow_id": 2}}, set()))
+            self.assertEqual(post.call_count, 1)
+
     def test_malformed_launcher_identity_fails_closed_before_post(self):
         good = {"workflow_id": observer.LAUNCHER_WORKFLOW_ID,
                 "path": observer.LAUNCHER_PATH, "head_branch": "main",
