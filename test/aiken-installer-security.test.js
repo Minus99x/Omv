@@ -19,17 +19,17 @@ test('pinned release archive has checksum validation before safe single-file ext
   assert.match(install, /sha256sum --check/);
   assert.match(install, /--proto-redir '=https'/);
   assert.match(install, /tar\.extractfile\(/);
-  assert.doesNotMatch(install, /curl[^\\n]*\\|\\s*(?:sh|bash)/);
-  assert.doesNotMatch(install, /tar\\s+[-x]/);
+  assert.doesNotMatch(install, /curl[^\n]*\|\s*(?:sh|bash)/);
+  assert.doesNotMatch(install, /tar\s+[-x]/);
 });
 
 test('CI verifies compiler without running npm lifecycle scripts, scans all dependencies', () => {
   assert.match(pkg.scripts['check:cardano'], /aiken fmt --check/);
   assert.doesNotMatch(pkg.scripts['check:cardano'], /node_modules\/\.bin\/aiken/);
   assert.match(workflow, /Install checksum-verified Aiken binary for Cardano compiler checks/);
-  assert.match(workflow, /name: Verified Aiken 1\\.1\\.24 compiler binary/);
-  assert.match(workflow, /bash scripts\\/install-aiken-verified\\.sh/);
-  assert.doesNotMatch(workflow, /^\\s+- run: npm ci\\s*$/m);
+  assert.match(workflow, /name: Verified Aiken 1\.1\.24 compiler binary/);
+  assert.match(workflow, /bash scripts\/install-aiken-verified\.sh/);
+  assert.doesNotMatch(workflow, /^\s+- run: npm ci\s*$/m);
   assert.match(workflow, /npm audit --audit-level=high/);
   assert.doesNotMatch(workflow, /npm audit --omit=dev/);
 });
