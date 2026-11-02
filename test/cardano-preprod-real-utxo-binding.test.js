@@ -295,6 +295,24 @@ test('Cardano real state UTxO binding uses the bound dynamic recovery address, b
     }),
     /state beacon/
   );
+
+  for (const addUnexpectedAsset of [
+    value => { value['ee'.repeat(28)] = { 'aa': '1' }; },
+    value => { value[plan.validatorIdentity.stateBeaconPolicyId]['aa'] = '1'; },
+    value => { value.ada.unexpected = '1'; }
+  ]) {
+    const unexpectedAsset = structuredClone(queriedUtxo);
+    addUnexpectedAsset(unexpectedAsset[0].value);
+    assert.throws(
+      () => createCardanoPreprodRealUtxoBindingEvidence({
+        plan,
+        tipBefore: tip,
+        tipAfter: tip,
+        queriedUtxo: unexpectedAsset
+      }),
+      /state UTxO/
+    );
+  }
 });
 
 test('Cardano real UTxO binding rejects coercive output indices at plan and evidence boundaries', () => {

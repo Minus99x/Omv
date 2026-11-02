@@ -135,6 +135,22 @@ function assertStateUtxo(utxo, validatorIdentity) {
   if (utxo.address !== validatorIdentity.recoveryValidatorAddress) {
     throw new Error('state UTxO is not locked at the bound OmegaVault recovery validator address.');
   }
+  const value = utxo.value;
+  const valueKeys = Object.keys(value ?? {});
+  if (!value || Array.isArray(value) || valueKeys.length !== 2 ||
+      !Object.hasOwn(value, 'ada') || !Object.hasOwn(value, validatorIdentity.stateBeaconPolicyId)) {
+    throw new Error('state UTxO must contain only ADA and the bound state beacon.');
+  }
+  const ada = value.ada;
+  if (!ada || typeof ada !== 'object' || Array.isArray(ada) ||
+      Object.keys(ada).length !== 1 || !Object.hasOwn(ada, 'lovelace')) {
+    throw new Error('state UTxO ADA value must contain only lovelace.');
+  }
+  const policyAssets = value[validatorIdentity.stateBeaconPolicyId];
+  if (!policyAssets || typeof policyAssets !== 'object' || Array.isArray(policyAssets) ||
+      Object.keys(policyAssets).length !== 1 || !Object.hasOwn(policyAssets, validatorIdentity.assetNameHex)) {
+    throw new Error('state UTxO must contain exactly the bound state beacon asset.');
+  }
   const beacon = utxo.value?.[validatorIdentity.stateBeaconPolicyId]?.[validatorIdentity.assetNameHex];
   if (beacon !== 1 && beacon !== '1') throw new Error('state UTxO must contain exactly one bound OmegaVault state beacon.');
   if (utxo.datum == null) throw new Error('state UTxO must carry an inline datum.');
