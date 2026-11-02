@@ -327,6 +327,23 @@ The active build queue lives in `docs/MULTICHAIN_EXECUTION_PLAN.md`. 0.6.3 retai
 
 No new connector is promoted to live proof by this scaffold. Ethereum Sepolia remains the only completed public-network proof until the corresponding live tests are executed.
 
+
+### Aiken compiler security baseline
+
+The Cardano compiler is no longer installed via the `@aiken-lang/aiken` npm
+package or its nested vulnerable downloader dependencies. CI installs the
+official **Aiken 1.1.24** Linux release archive via
+`bash scripts/install-aiken-verified.sh "$RUNNER_TEMP/aiken-bin"`, checks the
+**release-published SHA-256 before extraction**, and extracts only the binary.
+
+This is a release-archive integrity check, **not proof of safe compiler
+behavior** or a substitute for independent Cardano contract review. The script
+does not run an upstream installation script, and unsupported platforms fail
+closed. For a Windows workstation, independently verify the official release
+archive `aiken-x86_64-pc-windows-msvc.tar.gz` against the published SHA-256
+`3eebf327cfcc191371d97110aac2131af978314e874af7d82f3963cb4a88c714`
+and install it separately. No wallet signing or network submission is authorized.
+
 ### Local API request protection (test-only)
 
 OmegaVault now rejects DNS-rebinding Host headers, cross-origin browser

@@ -6,7 +6,7 @@ export const UPSTREAM_REUSE_CATALOG = Object.freeze([
   item({id:'stellar-sdk',packageName:'@stellar/stellar-sdk',pinned:'17.4.0',license:'Apache-2.0',decision:'already-integrated',ecosystem:'stellar',project:'https://github.com/stellar/js-stellar-sdk',seam:'src/chains/stellar/native-recovery.js',purpose:'Reuse official Stellar XDR and Horizon primitives'}),
   item({id:'cardano-serialization',packageName:'@emurgo/cardano-serialization-lib-nodejs',pinned:'17.0.0',license:'verify-package-metadata',decision:'already-integrated',ecosystem:'cardano',project:'https://github.com/Emurgo/cardano-serialization-lib',seam:'src/chains/cardano/transaction-body.js',purpose:'Reuse serializing Cardano transactions and Plutus data'}),
   item({id:'noble-curves',packageName:'@noble/curves',pinned:'2.4.0',license:'MIT',decision:'already-integrated',ecosystem:'bitcoin',project:'https://github.com/paulmillr/noble-curves',seam:'src/chains/bitcoin/descriptor.js',purpose:'Reuse audited secp256k1 building blocks'}),
-  item({id:'aiken',packageName:'@aiken-lang/aiken',pinned:'1.1.24',license:'Apache-2.0',decision:'already-integrated',ecosystem:'cardano',project:'https://github.com/aiken-lang/aiken',seam:'programs',purpose:'Keep existing Cardano validator toolchain'}),
+  item({id:'aiken',packageName:'@aiken-lang/aiken',pinned:'1.1.24',license:'Apache-2.0',decision:'verified-standalone-binary',ecosystem:'cardano',project:'https://github.com/aiken-lang/aiken',seam:'programs',purpose:'Verified upstream compiler binary; npm installer is prohibited due to nested advisories'}),
   item({id:'safe-protocol-kit',packageName:'@safe-global/protocol-kit',license:'MIT',decision:'evaluate',ecosystem:'evm',project:'https://github.com/safe-global/safe-core-sdk',seam:'src/chains/evm/adapter-factory.js',purpose:'Optional Safe account adapter, retaining OmegaVault inactivity policy'}),
   item({id:'openzeppelin',packageName:'@openzeppelin/contracts',license:'MIT',decision:'evaluate',ecosystem:'evm',project:'https://github.com/OpenZeppelin/openzeppelin-contracts',seam:'contracts/OmegaVaultRecoveryVaultV051.sol',purpose:'Standard access controls and safe token transfer primitives'}),
   item({id:'bitcoinjs',packageName:'bitcoinjs-lib',license:'MIT',decision:'evaluate',ecosystem:'bitcoin',project:'https://github.com/bitcoinjs/bitcoinjs-lib',seam:'test/bitcoin-transaction-finalizer.test.js',purpose:'Independent transaction and PSBTv0 verification only; do not assume PSBTv2/BIP370 support'}),
@@ -30,7 +30,7 @@ export function inspectReuseCatalog({dependencies={},devDependencies={}}={}) {
   for (const entry of UPSTREAM_REUSE_CATALOG) {
     if(ids.has(entry.id)) issues.push('Duplicate upstream id: '+entry.id);
     ids.add(entry.id);
-    if(!['already-integrated','evaluate','license-review'].includes(entry.decision)) issues.push('Invalid decision: '+entry.id);
+    if(!['already-integrated','verified-standalone-binary','evaluate','license-review'].includes(entry.decision)) issues.push('Invalid decision: '+entry.id);
     if(!entry.seam || !entry.purpose || !/^https:\/\/github\.com\//.test(entry.project)) issues.push('Missing provenance: '+entry.id);
     if(entry.decision==='license-review' && !/^LGPL-/.test(entry.license)) issues.push('Missing license review: '+entry.id);
     if(entry.packageName) {
@@ -41,5 +41,5 @@ export function inspectReuseCatalog({dependencies={},devDependencies={}}={}) {
       if(entry.decision!=='already-integrated' && installed!==undefined) issues.push('Unreviewed upstream adoption: '+entry.packageName);
     }
   }
-  return Object.freeze({ok:issues.length===0,issues:Object.freeze(issues),existing:UPSTREAM_REUSE_CATALOG.filter(v=>v.decision==='already-integrated').length,candidates:UPSTREAM_REUSE_CATALOG.filter(v=>v.decision==='evaluate').length,licenseReview:UPSTREAM_REUSE_CATALOG.filter(v=>v.decision==='license-review').length});
+  return Object.freeze({ok:issues.length===0,issues:Object.freeze(issues),existing:UPSTREAM_REUSE_CATALOG.filter(v=>v.decision==='already-integrated').length,candidates:UPSTREAM_REUSE_CATALOG.filter(v=>v.decision==='evaluate').length,licenseReview:UPSTREAM_REUSE_CATALOG.filter(v=>v.decision==='license-review').length,verifiedBinaries:UPSTREAM_REUSE_CATALOG.filter(v=>v.decision==='verified-standalone-binary').length});
 }

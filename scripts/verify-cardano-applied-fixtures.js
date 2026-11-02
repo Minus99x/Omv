@@ -12,7 +12,8 @@ import {
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const cardanoDir = join(root, 'validators', 'cardano');
-const aiken = join(root, 'node_modules', '.bin', 'aiken');
+// Operator/CI PATH must provide the separately checksum-verified Aiken binary.
+const aiken = process.env.OMEGAVAULT_AIKEN_BIN || 'aiken';
 const evidence = JSON.parse(readFileSync(join(root, 'docs', 'evidence', 'CARDANO_APPLIED_FIXTURE_0.6.12.json'), 'utf8'));
 const work = mkdtempSync(join(tmpdir(), 'omegavault-cardano-applied-'));
 
@@ -22,6 +23,7 @@ const run = args => execFileSync(aiken, args, { cwd: cardanoDir, encoding: 'utf8
 const blueprintValidator = (path, title) => JSON.parse(readFileSync(path, 'utf8')).validators.find(item => item.title === title);
 
 try {
+  if (!/^aiken v1\.1\.24\+bacbeb3$/.test(run(['--version']))) throw new Error('Cardano Aiken binary version differs from sealed 1.1.24 evidence.');
   if (evidence.deployable !== false || evidence.purpose !== 'offline-reproducibility-only') throw new Error('Fixture evidence must remain explicitly non-deployable.');
   const beaconStep = join(work, 'beacon-step.json');
   const beaconApplied = join(work, 'beacon-applied.json');
