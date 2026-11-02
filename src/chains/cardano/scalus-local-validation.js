@@ -135,10 +135,30 @@ export async function runCardanoScalusInitializeTrial({
       !Number.isSafeInteger(slot) || slot < lowerSlot || slot >= upperSlot) {
     fail('simulated slot is outside the evidence-bound validity interval');
   }
+  if (tip.slot < lowerSlot || tip.slot >= upperSlot) {
+    fail('evidence-bound ledger tip is outside the signed transaction validity interval');
+  }
   // UTxOs and protocol context were observed at the bound read-only tip.
   // Replaying that snapshot at an earlier slot would fabricate historical
   // context and could falsely present an already-spent input as available.
   if (slot < tip.slot) fail('simulated slot cannot precede the evidence-bound ledger tip');
+  const body = signedTransaction.body();
+  const signedLowerSlot = body.validity_start_interval_bignum()?.to_str();
+  const signedUpperSlot = body.ttl_bignum()?.to_str();
+  if (signedLowerSlot !== String(lowerSlot) || signedUpperSlot !== String(upperSlot)) {
+    fail('signed transaction validity interval differs from the evidence-bound interval');
+  }
+  const matchesInput = (input, bound) =>
+    input.transaction_id().to_hex() === bound.reference.transaction.id.toLowerCase() &&
+    Number(input.index()) === bound.reference.index;
+  const signedInputs = body.inputs();
+  if (signedInputs.len() !== 1 || !matchesInput(signedInputs.get(0), snapshot.utxos.seed)) {
+    fail('signed transaction seed input differs from the observed UTxO');
+  }
+  const signedCollateral = body.collateral();
+  if (signedCollateral?.len() !== 1 || !matchesInput(signedCollateral.get(0), snapshot.utxos.collateral)) {
+    fail('signed transaction collateral differs from the observed UTxO');
+  }
   if (!Number.isSafeInteger(evidence.signedTransaction?.bytes) ||
       Buffer.byteLength(normalizedHex, 'hex') !== evidence.signedTransaction.bytes) fail('signed byte-length mismatch');
   const api = scalusApi ?? await import('scalus');

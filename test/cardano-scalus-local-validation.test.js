@@ -13,18 +13,30 @@ const ownerAddress = Cardano.EnterpriseAddress.new(
 ).to_address().to_bech32();
 const ref = (id, index) => ({ transaction: { id: id.repeat(64) }, index });
 const input = (id, amount) => ({ reference: ref(id, 0), address: ownerAddress, value: { ada: { lovelace: amount } }, datum: null, datumHash: null, script: null });
-function serializedTransaction(outputLovelace='5000000', signingKey=ownerPrivateKey, networkId=0) {
+function serializedTransaction(outputLovelace='5000000', signingKey=ownerPrivateKey, networkId=0, {
+  seedReference = ref('a', 0),
+  collateralReference = ref('b', 0),
+  lowerSlot = '100',
+  upperSlot = '200'
+} = {}) {
   const inputs=Cardano.TransactionInputs.new();
-  inputs.add(Cardano.TransactionInput.new(Cardano.TransactionHash.from_hex('11'.repeat(32)),0));
+  inputs.add(Cardano.TransactionInput.new(
+    Cardano.TransactionHash.from_hex(seedReference.transaction.id),seedReference.index
+  ));
+  const collateral=Cardano.TransactionInputs.new();
+  collateral.add(Cardano.TransactionInput.new(
+    Cardano.TransactionHash.from_hex(collateralReference.transaction.id),collateralReference.index
+  ));
   const outputs=Cardano.TransactionOutputs.new();
   outputs.add(Cardano.TransactionOutput.new(
     Cardano.EnterpriseAddress.new(0,Cardano.Credential.from_keyhash(ownerKeyHash)).to_address(),
     Cardano.Value.new(Cardano.BigNum.from_str(outputLovelace))
   ));
   const body=Cardano.TransactionBody.new_tx_body(inputs,outputs,Cardano.BigNum.from_str('200000'));
+  body.set_collateral(collateral);
   body.set_network_id(networkId === 0 ? Cardano.NetworkId.testnet() : Cardano.NetworkId.mainnet());
-  body.set_validity_start_interval_bignum(Cardano.BigNum.from_str('100'));
-  body.set_ttl(Cardano.BigNum.from_str('200'));
+  body.set_validity_start_interval_bignum(Cardano.BigNum.from_str(lowerSlot));
+  body.set_ttl(Cardano.BigNum.from_str(upperSlot));
   const requiredSigners=Cardano.Ed25519KeyHashes.new();
   requiredSigners.add(ownerKeyHash);
   body.set_required_signers(requiredSigners);
@@ -104,11 +116,67 @@ test('offline gate sends exact immutable signed bytes with two bound UTxOs to a 
   assert.equal(fake.calls[0].network, 'preprod-protocol-context');
   assert.equal(fake.calls[0].opts.slot, 150);
   assert.equal(fake.calls[0].opts.utxos.length, 2);
+  assert.equal(fake.calls[0].opts.utxos[0].txHash, 'a'.repeat(64));
+  assert.equal(fake.calls[0].opts.utxos[1].txHash, 'b'.repeat(64));
   assert.equal(fake.calls[0].opts.utxos[0].value.coin, 20_000_000n);
   assert.equal(fake.calls[1].bytes, inputs.signedTransactionCborHex);
   assert.equal(output.authority.publicPreprodTransactionSubmitted, false);
   assert.equal(output.authority.completeCurrentPreprodPhaseOneValidated, false);
   assert.equal(output.authority.supportClaimAuthorized, false);
+});
+
+test('rejects a signed seed input substituted for the observed UTxO before emulator invocation', async () => {
+  const inputs = fixture();
+  rebindSignedTransaction(inputs, Cardano.Transaction.from_hex(
+    serializedTransaction('5000000', ownerPrivateKey, 0, { seedReference: ref('c', 0) }).signedTransactionCborHex
+  ));
+  const fake = fakeScalus();
+  await assert.rejects(
+    () => runCardanoScalusInitializeTrial({ ...inputs, scalusApi: fake.api }),
+    /seed input differs from the observed UTxO/
+  );
+  assert.equal(fake.calls.length, 0);
+});
+
+test('rejects a signed collateral input substituted for the observed UTxO before emulator invocation', async () => {
+  const inputs = fixture();
+  rebindSignedTransaction(inputs, Cardano.Transaction.from_hex(
+    serializedTransaction('5000000', ownerPrivateKey, 0, { collateralReference: ref('d', 1) }).signedTransactionCborHex
+  ));
+  const fake = fakeScalus();
+  await assert.rejects(
+    () => runCardanoScalusInitializeTrial({ ...inputs, scalusApi: fake.api }),
+    /collateral differs from the observed UTxO/
+  );
+  assert.equal(fake.calls.length, 0);
+});
+
+test('rejects signed validity bounds that differ from frozen freshness evidence', async () => {
+  const inputs = fixture();
+  rebindSignedTransaction(inputs, Cardano.Transaction.from_hex(
+    serializedTransaction('5000000', ownerPrivateKey, 0, { lowerSlot: '120', upperSlot: '200' }).signedTransactionCborHex
+  ));
+  const fake = fakeScalus();
+  await assert.rejects(
+    () => runCardanoScalusInitializeTrial({ ...inputs, scalusApi: fake.api }),
+    /validity interval differs from the evidence-bound interval/
+  );
+  assert.equal(fake.calls.length, 0);
+});
+
+test('does not project a fresh UTxO snapshot into a future transaction validity window', async () => {
+  const inputs = fixture();
+  inputs.preSubmitEvidence.validity.lowerSlot = 160;
+  const transaction = Cardano.Transaction.from_hex(
+    serializedTransaction('5000000', ownerPrivateKey, 0, { lowerSlot: '160', upperSlot: '200' }).signedTransactionCborHex
+  );
+  rebindSignedTransaction(inputs, transaction);
+  const fake = fakeScalus();
+  await assert.rejects(
+    () => runCardanoScalusInitializeTrial({ ...inputs, simulatedSlot: 170, scalusApi: fake.api }),
+    /ledger tip is outside the signed transaction validity interval/
+  );
+  assert.equal(fake.calls.length, 0);
 });
 
 test('emulator rejection is surfaced without claiming ledger validation or network activity', async () => {
