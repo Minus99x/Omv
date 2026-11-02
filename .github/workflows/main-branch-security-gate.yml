@@ -30,7 +30,7 @@ jobs:
           pwsh -NoLogo -NoProfile -File scripts/admin/enforce-main-branch-protection.ps1
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 2181baa358b495f6fa00648f40c546b1547b5894
+          ref: 741facbf47f32da3381e2f28a2850f8defe0c9dd
           persist-credentials: false
           path: .worker-security-recheck
       - name: Reverify the exact pinned worker's write-token guard tests
