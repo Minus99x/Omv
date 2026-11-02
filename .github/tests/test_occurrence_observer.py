@@ -141,7 +141,10 @@ class ObserverTests(TestCase):
         self.assertEqual(observer.count_scheduled(rows, start, end), 101)
 
     def test_completion_records_run_once_and_does_not_invent_chat_origin(self):
-        run = {"name": "OmegaVault Frequent AI Engineering Launcher",
+        run = {"name": "An independently named run display title",
+               "workflow_id": observer.LAUNCHER_WORKFLOW_ID,
+               "path": observer.LAUNCHER_PATH + "@refs/heads/main",
+               "head_branch": "main",
                "id": 99, "run_attempt": 2, "event": "workflow_dispatch",
                "conclusion": "failure", "actor": {"login": "operator"},
                "created_at": "2026-10-24T08:00:00Z", "html_url": "https://github.com/run/99"}
@@ -156,6 +159,51 @@ class ObserverTests(TestCase):
         self.assertEqual(len(rows), 1)
         self.assertIn("run:99:2", rows[0][1]["body"])
         self.assertIn("does not authenticate", rows[0][1]["body"])
+
+
+    def test_launcher_receipt_does_not_depend_on_mutable_display_name(self):
+        run = {"name": "User-defined dynamic run display title",
+               "workflow_id": observer.LAUNCHER_WORKFLOW_ID,
+               "path": observer.LAUNCHER_PATH, "head_branch": "main",
+               "id": 41375071205, "run_attempt": 1,
+               "event": "push", "conclusion": "success"}
+        rows = []
+        def mock_api(method, repo, path, token, body=None):
+            rows.append((method, path, body))
+            return {"id": 1}
+        with patch.object(observer, "api", mock_api):
+            observer.observe_completion("Minus99x/Omv", "fake", {"workflow_run": run}, set())
+        self.assertEqual(len(rows), 1)
+        self.assertIn("run:41375071205:1", rows[0][2]["body"])
+
+    def test_wrong_workflow_id_path_or_branch_cannot_create_false_receipt(self):
+        good = {"name": "OmegaVault Frequent AI Engineering Launcher",
+                "workflow_id": observer.LAUNCHER_WORKFLOW_ID,
+                "path": observer.LAUNCHER_PATH, "head_branch": "main",
+                "id": 100, "run_attempt": 1}
+        for field, value in [
+            ("workflow_id", 99999),
+            ("path", ".github/workflows/unrelated.yml"),
+            ("head_branch", "audit/unsafe"),
+            ("workflow_id", None),
+        ]:
+            with self.subTest(field=field, value=value):
+                run = {**good, field: value}
+                with patch.object(observer, "api", side_effect=AssertionError("bad event cannot post")):
+                    observer.observe_completion("Minus99x/Omv", "fake", {"workflow_run": run}, set())
+
+    def test_malformed_launcher_identity_fails_closed_before_post(self):
+        good = {"workflow_id": observer.LAUNCHER_WORKFLOW_ID,
+                "path": observer.LAUNCHER_PATH, "head_branch": "main",
+                "id": 100, "run_attempt": 1}
+        for field, value in [("id", "100"), ("id", 0), ("run_attempt", "2"),
+                             ("run_attempt", -1)]:
+            with self.subTest(field=field, value=value):
+                with patch.object(observer, "api", side_effect=AssertionError("no post")):
+                    with self.assertRaisesRegex(ValueError, "Malformed launcher completion identity"):
+                        observer.observe_completion("Minus99x/Omv", "fake",
+                                                    {"workflow_run": {**good, field: value}}, set())
+
 
 
 if __name__ == "__main__":
