@@ -1,7 +1,8 @@
-// Upstream reuse assessment only. Does not import/install/deploy any candidate.
+// Upstream reuse inventory. Candidate entries are not imported, installed or deployed.
 // Licenses require confirmation against the exact release before redistribution.
 const item = value => Object.freeze(value);
 export const UPSTREAM_REUSE_CATALOG = Object.freeze([
+  item({id:'safe-multisend-decoder',packageName:null,pinned:'46e3c342cc992758944b99af79f3c8a9af137254',license:'MIT',decision:'already-integrated',ecosystem:'evm',project:'https://github.com/safe-global/safe-core-sdk',seam:'src/chains/evm/safe-multisend.js',purpose:'Adapted offline batch decoder; provenance and retained license in docs/SAFE_UPSTREAM_REUSE.md; no signing or recovery authorization'}),
   item({id:'stellar-sdk',packageName:'@stellar/stellar-sdk',pinned:'17.4.0',license:'Apache-2.0',decision:'already-integrated',ecosystem:'stellar',project:'https://github.com/stellar/js-stellar-sdk',seam:'src/chains/stellar/native-recovery.js',purpose:'Reuse official Stellar XDR and Horizon primitives'}),
   item({id:'cardano-serialization',packageName:'@emurgo/cardano-serialization-lib-nodejs',pinned:'17.0.0',license:'verify-package-metadata',decision:'already-integrated',ecosystem:'cardano',project:'https://github.com/Emurgo/cardano-serialization-lib',seam:'src/chains/cardano/transaction-body.js',purpose:'Reuse serializing Cardano transactions and Plutus data'}),
   item({id:'noble-curves',packageName:'@noble/curves',pinned:'2.4.0',license:'MIT',decision:'already-integrated',ecosystem:'bitcoin',project:'https://github.com/paulmillr/noble-curves',seam:'src/chains/bitcoin/descriptor.js',purpose:'Reuse audited secp256k1 building blocks'}),

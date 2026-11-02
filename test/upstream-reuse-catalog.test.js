@@ -17,7 +17,7 @@ test('reuse gate matches installed exact-version dependencies and records candid
   const report = inspectReuseCatalog(installed);
   assert.deepEqual(report.issues, []);
   assert.equal(report.ok, true);
-  assert.equal(report.existing, 3);
+  assert.equal(report.existing, 4);
   assert.equal(report.verifiedBinaries, 1);
   assert.equal(report.candidates, 7);
   assert.equal(report.licenseReview, 3);
