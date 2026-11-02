@@ -10,6 +10,10 @@ from urllib.request import Request, urlopen
 
 ISSUE = 3
 WORKFLOW = "omegavault-hourly-engineering.yml"
+# Stable GitHub Actions workflow ID confirmed from repository run 41375071205.
+# workflow_run.name can differ from the canonical workflow name in webhook data.
+LAUNCHER_WORKFLOW_ID = 393608158
+LAUNCHER_PATH = ".github/workflows/omegavault-hourly-engineering.yml"
 EXPECTED_PER_HOUR = 4
 # Historical single-run audit began after its October 24 transition.
 # Four-per-hour cron was committed at 2026-10-25T06:18:56Z.
@@ -124,10 +128,19 @@ def post_once(repo, token, key, body, seen):
 
 def observe_completion(repo, token, event, seen):
     run = event.get("workflow_run") or {}
-    if run.get("name") != "OmegaVault Frequent AI Engineering Launcher":
-        raise ValueError("Unexpected workflow name.")
-    run_id = int(run["id"])
-    attempt = int(run.get("run_attempt") or 1)
+    # GitHub's workflow_run.name can be the run display title. Trust the
+    # immutable workflow ID instead, plus the documented file path/branch.
+    # Reject unrelated or malformed events without failing the observer job.
+    raw_path = str(run.get("path") or "").split("@", 1)[0]
+    if (run.get("workflow_id") != LAUNCHER_WORKFLOW_ID or
+            (raw_path and raw_path != LAUNCHER_PATH) or
+            (run.get("head_branch") and run["head_branch"] != "main")):
+        print("Skipping completion: not the configured main launcher workflow.")
+        return
+    run_id = run.get("id")
+    attempt = run.get("run_attempt") or 1
+    if type(run_id) is not int or run_id <= 0 or type(attempt) is not int or attempt <= 0:
+        raise ValueError("Malformed launcher completion identity.")
     fields = [
         "### Autonomous launcher completed",
         "- Run: " + str(run.get("html_url", "unknown")),
