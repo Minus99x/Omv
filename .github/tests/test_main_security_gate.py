@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1] / "workflows"
 LAUNCHER = ROOT / "omegavault-hourly-engineering.yml"
 OBSERVER = ROOT / "omegavault-occurrence-observer.yml"
 SECURITY = ROOT / "main-branch-security-gate.yml"
-EXPECTED_WORKER_SHA = "2181baa358b495f6fa00648f40c546b1547b5894"
+EXPECTED_WORKER_SHA = "741facbf47f32da3381e2f28a2850f8defe0c9dd"
 
 
 class MainSecurityTests(unittest.TestCase):
