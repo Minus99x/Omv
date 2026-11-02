@@ -7,7 +7,7 @@ export function isLoopbackBindHost(host) {
 }
 
 export function resolveServerBindHost(env = process.env) {
-  const host = (env.OMEGAVAULT_BIND_HOST || '127.0.0.1').trim();
+  const host = (env.OMEGAVAULT_BIND_HOST ?? '127.0.0.1').trim();
   if (!host) throw new Error('OMEGAVAULT_BIND_HOST must not be empty.');
   if (isLoopbackBindHost(host)) return host;
   if (env.OMEGAVAULT_ENABLE_UNSAFE_LAN !== UNSAFE_LAN_ACKNOWLEDGEMENT) {
