@@ -63,7 +63,7 @@ class GuardTests(unittest.TestCase):
             self.assertEqual(result.returncode == 0, allowed, result.stdout + result.stderr)
             calls = root / 'npm-calls'
             if allowed:
-                self.assertEqual(calls.read_text().splitlines(), ['ci', 'test', 'run check'])
+                self.assertEqual(calls.read_text().splitlines(), ['ci --ignore-scripts --no-audit --no-fund', 'test', 'run check'])
             else:
                 self.assertFalse(calls.exists(), 'Candidate code executed before rejection')
 
@@ -160,6 +160,24 @@ class GuardTests(unittest.TestCase):
         self.assertIn('base_sha=$(git rev-parse HEAD)', validate)
         self.assertIn('git diff --cached --binary -- src/chains test', validate)
         self.assertIn("test \"$(git rev-parse HEAD)\" = \"$EXPECTED_BASE\"", commit)
+
+    def test_verified_aiken_binary_is_available_for_candidate_code_tests(self):
+        workflow = WORKFLOW.read_text()
+        engineer = workflow.split('\n  engineer:\n', 1)[1].split('\n  validate:\n', 1)[0]
+        validate = workflow.split('\n  validate:\n', 1)[1].split('\n  commit:\n', 1)[0]
+        writer = workflow.split('\n  commit:\n', 1)[1]
+        for label, job in [('engineer', engineer), ('validate', validate)]:
+            self.assertIn('bash scripts/install-aiken-verified.sh', job, label)
+            self.assertIn('echo "$RUNNER_TEMP/omegavault-aiken-bin" >> "$GITHUB_PATH"', job, label)
+            self.assertIn('npm ci --ignore-scripts --no-audit --no-fund', job, label)
+            self.assertIn('permissions:\n      contents: read', job, label)
+        self.assertLess(engineer.index('Install checksum-verified Aiken compiler'),
+                        engineer.index('Implement substantive offline engineering'))
+        self.assertLess(validate.index('Install checksum-verified Aiken compiler'),
+                        validate.index('Validate paths, apply patch, run tests'))
+        self.assertNotIn('scripts/install-aiken-verified.sh', writer)
+        self.assertNotIn('npm ci', writer)
+        self.assertEqual(workflow.count('bash scripts/install-aiken-verified.sh'), 2)
 
     def test_worker_runtime_is_post_october_security_release(self):
         workflow = WORKFLOW.read_text()
