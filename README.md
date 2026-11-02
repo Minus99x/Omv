@@ -326,3 +326,30 @@ The active build queue lives in `docs/MULTICHAIN_EXECUTION_PLAN.md`. 0.6.3 retai
 - Cardano exact-path decision in favor of a Plutus/Aiken state-UTXO validator, with offline heartbeat/approval/execute invariant models and a toolchain-pending validator scaffold
 
 No new connector is promoted to live proof by this scaffold. Ethereum Sepolia remains the only completed public-network proof until the corresponding live tests are executed.
+
+### Local API request protection (test-only)
+
+OmegaVault now rejects DNS-rebinding Host headers, cross-origin browser
+mutations, non-JSON mutations and remote connections without an operator token.
+Loopback access remains the existing disposable test harness; it is **not**
+wallet-account authentication.
+
+To opt in to trusted, isolated **test-only** LAN access, generate a random
+operator API secret and set it *before* starting the server:
+
+```powershell
+$env:OMEGAVAULT_BIND_HOST = "0.0.0.0"
+$env:OMEGAVAULT_ENABLE_UNSAFE_LAN = "I_ACCEPT_UNAUTHENTICATED_HTTP"
+$env:OMEGAVAULT_OPERATOR_TOKEN = (New-Guid).Guid.Replace("-", "") + (New-Guid).Guid.Replace("-", "")
+npm start
+```
+
+The browser asks for this operator token when the API first requires it,
+retains it in memory only, and sends it in the `x-omegavault-operator-token`
+header. Clear all three environment variables after the test session.
+
+**Warning:** LAN HTTP is unencrypted; a shared operator token can be observed
+by network attackers. This is an additional test-environment control, not
+production multi-user authentication, owner-wallet authorization, CSRF-session
+architecture, TLS, or hosting clearance. Use a trusted isolated network with
+test accounts only.

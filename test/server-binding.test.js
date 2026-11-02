@@ -22,7 +22,8 @@ test('non-loopback binding fails closed without exact unsafe-LAN acknowledgement
     }
     assert.equal(resolveServerBindHost({
       OMEGAVAULT_BIND_HOST: host,
-      OMEGAVAULT_ENABLE_UNSAFE_LAN: 'I_ACCEPT_UNAUTHENTICATED_HTTP'
+      OMEGAVAULT_ENABLE_UNSAFE_LAN: 'I_ACCEPT_UNAUTHENTICATED_HTTP',
+      OMEGAVAULT_OPERATOR_TOKEN: '0123456789abcdef'.repeat(4)
     }), host);
   }
 });
@@ -31,4 +32,16 @@ test('empty explicit bind host fails rather than silently exposing the server', 
   for (const value of ['', '  ']) {
     assert.throws(() => resolveServerBindHost({ OMEGAVAULT_BIND_HOST: value }), /must not be empty/);
   }
+});
+
+test('LAN acknowledgement alone cannot expose an unauthenticated mutating API', () => {
+  assert.throws(() => resolveServerBindHost({
+    OMEGAVAULT_BIND_HOST: '0.0.0.0',
+    OMEGAVAULT_ENABLE_UNSAFE_LAN: 'I_ACCEPT_UNAUTHENTICATED_HTTP'
+  }), /requires OMEGAVAULT_OPERATOR_TOKEN/);
+  assert.throws(() => resolveServerBindHost({
+    OMEGAVAULT_BIND_HOST: '0.0.0.0',
+    OMEGAVAULT_ENABLE_UNSAFE_LAN: 'I_ACCEPT_UNAUTHENTICATED_HTTP',
+    OMEGAVAULT_OPERATOR_TOKEN: 'short'
+  }), /32–256 character/);
 });

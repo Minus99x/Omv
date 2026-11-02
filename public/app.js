@@ -28,6 +28,8 @@ let evidenceHistoryUiModel = null;
 let evidenceDiagnosticsUiModel = null;
 let provenanceAuditUiModel = null;
 let operatorAuditIndexUiModel = null;
+// The test-only operator token is memory-only; never persist to localStorage or URLs.
+let operatorApiToken = null;
 
 function toast(message, duration = 4200) {
   const el = $('toast');
@@ -50,7 +52,22 @@ function setBusy(button, busy, busyText = 'Working…') {
 }
 
 async function api(path, options = {}) {
-  const response = await fetch(path, { headers: { 'content-type': 'application/json', ...(options.headers || {}) }, ...options });
+  const send = () => fetch(path, {
+    ...options,
+    headers: {
+      'content-type': 'application/json',
+      ...(options.headers || {}),
+      ...(operatorApiToken ? { 'x-omegavault-operator-token': operatorApiToken } : {})
+    }
+  });
+  let response = await send();
+  if (response.status === 401 && path.startsWith('/api/')) {
+    const provided = window.prompt('Enter the OmegaVault test-only operator API token. Do not use this server for real assets.');
+    if (!provided) throw new Error('Operator API token required.');
+    operatorApiToken = provided.trim();
+    response = await send();
+    if (response.status === 401) operatorApiToken = null;
+  }
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || 'Request failed');
   return data;

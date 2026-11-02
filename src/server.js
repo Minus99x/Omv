@@ -27,6 +27,7 @@ import { createValidatedCapabilityCatalogResponse, createValidatedEvidenceProven
 import { ensureSolcCompiler, SOLC_0_8_24 } from './ethereum/compiler-cache.js';
 import { resolveStaticFile } from './api/static-path.js';
 import { isLoopbackBindHost, resolveServerBindHost } from './api/server-binding.js';
+import { checkRequestBoundary, validateOperatorToken } from './api/request-guard.js';
 
 const APP_VERSION = '0.4.3';
 const CONTRACT_VERSION = '0.4.0';
@@ -148,7 +149,7 @@ function publicRecord(vault) {
   return publicVault(vault);
 }
 
-async function handleApi(req, res, url) {
+async function handleApi(req, res, url, operatorApiTokenRequired = false) {
   const p = url.pathname;
   if (req.method === 'GET' && p === '/api/health') {
     return json(res, 200, { ok: true, service: 'OmegaVault', version: APP_VERSION, mode: 'test-proof' });
@@ -157,6 +158,7 @@ async function handleApi(req, res, url) {
     return json(res, 200, {
       appVersion: APP_VERSION,
       mode: 'test-proof',
+      operatorApiTokenRequired,
       productionValueAllowed: false,
       mainnetTransactionsEnabled: false,
       ethereumProof: {
@@ -314,12 +316,15 @@ function serveStatic(req, res, url) {
   }
 }
 
-export function createOmegaVaultServer() {
+export function createOmegaVaultServer({ operatorToken = process.env.OMEGAVAULT_OPERATOR_TOKEN } = {}) {
+  const validatedToken = validateOperatorToken(operatorToken);
   return http.createServer(async (req, res) => {
     try {
-      const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+      const rejection = checkRequestBoundary(req, { operatorToken: validatedToken });
+      if (rejection) return json(res, rejection.status, { error: rejection.error });
+      const url = new URL(req.url, `http://${req.headers.host}`);
       if (req.method === 'GET' && url.pathname === '/vendor/solc-0.8.24.js') return await serveCompiler(res);
-      if (url.pathname.startsWith('/api/')) return await handleApi(req, res, url);
+      if (url.pathname.startsWith('/api/')) return await handleApi(req, res, url, validatedToken !== null);
       return serveStatic(req, res, url);
     } catch (error) {
       const status = error instanceof SyntaxError ? 400 : (error.code === 'INVALID_POLICY' ? 422 : 400);
