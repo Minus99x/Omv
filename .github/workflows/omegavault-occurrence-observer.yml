@@ -15,6 +15,8 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/omegavault-occurrence-observer.yml'
+      - '.github/scripts/omegavault_occurrence_observer.py'
+      - '.github/tests/test_occurrence_observer.py'
 
 permissions:
   contents: read
@@ -33,7 +35,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Checkout trusted default-branch observer only
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
 
