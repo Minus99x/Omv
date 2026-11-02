@@ -70,14 +70,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 50a12acb183e6b2ea83bf4c2eaab46b89fa3fd59
+          ref: 2181baa358b495f6fa00648f40c546b1547b5894
           persist-credentials: false
       - run: python3 .github/tests/test_worker_controls.py
 
   autonomous-engineering:
     name: Trigger isolated AI worker on scheduler-only branch
     needs: verify-worker-controls
-    uses: Minus99x/Omv/.github/workflows/omegavault-hourly-engineering.yml@50a12acb183e6b2ea83bf4c2eaab46b89fa3fd59
+    uses: Minus99x/Omv/.github/workflows/omegavault-hourly-engineering.yml@2181baa358b495f6fa00648f40c546b1547b5894
     permissions:
       contents: write
       copilot-requests: write
