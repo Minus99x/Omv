@@ -54,5 +54,5 @@ $verified = $remote.required_status_checks.strict -eq $true -and
   $remote.allow_force_pushes.enabled -eq $false -and
   $remote.allow_deletions.enabled -eq $false
 if (-not $verified) { throw 'GitHub returned incomplete branch protection. Review settings manually.' }
-Write-Output "Verified GitHub protections for $repo/$branch: required check, independent review, admins enforced, force pushes and deletion blocked."
+Write-Output "Verified GitHub protections for $repo/${branch}: required check, independent review, admins enforced, force pushes and deletion blocked."
 Write-Output 'Development branch unchanged. Offline worker remains subject to a separate branch-authority design.'
