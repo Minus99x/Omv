@@ -231,7 +231,7 @@ export function createStellarTestnetHorizonHttpTransport({
         const ledgerClosedMilliseconds = BigInt(Date.parse(closedAt));
         // CAP-88 retains whole-second minSeqAge; preserve the exact Horizon
         // millisecond timestamp separately for same-ledger integrity checks.
-        const ledgerClosedSeconds = ledgerClosedMilliseconds / 1000n;
+        const ledgerClosedSeconds = BigInt(Math.floor(Number(ledgerClosedMilliseconds) / 1000));
         if (BigInt(sequenceTime) > ledgerClosedSeconds) {
           throw new Error('Horizon account sequence timestamp is after the latest ledger close time.');
         }
