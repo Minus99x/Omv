@@ -13,6 +13,7 @@ import {
 import { buildCardanoPreprodRealInitializeCandidate } from '../src/chains/cardano/preprod-real-initialize.js';
 import { createCardanoPreprodUnsignedInitializePreflight } from '../src/chains/cardano/preprod-unsigned-initialize-preflight.js';
 import { createCardanoPreprodInitializeWalletWitnessEvidence } from '../src/chains/cardano/preprod-initialize-wallet-witness.js';
+import { hashCardanoEvidence } from '../src/chains/cardano/evidence-binding.js';
 import {
   createCardanoPreprodInitializeStateObservationEvidence,
   verifyCardanoPreprodInitializeStateObservationEvidence
@@ -141,6 +142,10 @@ function fixture() {
 
   return {
     appliedValidatorIdentity,
+    unsignedCandidate,
+    unsignedPreflight,
+    utxoBindingEvidence,
+    parameters,
     signedTransactionCborHex,
     walletWitnessEvidence,
     observedTip:{ hash:'bb'.repeat(32), slot:135701000 },
@@ -179,6 +184,35 @@ test('Cardano initialize state observation binds the exact active state UTxO wit
     recoveryConfig
   });
   assert.equal(verified.valid, true, verified.errors.join('; '));
+});
+
+test('Cardano initialize state observation rejects a re-digested witness claim for an unwitnessed transaction', () => {
+  const input=fixture();
+  const witnessedTx=Cardano.Transaction.from_hex(input.signedTransactionCborHex);
+  const unwitnessedTransactionCborHex=Cardano.Transaction.new(
+    witnessedTx.body(),
+    Cardano.TransactionWitnessSet.new(),
+    witnessedTx.auxiliary_data()
+  ).to_hex();
+  const forgedWalletWitnessEvidence={
+    ...input.walletWitnessEvidence,
+    signedTransactionCborHex:unwitnessedTransactionCborHex,
+    signedTransactionSha256:createHash('sha256')
+      .update(Buffer.from(unwitnessedTransactionCborHex, 'hex'))
+      .digest('hex')
+  };
+  delete forgedWalletWitnessEvidence.witnessEvidenceSha256;
+  forgedWalletWitnessEvidence.witnessEvidenceSha256=hashCardanoEvidence(forgedWalletWitnessEvidence);
+
+  assert.throws(
+    () => createCardanoPreprodInitializeStateObservationEvidence({
+      ...input,
+      signedTransactionCborHex:unwitnessedTransactionCborHex,
+      walletWitnessEvidence:forgedWalletWitnessEvidence,
+      recoveryConfig
+    }),
+    /exactly one VKey witness|changed non-wallet witness material/
+  );
 });
 
 test('Cardano initialize state observation rejects a redirected recovery state UTxO', () => {

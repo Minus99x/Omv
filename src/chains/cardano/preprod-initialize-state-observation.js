@@ -4,6 +4,7 @@ import { blake2b } from '@noble/hashes/blake2.js';
 import { hashCardanoEvidence } from './evidence-binding.js';
 import { cardanoPreprodSlotToUnixTimeMs, createCardanoVaultDatumData } from './transaction-body.js';
 import { verifyCardanoPreprodAppliedValidatorIdentity } from './live-validator-identity.js';
+import { verifyCardanoPreprodInitializeWalletWitnessEvidence } from './preprod-initialize-wallet-witness.js';
 
 const HEX_32 = /^[0-9a-f]{64}$/i;
 const UINT = /^\d+$/;
@@ -60,44 +61,31 @@ function validateObservedStateValue(value, expected) {
   }
 }
 
-function verifyWitnessEvidenceEnvelope(evidence, signedTransactionCborHex) {
-  if (!evidence || typeof evidence !== 'object' || Array.isArray(evidence)) {
-    throw new TypeError('Verified initialize wallet-witness evidence is required.');
-  }
-  if (evidence.schema !== 'omegavault.cardano.preprod-initialize-wallet-witness-evidence.v1' ||
-      evidence.network !== 'preprod' ||
-      evidence.action !== 'initialize' ||
-      evidence.checks?.walletWitnessesValidated !== true ||
-      evidence.checks?.completePhaseOneValidated !== false ||
-      evidence.liveActions?.walletSigningPerformed !== true ||
-      evidence.liveActions?.transactionSubmissionPerformed !== false ||
-      evidence.liveActions?.transactionSubmissionAuthorized !== false ||
-      evidence.liveActions?.supportClaimAuthorized !== false) {
-    throw new Error('Wallet-witness evidence is not at the expected verified/no-submission authority boundary.');
-  }
-  if (!HEX_32.test(String(evidence.witnessEvidenceSha256 ?? '')) ||
-      hashCardanoEvidence(withoutDigest(evidence, 'witnessEvidenceSha256')) !== evidence.witnessEvidenceSha256) {
-    throw new Error('Wallet-witness evidence self-digest mismatch.');
-  }
-  const normalizedSigned = canonicalHex(signedTransactionCborHex, 'signedTransactionCborHex');
-  if (normalizedSigned !== String(evidence.signedTransactionCborHex ?? '').toLowerCase()) {
-    throw new Error('Signed transaction bytes differ from the wallet-witness evidence.');
-  }
-  const signedSha256 = createHash('sha256').update(Buffer.from(normalizedSigned, 'hex')).digest('hex');
-  if (signedSha256 !== evidence.signedTransactionSha256) {
-    throw new Error('Signed transaction digest differs from the wallet-witness evidence.');
-  }
-}
-
 export function createCardanoPreprodInitializeStateObservationEvidence({
   signedTransactionCborHex,
   walletWitnessEvidence,
+  unsignedCandidate,
+  unsignedPreflight,
+  utxoBindingEvidence,
+  parameters,
   appliedValidatorIdentity,
   recoveryConfig,
   observedTip,
   observedUtxo
 }) {
-  verifyWitnessEvidenceEnvelope(walletWitnessEvidence, signedTransactionCborHex);
+  const witnessCheck = verifyCardanoPreprodInitializeWalletWitnessEvidence({
+    evidence:walletWitnessEvidence,
+    signedTransactionCborHex,
+    unsignedCandidate,
+    unsignedPreflight,
+    appliedValidatorIdentity,
+    utxoBindingEvidence,
+    parameters,
+    recoveryConfig
+  });
+  if (!witnessCheck.valid) {
+    throw new Error(`Wallet-witness evidence is not valid for the frozen initialize candidate: ${witnessCheck.errors.join('; ')}`);
+  }
 
   const identityCheck = verifyCardanoPreprodAppliedValidatorIdentity(appliedValidatorIdentity);
   if (!identityCheck.valid) {
