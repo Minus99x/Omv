@@ -1,0 +1,6 @@
+name = "omegavault-independent-dispatch"
+main = "worker.mjs"
+compatibility_date = "2026-11-03"
+
+[triggers]
+crons = ["11,26,41,56 * * * *"]
