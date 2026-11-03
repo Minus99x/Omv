@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import { createHash } from 'node:crypto';
 import { parseBitcoinIsoTimestamp } from './timestamp.js';
+import { assertBitcoinFinalTransactionEvidenceBinding } from './transaction-finalizer.js';
 
 const SATOSHIS = 100_000_000n;
 
@@ -114,6 +115,38 @@ function requireTransaction(transaction) {
   if (sha256Hex(finalizerSha256, 'transaction.finalizerEvidence.sha256') !== digest(finalizerCore)) {
     throw new Error('Final transaction finalizer evidence digest is invalid.');
   }
+  if (!Array.isArray(transaction.witnesses)) {
+    throw new TypeError('Final transaction witnesses must be an array.');
+  }
+  const inputWitnesses = transaction.witnesses.map((witness, index) => {
+    if (witness?.inputIndex !== index || !Array.isArray(witness.stackItems) ||
+        !Array.isArray(witness.selectedSigners)) {
+      throw new Error(`Final transaction witness ${index} has invalid extraction metadata.`);
+    }
+    return {
+      inputIndex:index,
+      selectedSigners:witness.selectedSigners,
+      stackItemSha256:witness.stackItems.map((item, itemIndex) => {
+        if (typeof item !== 'string' || !/^(?:[0-9a-f]{2})*$/i.test(item)) {
+          throw new TypeError(`Final transaction witness ${index} item ${itemIndex} must be canonical hex.`);
+        }
+        return sha256(Buffer.from(item, 'hex')).toString('hex');
+      })
+    };
+  });
+  assertBitcoinFinalTransactionEvidenceBinding({
+    evidence:{
+      rawTransactionHex:transaction.rawHex,
+      strippedTransactionHex:transaction.strippedHex,
+      rawTransactionSha256:createHash('sha256').update(raw).digest('hex'),
+      txid:transaction.txid,
+      wtxid:transaction.wtxid,
+      bytes:transaction.bytes,
+      strippedBytes:transaction.strippedBytes,
+      inputWitnesses
+    },
+    finalizerEvidence:transaction.finalizerEvidence
+  });
   return raw;
 }
 

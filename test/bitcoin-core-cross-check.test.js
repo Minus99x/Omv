@@ -213,6 +213,25 @@ test('Bitcoin Core cross-check recomputes transaction identity and rejects raw s
   );
 });
 
+test('Bitcoin Core cross-check rejects witnesses detached from the finalized transaction bytes', () => {
+  const tx = transaction();
+  const forged = {
+    ...tx,
+    witnesses:tx.witnesses.map(witness => ({
+      ...witness,
+      stackItems:[...witness.stackItems]
+    }))
+  };
+  forged.witnesses[0].stackItems[1] = '00';
+  const input = observations(tx);
+  input.decodedTransaction.vin[0].txinwitness = forged.witnesses[0].stackItems;
+
+  assert.throws(
+    () => createBitcoinCoreCrossCheckEvidence({ transaction:forged, ...input }),
+    /witness|finalized transaction/i
+  );
+});
+
 test('Bitcoin Core cross-check rejects decoded txid, witness and output substitution', () => {
   const tx = transaction();
   const input = observations(tx);
