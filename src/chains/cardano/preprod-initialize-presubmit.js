@@ -24,7 +24,7 @@ function currentUtxoByReference(queriedUtxo) {
   const result = new Map();
   for (const [index, utxo] of queriedUtxo.entries()) {
     if (typeof utxo?.transaction?.id !== 'string' || !HEX_32.test(utxo.transaction.id) ||
-        !Number.isSafeInteger(utxo?.index) || utxo.index < 0 || utxo.index > 0xffff) {
+        !Number.isSafeInteger(utxo?.index) || utxo.index < 0 || utxo.index > 0xffffffff) {
       throw new TypeError(`currentQueriedUtxo[${index}] has an invalid output reference.`);
     }
     const key = refKey(utxo);

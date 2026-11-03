@@ -78,7 +78,7 @@ function currentProtocolSnapshotAt(tip, parameterOverrides = {}) {
   return value;
 }
 
-function fixture() {
+function fixture({ collateralIndex = 0 } = {}) {
   const appliedValidatorIdentity = createCardanoPreprodAppliedValidatorIdentity({
     seedReference: {
       transaction: { id: fixtureEvidence.parameters.seedTxId },
@@ -98,7 +98,7 @@ function fixture() {
       transaction: { id: fixtureEvidence.parameters.seedTxId },
       index: fixtureEvidence.parameters.seedOutputIndex
     },
-    collateral: { transaction: { id: '12'.repeat(32) }, index: 0 }
+    collateral: { transaction: { id: '12'.repeat(32) }, index: collateralIndex }
   };
   const plan = createCardanoPreprodRealUtxoBindingPlan({
     action: 'initialize',
@@ -407,6 +407,27 @@ test('Cardano presubmit does not accept coerced output-reference identity',()=>{
   const utxos=structuredClone(input.currentQueriedUtxo);edit(utxos[0]);
   assert.throws(()=>createCardanoPreprodInitializePreSubmitEvidence({...input,recoveryConfig,currentQueriedUtxo:utxos}),/invalid output reference/);
  }
+});
+
+test('Cardano pre-submit accepts valid uint32 output indices and rejects indices outside the ledger range',()=>{
+ for(const collateralIndex of [0x10000,0xffffffff]) {
+  const input=fixture({collateralIndex});
+  const evidence=createCardanoPreprodInitializePreSubmitEvidence({...input,recoveryConfig});
+  assert.equal(evidence.currentInputs.collateral.reference.index,collateralIndex);
+  assert.equal(verifyCardanoPreprodInitializePreSubmitEvidence({
+   evidence,...input,recoveryConfig
+  }).valid,true);
+ }
+
+ const input=fixture();
+ const invalidUtxo=structuredClone(input.currentQueriedUtxo);
+ invalidUtxo[0].index=0x100000000;
+ assert.throws(
+  ()=>createCardanoPreprodInitializePreSubmitEvidence({
+   ...input,recoveryConfig,currentQueriedUtxo:invalidUtxo
+  }),
+  /invalid output reference/
+ );
 });
 
 import { prepareCardanoPreprodInitializeValidationPackage, verifyCardanoPreprodInitializeValidationPackage } from '../src/chains/cardano/preprod-initialize-validation-package.js';
