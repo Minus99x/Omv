@@ -181,6 +181,7 @@ export function createStellarTestnetHorizonHttpTransport({
 
       let previousLedgerSequence = null;
       let previousLedgerClosedSeconds = null;
+      let previousLedgerClosedMilliseconds = null;
       let previousLedgerHash = null;
       let previousAccountSequenceTime = null;
       let previousAccountSequenceLedger = null;
@@ -227,7 +228,10 @@ export function createStellarTestnetHorizonHttpTransport({
         previousAccountSequenceLedger = BigInt(sequenceLedger);
         const eligibleAtSeconds = BigInt(sequenceTime) + BigInt(minimumAge);
         if (eligibleAtSeconds > 0xffffffffffffffffn) throw new RangeError('Horizon eligibility timestamp exceeds uint64.');
-        const ledgerClosedSeconds = BigInt(Math.floor(Date.parse(closedAt) / 1000));
+        const ledgerClosedMilliseconds = BigInt(Date.parse(closedAt));
+        // CAP-88 retains whole-second minSeqAge; preserve the exact Horizon
+        // millisecond timestamp separately for same-ledger integrity checks.
+        const ledgerClosedSeconds = ledgerClosedMilliseconds / 1000n;
         if (BigInt(sequenceTime) > ledgerClosedSeconds) {
           throw new Error('Horizon account sequence timestamp is after the latest ledger close time.');
         }
@@ -238,7 +242,7 @@ export function createStellarTestnetHorizonHttpTransport({
             (ledgerNumber < previousLedgerSequence ||
              ledgerClosedSeconds < previousLedgerClosedSeconds ||
              (ledgerNumber === previousLedgerSequence &&
-              (ledgerClosedSeconds !== previousLedgerClosedSeconds ||
+              (ledgerClosedMilliseconds !== previousLedgerClosedMilliseconds ||
                (previousLedgerHash !== null && ledgerHash !== null &&
                 ledgerHash !== previousLedgerHash))))) {
           throw new Error('Horizon latest-ledger observations regressed or conflicted during eligibility polling.');
@@ -246,6 +250,7 @@ export function createStellarTestnetHorizonHttpTransport({
         if (ledgerNumber === BigInt(sequenceLedger) && BigInt(sequenceTime) !== ledgerClosedSeconds) throw new Error('Horizon sequence timestamp contradicts the close time of the same ledger.');
         previousLedgerSequence = ledgerNumber;
         previousLedgerClosedSeconds = ledgerClosedSeconds;
+        previousLedgerClosedMilliseconds = ledgerClosedMilliseconds;
         previousLedgerHash = ledgerHash;
         if (ledgerClosedSeconds >= eligibleAtSeconds) {
           return Object.freeze({
