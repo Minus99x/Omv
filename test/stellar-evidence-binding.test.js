@@ -162,6 +162,58 @@ test('Stellar Testnet evidence rejects non-monotonic proof timelines', () => {
   assert.throws(() => createStellarTestnetRecoveryEvidenceBundle(input), /timeline is not monotonic/i);
 });
 
+test('Stellar recovery evidence rejects coerced, noncanonical and out-of-range ledger identities', () => {
+  for (const ledger of [[501], { toString: () => '501' }, '0501', '4294967296']) {
+    const input = fixture();
+    input.eligibleSubmission.ledger = ledger;
+    input.finality.ledger = ledger;
+    assert.throws(
+      () => createStellarTestnetRecoveryEvidenceBundle(input),
+      /exact primitive|canonical|supported Stellar integer range/,
+      String(ledger)
+    );
+  }
+
+  const failedApplied = {
+    networkRef: 'stellar:testnet',
+    observationSource: 'injected-driver',
+    recoveryTransactionHashHex: H('a'),
+    preAuthTxSigner: StrKey.encodePreAuthTx(Uint8Array.from({ length: 32 }, () => 0xaa)),
+    recoverySequence: '1000',
+    submission: {
+      innerTransactionHashHex: H('a'),
+      outerTransactionHashHex: H('c'),
+      observedAt: '2026-10-03T00:04:00Z',
+      includedInLedger: true,
+      successful: false,
+      resultCode: 'txFAILED',
+      ledger: [501]
+    },
+    accountState: {
+      before: { sequence: '102', preAuthTxSignerPresent: true },
+      after: { sequence: '1000', preAuthTxSignerPresent: false }
+    }
+  };
+  assert.throws(
+    () => createStellarFailedAppliedRecoveryEvidenceBundle(failedApplied),
+    /exact primitive/
+  );
+});
+
+test('Stellar recovery evidence accepts the exact Stellar ledger and sequence boundaries', () => {
+  const input = fixture();
+  input.heartbeat.ledger = '4294967295';
+  input.eligibleSubmission.ledger = '4294967295';
+  input.finality.ledger = '4294967295';
+  input.recoverySequence = '9223372036854775807';
+  input.accountState.before.sequence = '9223372036854775806';
+  input.accountState.after.sequence = '9223372036854775807';
+  const bundle = createStellarTestnetRecoveryEvidenceBundle(input);
+  assert.equal(bundle.finality.ledger, '4294967295');
+  assert.equal(bundle.recoverySequence, '9223372036854775807');
+  assert.equal(verifyStellarTestnetRecoveryEvidenceBundle(bundle).ok, true);
+});
+
 test('Stellar evidence requires real UTC timestamps and accepts canonical milliseconds', () => {
   const valid = fixture();
   valid.initialTooEarly.observedAt = '2026-10-03T00:00:00.100Z';

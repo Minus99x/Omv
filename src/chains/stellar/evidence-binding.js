@@ -2,6 +2,8 @@ import { StrKey } from '@stellar/stellar-sdk';
 import { evidenceDigest } from '../../core/evidence.js';
 
 const SHA256 = /^[0-9a-f]{64}$/i;
+const MAX_STELLAR_INT64 = 0x7fffffffffffffffn;
+const MAX_STELLAR_LEDGER = 0xffffffffn;
 
 function exactKeys(value, keys, label) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${label} must be an object.`);
@@ -43,11 +45,21 @@ function isoTime(value, label) {
   return Object.freeze({ text, time });
 }
 
-function integerString(value, label, { positive = false } = {}) {
-  const text = typeof value === 'bigint' ? value.toString() : String(value ?? '');
-  if (!/^\d+$/.test(text)) throw new TypeError(`${label} must be a non-negative integer string.`);
-  if (positive && BigInt(text) === 0n) throw new TypeError(`${label} must be greater than zero.`);
+function integerString(value, label, { positive = false, maximum = MAX_STELLAR_INT64 } = {}) {
+  if (!['string', 'number', 'bigint'].includes(typeof value) ||
+      (typeof value === 'number' && !Number.isSafeInteger(value))) {
+    throw new TypeError(`${label} must be an exact primitive integer.`);
+  }
+  const text = String(value);
+  if (!/^(0|[1-9]\d*)$/.test(text)) throw new TypeError(`${label} must be a canonical non-negative integer string.`);
+  const integer = BigInt(text);
+  if (positive && integer === 0n) throw new TypeError(`${label} must be greater than zero.`);
+  if (integer > maximum) throw new RangeError(`${label} exceeds the supported Stellar integer range.`);
   return text;
+}
+
+function ledgerString(value, label) {
+  return integerString(value, label, { positive: true, maximum: MAX_STELLAR_LEDGER });
 }
 
 function observationSource(value) {
@@ -106,7 +118,7 @@ function successAttempt(input, recoveryHash) {
     includedInLedger: true,
     successful: true,
     resultCode,
-    ledger: integerString(input.ledger, `${label}.ledger`, { positive: true })
+    ledger: ledgerString(input.ledger, `${label}.ledger`)
   });
 }
 
@@ -124,7 +136,7 @@ function heartbeatEvidence(input) {
     successful: true,
     sequenceBefore,
     sequenceAfter,
-    ledger: integerString(input.ledger, `${label}.ledger`, { positive: true })
+    ledger: ledgerString(input.ledger, `${label}.ledger`)
   });
 }
 
@@ -187,7 +199,7 @@ function finalityEvidence(input, eligible) {
   if (input.status !== 'finalized') throw new Error('Stellar recovery evidence requires finalized ledger status.');
   const transactionHashHex = hashHex(input.transactionHashHex, `${label}.transactionHashHex`);
   if (transactionHashHex !== eligible.outerTransactionHashHex) throw new Error('Finality evidence is bound to a different submitted transaction.');
-  const ledger = integerString(input.ledger, `${label}.ledger`, { positive: true });
+  const ledger = ledgerString(input.ledger, `${label}.ledger`);
   if (ledger !== eligible.ledger) throw new Error('Finality ledger does not match the successful recovery submission ledger.');
   return Object.freeze({
     status: 'finalized',
@@ -318,7 +330,7 @@ export function createStellarFailedAppliedRecoveryEvidenceBundle(input) {
     includedInLedger: true,
     successful: false,
     resultCode,
-    ledger: integerString(input.submission.ledger, 'submission.ledger', { positive: true })
+    ledger: ledgerString(input.submission.ledger, 'submission.ledger')
   });
 
   exactKeys(input.accountState, ['before','after'], 'accountState');

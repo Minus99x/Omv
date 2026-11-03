@@ -6,6 +6,8 @@ import {
   verifySignedRecoveryEnvelopeArtifact
 } from './native-recovery.js';
 
+const MAX_STELLAR_LEDGER = 0xffffffff;
+
 function canonical(value) {
   if (Array.isArray(value)) return value.map(canonical);
   if (value && typeof value === 'object') {
@@ -39,8 +41,11 @@ function submissionObservedAtMilliseconds(value) {
 }
 
 function canonicalSubmissionLedger(value) {
-  const text = typeof value === 'number' || typeof value === 'string' ? String(value) : '';
-  return /^[1-9]\d*$/.test(text) ? text : null;
+  if (!['string', 'number', 'bigint'].includes(typeof value) ||
+      (typeof value === 'number' && !Number.isSafeInteger(value))) return null;
+  const text = String(value);
+  if (!/^[1-9]\d*$/.test(text) || BigInt(text) > BigInt(MAX_STELLAR_LEDGER)) return null;
+  return text;
 }
 
 function normalizeSnapshot(snapshot) {
@@ -97,7 +102,7 @@ export function createStellarRecoveryExecutionEvidence({
   const finalityTransactionRef = normalizeTransactionHash(finalityObservation.transactionRef);
   const finalityEvidenceHash = normalizeTransactionHash(finalityObservation?.evidence?.transactionHash);
   const ledger = finalityObservation?.evidence?.ledger;
-  const ledgerPresent = Number.isSafeInteger(ledger) && ledger > 0;
+  const ledgerPresent = Number.isSafeInteger(ledger) && ledger > 0 && ledger <= MAX_STELLAR_LEDGER;
   const reportedSubmissionHash = normalizeTransactionHash(submission.transactionHashHex);
   const reportedInnerHash = normalizeTransactionHash(submission.innerTransactionHashHex);
   const feeBumpSuccess = assessedSubmission.resultCode === 'txFEE_BUMP_INNER_SUCCESS';

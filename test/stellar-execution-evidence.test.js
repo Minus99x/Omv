@@ -200,6 +200,50 @@ test('Stellar execution evidence rejects missing, inconsistent or noncanonical s
   }
 });
 
+test('Stellar execution evidence rejects coerced and out-of-range ledger identities', () => {
+  for (const ledger of [[123456], { toString: () => '123456' }, '4294967296']) {
+    const input = fixture();
+    const result = createStellarRecoveryExecutionEvidence({
+      ...input,
+      submission: { ...input.submission, ledger },
+      finalityObservation: {
+        ...input.finalityObservation,
+        evidence: { ...input.finalityObservation.evidence, ledger: 123456 }
+      }
+    });
+    assert.equal(result.ok, false, String(ledger));
+    assert.equal(result.checks.submissionLedgerMatchesFinality, false, String(ledger));
+  }
+
+  const input = fixture();
+  const tooLargeLedger = 4294967296;
+  const result = createStellarRecoveryExecutionEvidence({
+    ...input,
+    submission: { ...input.submission, ledger: String(tooLargeLedger) },
+    finalityObservation: {
+      ...input.finalityObservation,
+      evidence: { ...input.finalityObservation.evidence, ledger: tooLargeLedger }
+    }
+  });
+  assert.equal(result.ok, false);
+  assert.equal(result.checks.submissionLedgerMatchesFinality, false);
+});
+
+test('Stellar execution evidence accepts the maximum uint32 ledger consistently', () => {
+  const input = fixture();
+  const ledger = 0xffffffff;
+  const result = createStellarRecoveryExecutionEvidence({
+    ...input,
+    submission: { ...input.submission, ledger: String(ledger) },
+    finalityObservation: {
+      ...input.finalityObservation,
+      evidence: { ...input.finalityObservation.evidence, ledger }
+    }
+  });
+  assert.equal(result.ok, true);
+  assert.equal(result.evidence.submission.ledger, String(ledger));
+});
+
 test('Stellar execution evidence rejects future, missing and malformed submission observation times', () => {
   const input = fixture();
   for (const observedAt of [undefined, 'not-a-time', '2026-10-04T17:00:01.000Z',
