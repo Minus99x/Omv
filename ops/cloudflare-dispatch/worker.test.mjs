@@ -16,7 +16,7 @@ test('dispatches main without exposing token', async () => {
   let called = 0;
   const slot = await dispatch({ GITHUB_DISPATCH_TOKEN: 'test-secret' }, Date.UTC(2026, 10, 3, 12, 11), async (url, options) => {
     called++;
-    assert.match(url, /Minus99x\\/Omv\\/actions\\/workflows\\/omegavault-hourly-engineering.yml\\/dispatches$/);
+    assert.equal(url, 'https://api.github.com/repos/Minus99x/Omv/actions/workflows/omegavault-hourly-engineering.yml/dispatches');
     assert.equal(options.method, 'POST');
     assert.equal(options.headers.Authorization, 'Bearer test-secret');
     assert.deepEqual(JSON.parse(options.body), { ref: 'main' });
