@@ -53,6 +53,25 @@ test('EVM finalized-tag builder accepts distinct canonical block hashes', () => 
   assert.equal(evidence.status, 'finalized');
 });
 
+test('EVM finality accepts canonical quantities and rejects noncanonical quantity aliases', () => {
+  assert.doesNotThrow(() => createEvmBlockFinalityEvidence({
+    ...base,
+    receipt: { ...base.receipt, blockNumber: '0x10' },
+    receiptBlock: { ...base.receiptBlock, number: '16' },
+    finalizedBlock: { ...base.finalizedBlock, number: '0x11' }
+  }));
+  for (const invalid of ['0x00', '0x01', '0X10', '00', '016']) {
+    for (const field of ['receipt', 'receiptBlock', 'finalizedBlock']) {
+      const value = field === 'receipt' ? base.receipt : base[field];
+      const key = field === 'receipt' ? 'blockNumber' : 'number';
+      assert.throws(() => createEvmBlockFinalityEvidence({
+        ...base,
+        [field]: { ...value, [key]: invalid }
+      }), /canonical EVM quantity/, `${field}.${key}=${invalid}`);
+    }
+  }
+});
+
 test('EVM finalized-tag builder accepts matching hash at receipt height despite letter case', () => {
   const mixedHash = '0x' + 'aB'.repeat(32);
   const evidence = createEvmBlockFinalityEvidence({

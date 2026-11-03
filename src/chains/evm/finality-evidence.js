@@ -34,11 +34,15 @@ function quantity(value, label) {
     if (!Number.isSafeInteger(value) || value < 0) throw new TypeError(`${label} must be a non-negative safe integer.`);
     return BigInt(value);
   }
-  if (typeof value === 'string' && (/^0x[0-9a-f]+$/i.test(value) || /^\d+$/.test(value))) {
+  if (typeof value === 'string' &&
+      (/^0x(?:0|[1-9a-fA-F][0-9a-fA-F]*)$/.test(value) || /^(0|[1-9]\d*)$/.test(value))) {
     const parsed = BigInt(value);
     if (parsed < 0n) throw new TypeError(`${label} must be non-negative.`);
     if (parsed > MAX_EVM_QUANTITY) throw new TypeError(`${label} exceeds uint256.`);
     return parsed;
+  }
+  if (typeof value === 'string' && (/^0x/i.test(value) || /^\d/.test(value))) {
+    throw new TypeError(`${label} must be a canonical EVM quantity.`);
   }
   throw new TypeError(`${label} must be an integer-like EVM quantity.`);
 }
