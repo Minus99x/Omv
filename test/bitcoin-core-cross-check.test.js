@@ -721,7 +721,8 @@ test('Bitcoin Core timestamps reject calendar rollover and ambiguous timezone', 
     '2026-02-30T05:20:00Z', '2026-13-01T05:20:00Z',
     '2026-10-07T24:00:00Z', '2026-10-07T05:20:00',
     '2026-10-07', '2026-10-07 05:20:00Z',
-    '2026-10-07T05:20:00+24:00', '2026-10-07T05:20:00+05:60'
+    '2026-10-07T05:20:00+24:00', '2026-10-07T05:20:00+05:60',
+    '2026-10-07T05:20:00-00:00'
   ]) {
     assert.throws(() => createBitcoinCoreCrossCheckEvidence({
       transaction:tx, ...input, observationContext:context(1, observedAt)
@@ -733,6 +734,9 @@ test('Bitcoin Core timestamps reject calendar rollover and ambiguous timezone', 
   });
   assert.equal(receipt.observationContext.observedAt, observedAt);
   assert.equal(verifyBitcoinCoreCrossCheckEvidenceChain([receipt]).ok, true);
+  assert.doesNotThrow(() => createBitcoinCoreCrossCheckEvidence({
+    transaction:tx, ...input, observationContext:context(1, '2026-10-07T05:20:00+00:00')
+  }));
 });
 
 test('Bitcoin Core chained receipts reject digest-rewritten invalid observation timestamps', () => {

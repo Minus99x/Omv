@@ -11,7 +11,8 @@ export function parseBitcoinIsoTimestamp(value, label) {
   const milliseconds = Number(fraction.padEnd(3, '0').slice(0, 3));
   const offsetHours = Number(offsetHourText ?? 0);
   const offsetMinutes = Number(offsetMinuteText ?? 0);
-  if (offsetHours > 23 || offsetMinutes > 59) throw invalid();
+  if (offsetHours > 23 || offsetMinutes > 59 ||
+      (offsetSign === '-' && offsetHours === 0 && offsetMinutes === 0)) throw invalid();
   const calendar = new Date(0);
   calendar.setUTCFullYear(year, month - 1, day);
   calendar.setUTCHours(hour, minute, second, milliseconds);

@@ -353,7 +353,8 @@ test('Bitcoin Signet observation timestamps reject impossible calendar dates and
     '2026-02-30T00:00:00Z', '2026-04-31T00:00:00Z',
     '2026-13-01T00:00:00Z', '2026-10-04T24:00:00Z',
     '2026-10-04T00:00:60Z', '2026-10-04T00:00:00+24:00',
-    '2026-10-04T00:00:00+00:60', 'October 4, 2026',
+    '2026-10-04T00:00:00+00:60', '2026-10-04T00:00:00-00:00',
+    'October 4, 2026',
     '2026-10-04T00:00:00', ' 2026-10-04T00:00:00Z',
     '2026-10-04T00:00:00Z '
   ];
@@ -385,6 +386,15 @@ test('Bitcoin Signet observation timestamps retain valid UTC, fractional and off
   });
   assert.equal(evidence.transaction.observedAt, valid.transaction.observedAt);
   assert.equal(evidence.chainTip.observedAt, valid.chainTip.observedAt);
+  const knownZeroOffset = observations(finalizer, {
+    transaction:{ observedAt:'2026-10-04T00:00:00+00:00' },
+    chainTip:{ observedAt:'2026-10-04T00:01:00+00:00' }
+  });
+  assert.doesNotThrow(() => createBitcoinSignetObservationEvidence({
+    finalizerEvidence:finalizer,
+    finalTransactionEvidence:finalTransaction,
+    ...knownZeroOffset
+  }));
   assert.equal(verifyBitcoinSignetObservationEvidence({
     evidence, finalizerEvidence:finalizer, finalTransactionEvidence:finalTransaction, ...valid
   }).ok, true);
