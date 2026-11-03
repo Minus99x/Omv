@@ -9,6 +9,11 @@ on:
     # Each run commits only a real source/test improvement that passes verification.
     - cron: '11,26,41,56 * * * *'
   workflow_dispatch:
+    inputs:
+      slot_utc:
+        description: 'Optional owner-hosted UTC slot YYYY-MM-DDTHH:MM:00Z (validated; never a signing authorization)'
+        required: false
+        type: string
   # Explicit self-test: commits changing only this launcher also exercise the current worker.
   # A push event is recorded as push, NEVER as proof of an hourly schedule trigger.
   push:
@@ -31,6 +36,30 @@ jobs:
     timeout-minutes: 2
     permissions: {}
     steps:
+      - name: Validate independent dispatch slot
+        if: github.event_name == 'workflow_dispatch' && inputs.slot_utc != ''
+        shell: bash
+        env:
+          REQUESTED_SLOT: ${{ inputs.slot_utc }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import datetime
+          import os
+          import re
+          import sys
+          slot = os.environ.get("REQUESTED_SLOT", "")
+          if not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:(?:11|26|41|56):00Z", slot):
+              sys.exit("Invalid independent UTC dispatch slot.")
+          try:
+              claimed = datetime.datetime.strptime(slot, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
+          except ValueError:
+              sys.exit("Invalid independent slot calendar date.")
+          age = datetime.datetime.now(datetime.timezone.utc) - claimed
+          if age < datetime.timedelta(minutes=-3) or age > datetime.timedelta(hours=6):
+              sys.exit("Independent dispatch slot expired or too far in the future.")
+          print("External slot claim validated. This is NOT proof of four scheduled GitHub events.")
+          PY
       - name: Record trigger receipt
         env:
           ACTOR: ${{ github.actor }}
@@ -40,6 +69,7 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           EVENT_NAME: ${{ github.event_name }}
           EVENT_SCHEDULE: ${{ github.event.schedule }}
+          REQUESTED_SLOT: ${{ inputs.slot_utc }}
           RUN_ID: ${{ github.run_id }}
           RUN_ATTEMPT: ${{ github.run_attempt }}
           SOURCE_SHA: ${{ github.sha }}
@@ -51,7 +81,7 @@ jobs:
           import datetime, json, os
           receipt = {key.lower(): os.environ[key] for key in
                      ('EVENT_NAME', 'EVENT_SCHEDULE', 'RUN_ID', 'RUN_ATTEMPT', 'SOURCE_SHA', 'SOURCE_REF',
-                      'ACTOR', 'ACTOR_ID', 'TRIGGERING_ACTOR', 'WORKFLOW_REF', 'RUN_URL')}
+                      'ACTOR', 'ACTOR_ID', 'TRIGGERING_ACTOR', 'WORKFLOW_REF', 'RUN_URL', 'REQUESTED_SLOT')}
           receipt['chat_attribution'] = 'unavailable: GitHub does not authenticate a ChatGPT conversation ID'
           receipt['observed_at_utc'] = datetime.datetime.now(datetime.timezone.utc).isoformat()
           payload = json.dumps(receipt, indent=2)

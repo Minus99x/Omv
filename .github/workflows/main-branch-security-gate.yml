@@ -25,6 +25,7 @@ jobs:
       - name: Validate main launcher and observer security invariants
         run: |
           python3 -m unittest discover -s .github/tests -p 'test_main_security_gate.py' -v
+          python3 -m unittest discover -s .github/tests -p 'test_external_slot_dispatch.py' -v
           python3 -m unittest discover -s .github/tests -p 'test_occurrence_observer.py' -v
           python3 -m unittest discover -s .github/tests -p 'test_admin_branch_protection.py' -v
           pwsh -NoLogo -NoProfile -File scripts/admin/enforce-main-branch-protection.ps1
