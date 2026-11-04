@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Keypair, TransactionBuilder } from '@stellar/stellar-sdk';
+import { Keypair, StrKey, TransactionBuilder } from '@stellar/stellar-sdk';
 import {
   assessRecoverySubmissionResult,
   buildFeeBumpEnvelopeArtifact,
@@ -183,6 +183,45 @@ test('Stellar account snapshot preflight fails closed on signer removal or polic
   const result = validateRecoveryAccountSnapshot({ plan, artifact, snapshot: removed });
   assert.equal(result.ready, false);
   assert.ok(result.errors.some(error => /pre-authorized/i.test(error)));
+});
+
+test('Stellar recovery artifact binds its preAuthTx signer to the exact transaction hash', () => {
+  const plan = recoveryPlan();
+  const artifact = buildRecoveryEnvelopeArtifact(plan);
+  const alternateSigner = StrKey.encodePreAuthTx(new Uint8Array(32).fill(0xaa));
+  const substituted = { ...artifact, preAuthTxSigner: alternateSigner };
+
+  const artifactCheck = verifyRecoveryEnvelopeArtifact({ plan, artifact:substituted });
+  assert.equal(artifactCheck.valid, false);
+  assert.ok(artifactCheck.errors.some(error => /preAuthTx signer does not match the transaction hash/i.test(error)));
+
+  const snapshot = {
+    sequence:'1001', masterWeight:1, thresholds:{ low:1, medium:1, high:1 },
+    signers:[{ type:'preAuthTx', key:alternateSigner, weight:1 }]
+  };
+  const preflight = validateRecoveryAccountSnapshot({ plan, artifact:substituted, snapshot });
+  assert.equal(preflight.ready, false);
+  assert.ok(preflight.errors.some(error => /preAuthTx signer does not match the transaction hash/i.test(error)));
+
+  const substitutedIdentity = {
+    ...artifact,
+    transactionHashHex:'aa'.repeat(32),
+    preAuthTxSigner:alternateSigner
+  };
+  const reboundPreflight = validateRecoveryAccountSnapshot({
+    plan,
+    artifact:substitutedIdentity,
+    snapshot
+  });
+  assert.equal(reboundPreflight.ready, false);
+  assert.ok(reboundPreflight.errors.some(error => /transaction hash does not match XDR/i.test(error)));
+
+  assert.equal(verifyRecoveryEnvelopeArtifact({ plan, artifact }).valid, true);
+  assert.equal(validateRecoveryAccountSnapshot({
+    plan,
+    artifact,
+    snapshot:{ ...snapshot, signers:[{ type:'preAuthTx', key:artifact.preAuthTxSigner, weight:1 }] }
+  }).ready, true);
 });
 
 test('native Stellar exact mode rejects unsupported M-of-N policies instead of weakening semantics', () => {

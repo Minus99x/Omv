@@ -96,6 +96,14 @@ function toHex(bytes) {
   return [...bytes].map(byte => byte.toString(16).padStart(2, '0')).join('');
 }
 
+function preAuthSignerForHash(transactionHashHex) {
+  if (typeof transactionHashHex !== 'string' || !/^[a-f0-9]{64}$/i.test(transactionHashHex)) {
+    throw new TypeError('transactionHashHex must be a 32-byte hexadecimal hash.');
+  }
+  const hashBytes = Uint8Array.from(transactionHashHex.match(/../g), byte => Number.parseInt(byte, 16));
+  return StrKey.encodePreAuthTx(hashBytes);
+}
+
 function planAssetToSdk(asset) {
   return asset.type === 'native' ? Asset.native() : new Asset(asset.code, asset.issuer);
 }
@@ -246,7 +254,7 @@ export function buildRecoveryEnvelopeArtifact(plan) {
     networkPassphrase: plan.networkPassphrase,
     transactionXdr,
     transactionHashHex,
-    preAuthTxSigner: StrKey.encodePreAuthTx(transaction.hash()),
+    preAuthTxSigner: preAuthSignerForHash(transactionHashHex),
     sourceAccount: transaction.source,
     transactionSequence: transaction.sequence,
     minAccountSequence: transaction.minAccountSequence,
@@ -269,6 +277,9 @@ export function verifyRecoveryEnvelopeArtifact({ plan, artifact }) {
   if (plan.networkRef !== 'stellar:testnet' || plan.networkPassphrase !== TESTNET_PASSPHRASE) errors.push('Recovery plan is not bound to the configured Stellar Testnet identity.');
   if (artifact.networkPassphrase !== plan.networkPassphrase) errors.push('Recovery artifact network passphrase does not match plan.');
   if (toHex(transaction.hash()) !== artifact.transactionHashHex) errors.push('Transaction hash does not match XDR.');
+  if (artifact.preAuthTxSigner !== preAuthSignerForHash(toHex(transaction.hash()))) {
+    errors.push('Recovery preAuthTx signer does not match the transaction hash.');
+  }
   if (transaction.source !== plan.sourceAccount) errors.push('Source account does not match plan.');
   if (transaction.sequence !== plan.sequence.recoverySequence) errors.push('Transaction sequence does not match plan.');
   if (transaction.minAccountSequence !== plan.preconditions.minAccountSequence) errors.push('Minimum account sequence does not match plan.');
@@ -311,7 +322,7 @@ export function createSignerSetupPlan({ plan, transactionHashHex }) {
     sourceAccount: plan.sourceAccount,
     ownerAuthorizationRequired: true,
     atomicSetupRequired: true,
-    preAuthTxSigner: StrKey.encodePreAuthTx(Uint8Array.from(transactionHashHex.match(/../g), byte => Number.parseInt(byte, 16))),
+    preAuthTxSigner: preAuthSignerForHash(transactionHashHex),
     operations: Object.freeze([
       Object.freeze({ type: 'setOptions', masterWeight: policy.masterWeight, lowThreshold: policy.lowThreshold, mediumThreshold: policy.mediumThreshold, highThreshold: policy.highThreshold }),
       Object.freeze({ type: 'setOptions', signer: Object.freeze({ type: 'preAuthTx', hashHex: transactionHashHex.toLowerCase(), weight: policy.preAuthTxWeight }) })
@@ -341,6 +352,12 @@ export function coordinateRecoverySigners({ plan, signerAccounts }) {
 
 export function validateRecoveryAccountSnapshot({ plan, artifact, snapshot }) {
   const errors = [];
+  try {
+    const artifactCheck = verifyRecoveryEnvelopeArtifact({ plan, artifact });
+    if (!artifactCheck.valid) errors.push(...artifactCheck.errors.map(error => `Recovery artifact: ${error}`));
+  } catch (error) {
+    errors.push(`Recovery artifact could not be verified: ${error.message}`);
+  }
   let sequence;
   try { sequence = asSequence(snapshot?.sequence, 'snapshot sequence'); } catch (error) { errors.push(error.message); }
   const expectedThreshold = plan.signerPolicy.operationThreshold;
