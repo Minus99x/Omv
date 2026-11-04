@@ -227,7 +227,8 @@ export function evmFinalityMatchesProof(evidence, proof, { networkId, kind }) {
   // A checksum is not an independent ledger proof. Reject internally
   // inconsistent or policy-incompatible evidence even when re-hashed.
   const policy = policyForNetwork(network.id);
-  if (!policy || policy.model !== 'evm-block' || evidence.receipt?.status !== 'success') return false;
+  if (!policy || policy.model !== 'evm-block' || evidence.model !== policy.model ||
+      evidence.receipt?.status !== 'success') return false;
   try {
     const receiptHeight = quantity(evidence.receipt.blockNumber, 'receipt.blockNumber');
     if (quantity(evidence.receipt.canonicalBlockNumber, 'receipt.canonicalBlockNumber') !== receiptHeight) return false;

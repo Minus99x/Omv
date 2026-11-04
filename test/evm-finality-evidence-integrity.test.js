@@ -99,6 +99,20 @@ test('rehashing forged receipt canonicality or method cannot bypass the XDC evid
   }
 });
 
+test('EVM finality matcher rejects a digest-rewritten consensus model substitution', () => {
+  for (const networkId of ['xdc:apothem', 'ethereum:sepolia']) {
+    const a = args(networkId);
+    const evidence = createEvmBlockFinalityEvidence(a);
+    assert.equal(evmFinalityMatchesProof(evidence, a.proof, {
+      networkId, kind: 'native-recovery'
+    }), true);
+    const substituted = rehash(evidence, { model: 'confirmations' });
+    assert.equal(evmFinalityMatchesProof(substituted, a.proof, {
+      networkId, kind: 'native-recovery'
+    }), false, `${networkId} must enforce its configured finality model`);
+  }
+});
+
 test('Sepolia requires finalized-tag evidence and rejects confirmation-only history', () => {
   const a = args('ethereum:sepolia');
   const options = { networkId: a.networkId, kind: 'native-recovery' };
