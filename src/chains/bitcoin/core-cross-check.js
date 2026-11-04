@@ -2,18 +2,9 @@ import { isDeepStrictEqual } from 'node:util';
 import { createHash } from 'node:crypto';
 import { parseBitcoinIsoTimestamp } from './timestamp.js';
 import { assertBitcoinFinalTransactionEvidenceBinding } from './transaction-finalizer.js';
+import { bitcoinEvidenceDigest as digest } from './evidence-integrity.js';
 
 const SATOSHIS = 100_000_000n;
-
-function canonical(value) {
-  if (Array.isArray(value)) return value.map(canonical);
-  if (value && typeof value === 'object') return Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical(value[key])]));
-  return value;
-}
-
-function digest(value) {
-  return createHash('sha256').update(JSON.stringify(canonical(value))).digest('hex');
-}
 
 function sha256(value) {
   return createHash('sha256').update(value).digest();

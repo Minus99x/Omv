@@ -115,6 +115,24 @@ test('Bitcoin Core fixture cross-check binds node, decode and mempool fee diagno
   assert.deepEqual(verifyBitcoinCoreCrossCheckEvidence({ evidence, transaction:tx, ...input }), { ok:true, errors:[] });
 });
 
+test('Bitcoin Core cross-check rejects finalizer evidence hidden by custom serialization', () => {
+  const tx = transaction();
+  const originalCore = structuredClone(tx.finalizerEvidence);
+  delete originalCore.sha256;
+  const forgedFinalizer = {
+    ...tx.finalizerEvidence,
+    immutableRescueOnChain:true,
+    toJSON:() => originalCore
+  };
+  assert.throws(
+    () => createBitcoinCoreCrossCheckEvidence({
+      transaction:{ ...tx, finalizerEvidence:forgedFinalizer },
+      ...observations(tx)
+    }),
+    /custom toJSON serialization/
+  );
+});
+
 test('read-only Bitcoin Core driver binds actual RPC-source observations and receipt context', async () => {
   const tx = transaction();
   const input = observations(tx);

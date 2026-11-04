@@ -2,18 +2,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { createHash } from 'node:crypto';
 import { parseBitcoinIsoTimestamp } from './timestamp.js';
 import { assertBitcoinFinalTransactionEvidenceBinding } from './transaction-finalizer.js';
-
-function stable(value) {
-  if (Array.isArray(value)) return value.map(stable);
-  if (value && typeof value === 'object') {
-    return Object.fromEntries(Object.keys(value).sort().map(key => [key, stable(value[key])]));
-  }
-  return value;
-}
-
-function digest(value) {
-  return createHash('sha256').update(JSON.stringify(stable(value))).digest('hex');
-}
+import { bitcoinEvidenceDigest as digest } from './evidence-integrity.js';
 
 function textValue(value, label) {
   const text = typeof value === 'string' ? value.trim() : '';

@@ -172,6 +172,55 @@ test('Bitcoin Signet evidence rejects final-transaction substitution and stale c
   );
 });
 
+test('Bitcoin Signet rejects rehashed transaction bodies detached from approved PSBT signatures', () => {
+  const artifacts = finalizerArtifacts();
+  const finalizer = structuredClone(artifacts.finalizer);
+  const finalTransaction = structuredClone(artifacts.finalTransaction);
+  const originalFinalizerCore = structuredClone(finalizer);
+  delete originalFinalizerCore.sha256;
+  const originalFinalTransactionCore = structuredClone(finalTransaction);
+  delete originalFinalTransactionCore.sha256;
+
+  finalizer.outputs[0].amountSats = '98999';
+  finalizer.rescueAmountSats = '98999';
+  finalizer.outputTotalSats = '98999';
+  finalizer.feeSats = '1001';
+  finalizer.toJSON = () => originalFinalizerCore;
+
+  const rewriteAmount = (hex, offset) => {
+    const bytes = Buffer.from(hex, 'hex');
+    bytes.writeBigUInt64LE(98999n, offset);
+    return bytes;
+  };
+  const raw = rewriteAmount(finalTransaction.rawTransactionHex, 49);
+  const stripped = rewriteAmount(finalTransaction.strippedTransactionHex, 47);
+  const doubleSha256 = bytes => createHash('sha256').update(
+    createHash('sha256').update(bytes).digest()
+  ).digest();
+  const txid = Buffer.from(doubleSha256(stripped)).reverse().toString('hex');
+  finalTransaction.rawTransactionHex = raw.toString('hex');
+  finalTransaction.strippedTransactionHex = stripped.toString('hex');
+  finalTransaction.rawTransactionSha256 = createHash('sha256').update(raw).digest('hex');
+  finalTransaction.txid = txid;
+  finalTransaction.wtxid = Buffer.from(doubleSha256(raw)).reverse().toString('hex');
+  finalTransaction.rescueAmountSats = '98999';
+  finalTransaction.feeSats = '1001';
+  finalTransaction.toJSON = () => originalFinalTransactionCore;
+
+  const altered = observations(finalizer, {
+    transaction:{ transactionId:txid },
+    rescueUtxo:{ txid, amountSats:'98999' }
+  });
+  assert.throws(
+    () => createBitcoinSignetObservationEvidence({
+      finalizerEvidence:finalizer,
+      finalTransactionEvidence:finalTransaction,
+      ...altered
+    }),
+    /custom toJSON serialization/
+  );
+});
+
 test('Bitcoin Signet observation runner is read-only and binds driver results', async () => {
   const { finalizer, finalTransaction } = finalizerArtifacts();
   const { transaction, chainTip, rescueUtxo } = observations(finalizer);
