@@ -1,0 +1,7 @@
+# Aptos native foundation candidate
+
+Uses the official Aptos TypeScript SDK, exact pilot version 7.2.0, for account generation, native transaction construction, signing, submission and confirmation. No custom crypto, serialization or consensus. Upstream: https://github.com/aptos-labs/aptos-ts-sdk ; versioned API: https://aptos-labs.github.io/aptos-ts-sdk/%40aptos-labs/ts-sdk-7.2.0/classes/Aptos.html ; upstream transaction guide: https://aptos.dev/build/sdks/ts-sdk/building-transactions . The upstream project identifies Apache-2.0 licensing; exact release package license, integrity, lockfile and advisory verification remain required before release. No upstream source is vendored.
+
+Local-only test: start a disposable Aptos local testnet with faucet on 127.0.0.1:8081 and fullnode on 127.0.0.1:8080. In this directory run npm install --ignore-scripts --no-audit, then npm test. The test asserts a real recipient balance change, transaction success and rejected wrong-signer submission. No live funds or external deployment.
+
+Evidence status: UNEXECUTED. In the current local environment, npm view @aptos-labs/ts-sdk@7.5.0 version license engines --fetch-retries=0 --fetch-timeout=5000 returned EAI_AGAIN registry.npmjs.org; aptos CLI is absent. The selected 7.2.0 API documentation was available via web retrieval. No dependency installation, local ledger receipt, or complete foundation is claimed. Proprietary recovery policy deliberately deferred. Verify dependencies and execute before promoting.
