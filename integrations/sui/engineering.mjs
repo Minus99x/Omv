@@ -26,10 +26,10 @@ function check() {
     const names = ['publish','enroll','early','first','heartbeat','stale','second','duplicate',
       'resetQuorum','fresh','recover','reenroll','unauthorizedCancel','cancel'];
     const digests = names.map(name => proof.receipts?.[name]);
-    if (proof.receivedMist !== '1000000' || proof.consumed === proof.cancelled ||
+    if (!proof.chainIdentifier || proof.receivedMist !== '1000000' || proof.consumed === proof.cancelled ||
         !digests.every(d => typeof d === 'string' && d.length > 30) ||
         new Set(digests).size !== names.length) return decide('repair-vault',false,'Incomplete vault receipts');
-    return decide('verify-wallet-handoff',true,'Disposable SUI vault recovered and separate enrollment cancelled');
+    return decide('connect-wallet-provider',true,'Disposable SUI vault recovered and separate enrollment cancelled');
   }
   const install = run('npm', ['ci','--ignore-scripts','--no-audit','--no-fund'], 180000);
   if (install.status !== 0) {
@@ -40,7 +40,7 @@ function check() {
   console.log(suite.stdout);
   if (suite.stderr || suite.error) console.error(suite.error || suite.stderr);
   const passed = Number(suite.stdout?.match(/^# pass (\d+)$/m)?.[1] || 0);
-  if (suite.status !== 0 || passed < 12 || !/^# skipped 0$/m.test(suite.stdout) ||
+  if (suite.status !== 0 || passed < 14 || !/^# skipped 0$/m.test(suite.stdout) ||
       !/^# todo 0$/m.test(suite.stdout) || !/^ok \d+ - SDK transaction signatures gate submission/m.test(suite.stdout)) {
     return decide('repair-sdk', false, 'Missing or failing Sui regression coverage');
   }

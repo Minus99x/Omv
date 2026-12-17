@@ -1,3 +1,5 @@
+import {fromBase64} from '@mysten/sui/utils';
+import {prepareLocalReview} from './wallet-review.mjs';
 // Invoked only in the network-disabled disposable ledger container.
 import {coreClientResolveTransactionPlugin} from '@mysten/sui/transactions';
 import assert from 'node:assert/strict';
@@ -24,6 +26,7 @@ for (const key of [owner,alice,bob]) {
   await requestSuiFromFaucetV2({host:getFaucetHost('localnet'), recipient});
   await waitFor(async()=>await balance(recipient)>100000000n);
 }
+const {chainIdentifier}=await client.getChainIdentifier();
 const receipts = {};
 async function send(label, key, tx, abortCode) {
   tx.setSender(key.toSuiAddress());
@@ -32,10 +35,18 @@ async function send(label, key, tx, abortCode) {
     tx.setGasBudget(2000000000n);
     tx.addBuildPlugin(coreClientResolveTransactionPlugin);
   }
-  const bytes=await tx.build({client});
-  const digest=await Transaction.from(bytes).getDigest();
-  const {signature}=await key.signTransaction(bytes);
-  await client.executeTransaction({transaction:bytes,signatures:[signature]});
+  let digest;
+  if (abortCode) {
+    const bytes=await tx.build({client});
+    digest=await Transaction.from(bytes).getDigest();
+    const {signature}=await key.signTransaction(bytes);
+    await client.executeTransaction({transaction:bytes,signatures:[signature]});
+  } else {
+    const request=await prepareLocalReview({client,transaction:tx,account:key.toSuiAddress(),chainIdentifier});
+    digest=request.digest;
+    const signed=await key.signTransaction(fromBase64(request.bytes));
+    await client.executeTransaction(await request.accept(signed));
+  }
   await client.waitForTransaction({digest});
   const result=await client.getTransaction({digest,include:{effects:true}});
   const record=result[result.$kind];
@@ -89,5 +100,5 @@ await call('unauthorizedCancel',alice,'cancel',0n,2);
 const cancelled=await call('cancel',owner,'cancel');
 assert(cancelled.some(o=>o.objectId===vault && o.idOperation==='Deleted'));
 assert.equal(await balance(destination),policy.amountMist);
-console.log('OMEGAVAULT_VAULT',JSON.stringify({pkg,consumed,cancelled:vault,destination,
+console.log('OMEGAVAULT_VAULT',JSON.stringify({chainIdentifier,pkg,consumed,cancelled:vault,destination,
   receivedMist:String(policy.amountMist),receipts}));

@@ -1,9 +1,10 @@
+import {prepareLocalReview} from './wallet-review.mjs';
 import {vaultAction} from './vault-actions.mjs';
 import {readVault} from './vault-state.mjs';
 
 // Mount once per wallet session. The host supplies trusted deployment details,
 // a read-only client and a review callback. No signing or submission here.
-export function mountVaultPanel(host,{packageId,account,client,review}) {
+export function mountVaultPanel(host,{packageId,account,client,review,chainIdentifier}) {
   if (client.network !== 'localnet' || typeof review !== 'function')
     throw Error('Requires a disposable localnet wallet session');
   const root=host.shadowRoot ?? host.attachShadow({mode:'open'});
@@ -37,9 +38,14 @@ export function mountVaultPanel(host,{packageId,account,client,review}) {
   const form=root.querySelector('form'), fields=form.elements;
   const status=root.querySelector('[role=status]'), summary=root.querySelector('pre');
   root.getElementById('account').textContent='Wallet '+account;
-  let revision=0;
-  form.oninput=()=>{
+  let revision=0, pending;
+  function invalidate() {
     revision++;
+    pending?.cancel();
+    pending=undefined;
+  }
+  form.oninput=()=>{
+    invalidate();
     const enroll=fields.kind.value==='enroll';
     const group=root.querySelector('fieldset');
     group.hidden=group.disabled=!enroll;
@@ -48,7 +54,8 @@ export function mountVaultPanel(host,{packageId,account,client,review}) {
   };
   form.onsubmit=async event=>{
     event.preventDefault();
-    const current=++revision;
+    invalidate();
+    const current=revision;
     const f=Object.fromEntries(new FormData(form));
     const button=root.querySelector('button');
     button.disabled=true;
@@ -77,11 +84,20 @@ export function mountVaultPanel(host,{packageId,account,client,review}) {
         'Wallet    '+account
       ].join('\n');
       summary.textContent=details;
-      await review({transaction:tx,details});
-      if (current===revision) status.textContent='Ready for review. Nothing signed or sent.';
+      if (chainIdentifier) {
+        const request=await prepareLocalReview({client,transaction:tx,account,chainIdentifier});
+        if (current!==revision) { request.cancel(); return; }
+        pending=request;
+        summary.textContent+='\nTransaction    '+request.digest;
+        await review({request,details});
+      } else {
+        await review({transaction:tx,details});
+      }
+      if (current===revision) status.textContent='Ready for review. Check your wallet before approving.';
     } catch {
-      if (current===revision) status.textContent='Could not prepare review. Check the addresses, policy and local vault.';
+      if (current===revision) invalidate(); else return;
+      status.textContent='Could not prepare review. Check the addresses, policy and local vault.';
     } finally {button.disabled=false;}
   };
-  return ()=>{ revision++; root.replaceChildren(); };
+  return ()=>{ invalidate(); root.replaceChildren(); };
 }
