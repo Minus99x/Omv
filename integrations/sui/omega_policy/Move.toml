@@ -1,0 +1,8 @@
+[package]
+name = "omega_policy"
+edition = "2024"
+implicit-dependencies = false
+
+[dependencies]
+sui = { git = "https://github.com/MystenLabs/sui.git", subdir = "crates/sui-framework/packages/sui-framework", rev = "a303423c935923b65499483aaf0a6c53b376cf37" }
+std = { git = "https://github.com/MystenLabs/sui.git", subdir = "crates/sui-framework/packages/move-stdlib", rev = "a303423c935923b65499483aaf0a6c53b376cf37" }
