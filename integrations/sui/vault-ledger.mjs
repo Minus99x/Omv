@@ -1,4 +1,5 @@
 // Invoked only in the network-disabled disposable ledger container.
+import {coreClientResolveTransactionPlugin} from '@mysten/sui/transactions';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {setTimeout as sleep} from 'node:timers/promises';
@@ -25,7 +26,11 @@ for (const key of [owner,alice,bob]) {
 const receipts = {};
 async function send(label, key, tx, abortCode) {
   tx.setSender(key.toSuiAddress());
-  tx.setGasBudget(50000000n);
+  // Publish uses SDK gas estimation. Negative cases must reach consensus.
+  if (abortCode) {
+    tx.setGasBudget(2000000000n);
+    tx.addBuildPlugin(coreClientResolveTransactionPlugin);
+  }
   const bytes=await tx.build({client});
   const digest=await tx.getDigest();
   const {signature}=await key.signTransaction(bytes);
