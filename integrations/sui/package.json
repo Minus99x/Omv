@@ -7,5 +7,8 @@
   },
   "dependencies": {
     "@mysten/sui": "3.1.1"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3"
   }
 }
