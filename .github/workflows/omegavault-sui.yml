@@ -51,6 +51,7 @@ jobs:
               sed -i -E "s|^([a-z]+) = .*subdir = \\\"crates/sui-framework/packages/([^\\\"]+)\\\".*|\\1 = { local = \\\"/framework/\\2\\\" }|" /tmp/policy/Move.toml
               (cd /tmp/policy && sui move test > /tmp/results 2>&1) || { tail -50 /tmp/results; exit 1; }
               grep "Test result: OK" /tmp/results
+              (cd /tmp/policy && sui move build)
               sui start --force-regenesis --with-faucet=127.0.0.1:9123 >/tmp/sui.log 2>&1 &
               pid=$!
               for i in {1..90}; do
@@ -60,5 +61,6 @@ jobs:
               done
               sleep 3
               timeout 90 node localnet.mjs
+              timeout 180 node vault-ledger.mjs
             '
           echo "OMEGAVAULT_LEDGER $HEAD_SHA confirmed"

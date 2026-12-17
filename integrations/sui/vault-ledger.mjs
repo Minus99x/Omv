@@ -1,0 +1,79 @@
+// Invoked only in the network-disabled disposable ledger container.
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {setTimeout as sleep} from 'node:timers/promises';
+import {getFaucetHost, requestSuiFromFaucetV2} from '@mysten/sui/faucet';
+import {Ed25519Keypair, Transaction, grpc} from './index.mjs';
+import {vaultAction} from './vault-actions.mjs';
+
+const client = new grpc.SuiGrpcClient({network:'localnet',baseUrl:'http://127.0.0.1:9000'});
+const [owner,alice,bob] = Array.from({length:3},()=>new Ed25519Keypair());
+const destination = new Ed25519Keypair().toSuiAddress();
+const balance = async address => BigInt((await client.getBalance({owner:address})).balance.balance);
+async function waitFor(predicate) {
+  for (let i=0;i<45;i++) {
+    if (await predicate()) return;
+    await sleep(500);
+  }
+  throw new Error('Ledger read did not converge');
+}
+for (const key of [owner,alice,bob]) {
+  const recipient=key.toSuiAddress();
+  await requestSuiFromFaucetV2({host:getFaucetHost('localnet'), recipient});
+  await waitFor(async()=>await balance(recipient)>100000000n);
+}
+const receipts = {};
+async function send(label, key, tx, abortCode) {
+  tx.setSender(key.toSuiAddress());
+  tx.setGasBudget(50000000n);
+  const bytes=await tx.build({client});
+  const digest=await tx.getDigest();
+  const {signature}=await key.signTransaction(bytes);
+  await client.executeTransaction({transaction:bytes,signatures:[signature]});
+  await client.waitForTransaction({digest});
+  const result=await client.getTransaction({digest,include:{effects:true}});
+  const record=result[result.$kind];
+  assert.equal(record.digest,digest);
+  assert.equal(record.effects.transactionDigest,digest);
+  if (abortCode) {
+    assert.equal(result.$kind,'FailedTransaction');
+    assert.equal(record.status.error?.MoveAbort?.abortCode,String(abortCode));
+    assert.equal(record.status.error.MoveAbort.location.module,'omega_policy');
+  } else assert.equal(record.status.success,true,JSON.stringify(record.status.error));
+  receipts[label]=digest;
+  console.log(label,digest);
+  return record.effects.changedObjects;
+}
+const tx=new Transaction();
+const [cap]=tx.publish({modules:[readFileSync('/tmp/policy/build/omega_policy/bytecode_modules/omega_policy.mv','base64')],dependencies:['0x1','0x2']});
+tx.transferObjects([cap],owner.toSuiAddress());
+const pkg=(await send('publish',owner,tx)).find(o=>o.outputState==='PackageWrite').objectId;
+const policy={kind:'enroll',destination,guardians:[alice.toSuiAddress(),bob.toSuiAddress()],
+  threshold:2n,delayMs:5000n,amountMist:1000000n};
+const enroll=async label=>(await send(label,owner,vaultAction(pkg,owner.toSuiAddress(),policy)))
+  .find(o=>o.outputOwner?.$kind==='Shared').objectId;
+let vault=await enroll('enroll');
+const call=(label,key,kind,round=0n,abort)=>send(label,key,
+  vaultAction(pkg,key.toSuiAddress(),{kind,vault,round}),abort);
+await call('early',alice,'approve',0n,5);
+await sleep(5500);
+await call('first',alice,'approve');
+await call('heartbeat',owner,'heartbeat');
+await call('stale',bob,'approve',0n,4);
+await sleep(5500);
+await call('second',bob,'approve',1n);
+await call('duplicate',bob,'approve',1n,6);
+await call('resetQuorum',bob,'recover',1n,7);
+assert.equal(await balance(destination),0n);
+await call('fresh',alice,'approve',1n);
+const recovered=await call('recover',alice,'recover',1n);
+assert(recovered.some(o=>o.objectId===vault && o.idOperation==='Deleted'));
+await waitFor(async()=>await balance(destination)===policy.amountMist);
+const consumed=vault;
+vault=await enroll('reenroll');
+await call('unauthorizedCancel',alice,'cancel',0n,2);
+const cancelled=await call('cancel',owner,'cancel');
+assert(cancelled.some(o=>o.objectId===vault && o.idOperation==='Deleted'));
+assert.equal(await balance(destination),policy.amountMist);
+console.log('OMEGAVAULT_VAULT',JSON.stringify({pkg,consumed,cancelled:vault,destination,
+  receivedMist:String(policy.amountMist),receipts}));
