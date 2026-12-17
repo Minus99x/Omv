@@ -6,6 +6,8 @@ on:
   # The main default branch owns the hourly schedule and invokes this workflow.
   # This dedicated branch owns the AI agent code and dev-only verification.
   workflow_call:
+  push:
+    branches: [automation/worker-repair-20261217]
 
 permissions:
   contents: read
@@ -28,33 +30,28 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: dev/0.6.60-reconcile-overnight-bitcoin
+          ref: engineering/sui-sdk-infrastructure-20261215
           persist-credentials: false
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22.23.4'
           cache: npm
+          cache-dependency-path: integrations/sui/package.json
 
       - name: Install pinned project dependencies
-        run: npm ci --ignore-scripts --no-audit --no-fund
+        run: npm --prefix integrations/sui install --ignore-scripts --no-audit --no-fund
 
       - name: Install GitHub Copilot CLI
         run: npm install -g @github/copilot
 
-      - name: Install checksum-verified Aiken compiler from dev checkout
-        shell: bash
-        run: |
-          set -euo pipefail
-          bash scripts/install-aiken-verified.sh "$RUNNER_TEMP/omegavault-aiken-bin"
-          echo "$RUNNER_TEMP/omegavault-aiken-bin" >> "$GITHUB_PATH"
 
       - name: Implement substantive offline engineering with adversarial tests
         timeout-minutes: 25
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          copilot -p "You are performing a sustained autonomous engineering session for OmegaVault. The launcher schedules four invocations per hour at :11, :26, :41 and :56; this is not a choice of one to four runs, and you do not control scheduling. Work exclusively in this checked-out repository and only on dev/0.6.60-reconcile-overnight-bitcoin. Inspect latest git commits, the remote work queue, current implementation, and offline tests. Choose the highest-priority unmet offline objective in docs/OMEGAVAULT_0.6.60_AUTONOMOUS_OBJECTIVES.md that can be completed and independently tested in this session; if the first is already covered or requires operator authorization, advance to the next independent objective. Implement the full cohesive fix, with adversarial and positive regression tests and a meaningful reviewable diff. Completing one objective is not a stopping condition. Continue through the prioritized backlog within this invocation: after implementing and testing an objective, immediately begin the next independent authorized objective that fits the remaining execution window. Use up to 20 minutes for implementation and targeted tests, reserving the final 5 minutes of the existing 25-minute step for validation and a concise handoff. Do not start work that cannot be safely finished and tested in the remaining time. Stop only when that window is nearly exhausted, no actionable authorized objective remains after checking the backlog, or an actual blocker prevents all further authorized work. If one objective is blocked, record the precise reason and continue another independent objective; do not bypass explicit safety rejections or service quotas. Report completed objectives, actual test outcomes, unfinished work and the specific stopping reason. Do not manufacture four commits or four objectives to match the schedule; maximize verified substantive progress. Avoid cosmetic churn and documentation-only busywork. Prioritize actual code and its safety tests. Do not redo completed objectives. Read docs/OMEGAVAULT_0.6.60_AUTONOMOUS_OBJECTIVES.md and its measurable acceptance criteria before editing. Inspect actual source/tests and recent commits; skip completed work without manufacturing churn. Read docs/OMEGAVAULT_0.6.60_REMOTE_WORK_QUEUE.md only as historical and workstation-boundary context, and inspect the vetted upstream reuse catalog before starting. Prefer suitable audited open-source primitives (including Safe where applicable and license-compatible) over rebuilding established primitives. Record license/provenance where reuse is appropriate; never uncritically transplant unaudited implementations. Read docs for context, but never modify diagnostic records, instructions, or any docs file. You may edit only src/chains/ and test/; never edit workflows, package files, configuration, deployment code, generated artifacts or secrets. Do not sign, submit or broadcast any transaction, deploy anything, handle keys/funds, call external networks, promote a chain, change branch, commit, push, or ask the operator questions. Prefer no changes over an unverified or speculative alteration. Do not claim success without test evidence. Use the supplied test dependencies. Report what was changed and which tests you executed." -s --no-ask-user --allow-tool='read,write,shell(npm:*),shell(node:*),shell(git diff:*),shell(git status:*),shell(git log:*)'
+          copilot -p "Complete the current Sui native infrastructure objective before policy or UI. Inspect integrations/sui and its README. Reuse the pinned official SDK, implement real transaction construction, signing, authorization, submission and confirmation with disposable local keys and local ledger tests. Add positive and negative tests, preserve existing behavior, never use live assets or external deployments. Distinguish mocks from native execution. Edit only integrations/sui source and tests, not package manifests, workflows or credentials. Do not commit or push. Report precise blockers and actual test outcomes." -s --no-ask-user --allow-tool='read,write,shell(npm:*),shell(node:*),shell(git diff:*),shell(git status:*),shell(git log:*)'
 
       - name: Audit candidate changes and prepare patch
         id: patch
@@ -64,19 +61,20 @@ jobs:
           git status --porcelain --untracked-files=all
           while IFS= read -r name; do
             case "$name" in
-              src/chains/*|test/*) ;;
+              integrations/sui/src/*|integrations/sui/test/*|integrations/sui/tests/*) ;;
               *) echo "::error::Disallowed modified path: $name"; exit 1 ;;
             esac
           done < <(git status --porcelain --untracked-files=all | cut -c4-)
-          git add -N -- src/chains test
+          git add -N -- integrations/sui/src integrations/sui/test integrations/sui/tests
           git diff --check
-          git diff --binary -- src/chains test > candidate.patch
+          git diff --binary -- integrations/sui/src integrations/sui/test integrations/sui/tests > candidate.patch
           if [ -s candidate.patch ]; then
             echo "has_patch=true" >> "$GITHUB_OUTPUT"
             echo "Candidate patch produced; validation occurs in the isolated integration job."
           else
             echo "has_patch=false" >> "$GITHUB_OUTPUT"
-            echo "No source changes produced in this invocation."
+            echo "::error::No source changes produced in this invocation."
+            exit 1
           fi
 
       - uses: actions/upload-artifact@v4
@@ -101,7 +99,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: dev/0.6.60-reconcile-overnight-bitcoin
+          ref: engineering/sui-sdk-infrastructure-20261215
           persist-credentials: false
           # Preserve old blob objects for safe three-way reconciliation.
           fetch-depth: 0
@@ -110,13 +108,8 @@ jobs:
         with:
           node-version: '22.23.4'
           cache: npm
+          cache-dependency-path: integrations/sui/package.json
 
-      - name: Install checksum-verified Aiken compiler from dev checkout
-        shell: bash
-        run: |
-          set -euo pipefail
-          bash scripts/install-aiken-verified.sh "$RUNNER_TEMP/omegavault-aiken-bin"
-          echo "$RUNNER_TEMP/omegavault-aiken-bin" >> "$GITHUB_PATH"
 
       - uses: actions/download-artifact@v4
         with:
@@ -146,7 +139,7 @@ jobs:
           for index in range(0, len(records) - 1, 2):
               header, path = records[index:index + 2]
               old_mode, new_mode = header.split()[:2]
-              if not path.startswith((b'src/chains/', b'test/')):
+              if not path.startswith((b'integrations/sui/src/', b'integrations/sui/test/', b'integrations/sui/tests/')):
                   raise SystemExit('Disallowed candidate path: ' + repr(path))
               if old_mode[1:] not in (b'000000', b'100644', b'100755') or new_mode not in (b'000000', b'100644', b'100755'):
                   raise SystemExit('Disallowed candidate file mode: ' + repr(path))
@@ -155,9 +148,8 @@ jobs:
               raise SystemExit('No implementation or test changes')
           PYGUARD
           git diff --cached --check
-          npm ci --ignore-scripts --no-audit --no-fund
-          npm test
-          npm run check
+          npm --prefix integrations/sui install --ignore-scripts --no-audit --no-fund
+          npm --prefix integrations/sui test
 
       - name: Seal reviewed patch and exact base commit
         id: seal
@@ -165,7 +157,7 @@ jobs:
         run: |
           set -euo pipefail
           git diff --cached --check
-          git diff --cached --binary -- src/chains test > verified.patch
+          git diff --cached --binary -- integrations/sui/src integrations/sui/test integrations/sui/tests > verified.patch
           test -s verified.patch
           echo "digest=$(sha256sum verified.patch | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
           echo "base_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
@@ -187,7 +179,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: dev/0.6.60-reconcile-overnight-bitcoin
+          ref: engineering/sui-sdk-infrastructure-20261215
           persist-credentials: false
           fetch-depth: 0
 
@@ -221,7 +213,7 @@ jobs:
           for index in range(0, len(records) - 1, 2):
               header, path = records[index:index + 2]
               old_mode, new_mode = header.split()[:2]
-              if not path.startswith((b'src/chains/', b'test/')):
+              if not path.startswith((b'integrations/sui/src/', b'integrations/sui/test/', b'integrations/sui/tests/')):
                   raise SystemExit('Disallowed candidate path: ' + repr(path))
               if old_mode[1:] not in (b'000000', b'100644', b'100755') or new_mode not in (b'000000', b'100644', b'100755'):
                   raise SystemExit('Disallowed candidate file mode: ' + repr(path))
@@ -244,10 +236,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git branch --show-current)" = "dev/0.6.60-reconcile-overnight-bitcoin"
+          test "$(git branch --show-current)" = "engineering/sui-sdk-infrastructure-20261215"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- src/chains test
+          git add -- integrations/sui/src integrations/sui/test integrations/sui/tests
           git diff --cached --quiet && { echo "No substantive changes."; exit 0; }
           git commit -m "fix(eng): verified unattended offline engineering improvement" \
             -m "Origin-Run: $ORIGIN_RUN_URL
@@ -259,6 +251,6 @@ jobs:
           Origin-Control-SHA: $ORIGIN_CONTROL_SHA
           Origin-Chat: not-applicable-github-actions"
           gh auth setup-git
-          git push origin HEAD:refs/heads/dev/0.6.60-reconcile-overnight-bitcoin
+          git push origin HEAD:refs/heads/engineering/sui-sdk-infrastructure-20261215
           echo "Verified engineering commit: $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
 
