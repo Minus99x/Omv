@@ -29,3 +29,19 @@ test('cancel invalidates in-flight verification',async()=>{
   assert.equal(await pending,false);
   assert.equal(s.status().ownerVerified,false);
 });
+
+test('review binds visible roles, participants and fixed destination before signing',async()=>{
+  const session=prepareEnrollment(spec);
+  const ownerText=session.message(owner.address);
+  const guardianText=session.message(a.address);
+  assert.match(ownerText,/Signing role owner/);
+  assert.match(guardianText,/Signing role guardian/);
+  for(const text of [ownerText,guardianText]){
+    assert(text.includes(JSON.stringify(session.policy)));
+    assert(text.includes(session.policyHash));
+  }
+  const changed=guardianText.replace(spec.destination,owner.address);
+  assert.notEqual(changed,guardianText);
+  assert.equal(await session.submit(a.address,await a.signMessage(changed)),false);
+  assert.equal(await session.submit(a.address,await a.signMessage(guardianText)),true);
+});

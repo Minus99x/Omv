@@ -17,7 +17,7 @@ export function prepareEnrollment({origin, chain, network, owner, destination, g
   const policy=Object.freeze({version:1,chain,network,owner:actor,destination:target,
     guardians:Object.freeze(members.sort()),threshold,delayMs:delayMs.toString()});
   const policyHash=createHash('sha256').update('OmegaVault enrollment v1\n').update(JSON.stringify(policy)).digest('hex');
-  const challenges=new Map([actor,...members].map(address=>[address,requestProof({origin,chain,network,address,policyHash})]));
+  const challenges=new Map([actor,...members].map(address=>[address,requestProof({origin,chain,network,address,policyHash,policy})]));
   const expires=Math.min(...[...challenges.values()].map(c=>c.expires));
   const verified=new Set();
   let closed=false;

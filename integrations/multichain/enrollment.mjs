@@ -1,6 +1,6 @@
 // One-time wallet key proof for one local enrollment session. Never authorizes a transfer.
 // The relying application supplies a trusted origin, network and canonical policy digest.
-import {randomBytes} from 'node:crypto';
+import {createHash,randomBytes} from 'node:crypto';
 import {deriveAddress,verifyKeypairSignature} from 'xrpl';
 import {utils as tron} from 'tronweb';
 import {verifyMessage} from 'ethers';
@@ -9,7 +9,7 @@ import {verifySignature,getPublicKeyFromAddress,signatureBytes} from '@solana/ki
 import {verifyPersonalMessageSignature} from '@mysten/sui/verify';
 import {checkDestinations} from './destinations.mjs';
 
-export function requestProof({origin, chain, network, address, policyHash}) {
+export function requestProof({origin, chain, network, address, policyHash, policy}) {
   if (typeof origin !== 'string' || !origin.startsWith('https://') || new URL(origin).origin !== origin ||
       typeof network !== 'string' || !/^[a-zA-Z0-9:._-]{1,96}$/.test(network) ||
       typeof policyHash !== 'string' || !/^[a-f0-9]{64}$/.test(policyHash))
@@ -17,9 +17,21 @@ export function requestProof({origin, chain, network, address, policyHash}) {
   const [{canonical}] = checkDestinations([{chain,address}]);
   if (!canonical || !['ethereum','solana','stellar','sui','xrpl','tron','xdc'].includes(chain))
     throw new Error('Unsupported account');
+  const review = [];
+  if (policy !== undefined) {
+    const serialized = JSON.stringify(policy);
+    const hash = createHash('sha256').update('OmegaVault enrollment v1\n').update(serialized).digest('hex');
+    if (hash !== policyHash) throw Error('Policy digest mismatch');
+    const bound = JSON.parse(serialized);
+    const role = canonical === bound.owner ? 'owner' : 'guardian';
+    if (bound.chain !== chain || bound.network !== network ||
+        (role === 'guardian' && !bound.guardians.includes(canonical)))
+      throw Error('Policy participant mismatch');
+    review.push('Signing role ' + role, 'Enrollment policy ' + serialized);
+  }
   const expires = Date.now()+300000;
   const message = ['OmegaVault enrollment key proof v1', 'No transfer or recovery authorization',
-    origin, chain, network, canonical, policyHash, randomBytes(32).toString('hex'), String(expires)].join('\n');
+    origin, chain, network, canonical, ...review, policyHash, randomBytes(32).toString('hex'), String(expires)].join('\n');
   const bytes = Buffer.from(message);
   let consumed = false;
   return Object.freeze({message,expires,async consume(signature) {
