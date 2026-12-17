@@ -20,7 +20,7 @@ concurrency:
 jobs:
   engineer:
     name: Free-plan engineering worker
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     permissions:
       contents: read
@@ -44,7 +44,8 @@ jobs:
           set -euo pipefail
           curl -fsSL https://ollama.com/install.sh -o "$RUNNER_TEMP/install-ollama.sh"
           sh "$RUNNER_TEMP/install-ollama.sh"
-          python3 -m venv "$RUNNER_TEMP/aider"
+          python3.12 --version
+          python3.12 -m venv "$RUNNER_TEMP/aider"
           "$RUNNER_TEMP/aider/bin/pip" install aider-chat==0.86.2
           ollama --version
           OLLAMA_HOST=127.0.0.1:11434 ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &
