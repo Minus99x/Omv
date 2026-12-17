@@ -1,3 +1,4 @@
+import {readClosure} from './recovery-receipt.mjs';
 import {approveLocalReview} from './local-wallet.mjs';
 import {prepareLocalReview} from './wallet-review.mjs';
 // Invoked only in the network-disabled disposable ledger container.
@@ -102,11 +103,14 @@ await call('fresh',alice,'approve',1n);
 const recovered=await call('recover',alice,'recover',1n);
 assert(recovered.some(o=>o.objectId===vault && o.idOperation==='Deleted'));
 await waitFor(async()=>await balance(destination)===policy.amountMist);
+console.log('RECOVERY_RECEIPT',JSON.stringify(await readClosure(client,chainIdentifier,receipts.recover,after,'recover')));
 const consumed=vault;
 vault=await enroll('reenroll');
 await call('unauthorizedCancel',alice,'cancel',0n,2);
+const active=await readVault(client,pkg,vault);
 const cancelled=await call('cancel',owner,'cancel');
 assert(cancelled.some(o=>o.objectId===vault && o.idOperation==='Deleted'));
+console.log('CANCEL_RECEIPT',JSON.stringify(await readClosure(client,chainIdentifier,receipts.cancel,active,'cancel')));
 assert.equal(await balance(destination),policy.amountMist);
 console.log('OMEGAVAULT_VAULT',JSON.stringify({chainIdentifier,pkg,consumed,cancelled:vault,destination,
   receivedMist:String(policy.amountMist),receipts}));
