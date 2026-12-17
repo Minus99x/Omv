@@ -38,6 +38,15 @@ export function prepareEnrollment({origin, chain, network, owner, destination, g
       verified.add(address);
       return true;
     },
+    // Consume once for unsigned transaction preparation only. No signing authority.
+    takeForReview(expected){
+      if(!status().allKeysVerified || expected?.policyHash!==policyHash || expected.chain!==chain ||
+         expected.network!==network || expected.owner!==actor) throw Error("Enrollment review mismatch or incomplete proofs");
+      closed=true;
+      verified.clear();
+      challenges.clear();
+      return policy;
+    },
     cancel(){closed=true;verified.clear();challenges.clear();}
   });
 }

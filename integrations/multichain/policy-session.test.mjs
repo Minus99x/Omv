@@ -45,3 +45,14 @@ test('review binds visible roles, participants and fixed destination before sign
   assert.equal(await session.submit(a.address,await a.signMessage(changed)),false);
   assert.equal(await session.submit(a.address,await a.signMessage(guardianText)),true);
 });
+test('Ethereum readiness cannot be replayed or reused on another network',async()=>{
+  const session=prepareEnrollment(spec);
+  for(const wallet of [owner,a,b]){
+    assert(await session.submit(wallet.address,await wallet.signMessage(session.message(wallet.address))));
+  }
+  const expected={...spec,policyHash:session.policyHash};
+  assert.throws(()=>session.takeForReview({...expected,network:'other'}));
+  assert.throws(()=>session.takeForReview({...expected,chain:'xdc'}));
+  assert.equal(session.takeForReview(expected),session.policy);
+  assert.throws(()=>session.takeForReview(expected));
+});
