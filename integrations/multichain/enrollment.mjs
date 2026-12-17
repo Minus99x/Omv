@@ -1,6 +1,8 @@
 // One-time wallet key proof for one local enrollment session. Never authorizes a transfer.
 // The relying application supplies a trusted origin, network and canonical policy digest.
 import {randomBytes} from 'node:crypto';
+import {deriveAddress,verifyKeypairSignature} from 'xrpl';
+import {utils as tron} from 'tronweb';
 import {verifyMessage} from 'ethers';
 import {Keypair} from '@stellar/stellar-sdk';
 import {verifySignature,getPublicKeyFromAddress,signatureBytes} from '@solana/kit';
@@ -13,7 +15,7 @@ export function requestProof({origin, chain, network, address, policyHash}) {
       typeof policyHash !== 'string' || !/^[a-f0-9]{64}$/.test(policyHash))
     throw new TypeError('Require HTTPS origin, network and 32-byte policy hash');
   const [{canonical}] = checkDestinations([{chain,address}]);
-  if (!canonical || !['ethereum','solana','stellar','sui'].includes(chain))
+  if (!canonical || !['ethereum','solana','stellar','sui','xrpl','tron','xdc'].includes(chain))
     throw new Error('Unsupported account');
   const expires = Date.now()+300000;
   const message = ['OmegaVault enrollment key proof v1', 'No transfer or recovery authorization',
@@ -25,6 +27,21 @@ export function requestProof({origin, chain, network, address, policyHash}) {
     let valid = false;
     try {
       switch (chain) {
+        case 'xrpl': {
+          const {publicKey,signature:hex}=signature;
+          valid = typeof publicKey === 'string' && typeof hex === 'string' &&
+            /^(ED|02|03)[0-9A-F]{64}$/i.test(publicKey) &&
+            /^(?:[0-9A-F]{2}){64,72}$/i.test(hex) &&
+            deriveAddress(publicKey) === canonical &&
+            verifyKeypairSignature(bytes.toString('hex'),hex,publicKey);
+          break;
+        }
+        case 'tron':
+          valid = tron.message.verifyMessage(message,signature) === canonical;
+          break;
+        case 'xdc':
+          valid = verifyMessage(message,signature).slice(2).toLowerCase() === canonical.slice(3);
+          break;
         case 'ethereum':
           valid = verifyMessage(message,signature) === canonical;
           break;

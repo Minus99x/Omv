@@ -6,8 +6,16 @@ import {generateKeyPair,getAddressFromPublicKey,signBytes} from '@solana/kit';
 import {Ed25519Keypair} from '@mysten/sui/keypairs/ed25519';
 import {requestProof} from './enrollment.mjs';
 const eth=Wallet.createRandom(), stellar=Keypair.random(), sui=new Ed25519Keypair(), sol=await generateKeyPair();
+import {Wallet as XrplWallet} from 'xrpl';
+import {sign as xrSign} from 'ripple-keypairs';
+import {TronWeb,utils as tron} from 'tronweb';
+const xr=XrplWallet.generate();
+const tronKey=Wallet.createRandom().privateKey.slice(2);
 const fields={origin:'https://example.org',network:'offline',policyHash:'ab'.repeat(32)};
 for (const [chain,address,sign] of [
+  ['xrpl',xr.classicAddress,m=>({publicKey:xr.publicKey,signature:xrSign(Buffer.from(m).toString('hex'),xr.privateKey)})],
+  ['tron',TronWeb.address.fromPrivateKey(tronKey),m=>tron.message.signMessage(m,tronKey)],
+  ['xdc','xdc'+eth.address.slice(2),m=>eth.signMessage(m)],
   ['ethereum',eth.address,m=>eth.signMessage(m)],
   ['stellar',stellar.publicKey(),m=>stellar.sign(Buffer.from(m))],
   ['solana',await getAddressFromPublicKey(sol.publicKey),m=>signBytes(sol.privateKey,Buffer.from(m))],

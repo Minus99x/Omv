@@ -24,5 +24,9 @@
     "tronweb": {
       "semver": "7.8.6"
     }
+  },
+  "devDependencies": {
+    "ripple-keypairs": "4.0.0",
+    "typescript": "6.0.3"
   }
 }

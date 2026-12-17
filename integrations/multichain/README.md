@@ -32,3 +32,16 @@ call per challenge is allowed, including concurrent requests. Expires in five mi
 This is an in-memory proof of one signing key, not authorization for a multisig
 account, Safe, ledger action or recovery. Multi-process deployments require an
 atomic shared challenge store and server-side policy canonicalization.
+
+prepareEnrollment in policy-session.mjs normalizes the participants, sorts the
+guardian set and hashes the versioned policy. Use the returned canonical addresses
+for message and submit. The status shows which nominated keys have been verified.
+This does not change the recovery threshold or authorize transactions.
+
+Additional offline key formats include TRON signed messages (TronWeb 6.5.2),
+XDC EIP-191 EOA signatures, and XRPL classic account proofs via xrpl 6.0.0.
+For XRPL pass an object with publicKey and signature hex over the UTF-8 challenge.
+This checks key derivation only. Account flags, disabled master keys, signer
+lists, regular keys and contract ownership require separate ledger checks.
+Disposable fixtures use [ripple-keypairs 4.0.0](https://www.npmjs.com/package/ripple-keypairs/v/4.0.0)
+under ISC. The pinned TypeScript 6.0.3 peer uses Apache-2.0.
