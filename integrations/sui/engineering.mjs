@@ -1,0 +1,36 @@
+import { spawnSync } from 'node:child_process';
+import { appendFileSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const cwd = fileURLToPath(new URL('.', import.meta.url));
+function decide(next, passed, detail) {
+  const report = {sha: process.env.GITHUB_SHA || 'local', next, passed, detail};
+  console.log('OMEGAVAULT ' + JSON.stringify(report));
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+      '### Sui engineering decision\n\n' + next + ' — ' + detail + '\n');
+  }
+  process.exitCode = passed ? 0 : 1;
+}
+function run(command, args, timeout) {
+  return spawnSync(command, args, {cwd, timeout, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024});
+}
+function check() {
+  const install = run('npm', ['ci','--ignore-scripts','--no-audit','--no-fund'], 180000);
+  if (install.status !== 0) {
+    console.error(install.error || install.stderr);
+    return decide('repair-install', false, 'Locked SDK installation failed');
+  }
+  const suite = run(process.execPath, ['--test','--test-reporter=tap'], 120000);
+  console.log(suite.stdout);
+  if (suite.stderr || suite.error) console.error(suite.error || suite.stderr);
+  const passed = Number(suite.stdout?.match(/^# pass (\d+)$/m)?.[1] || 0);
+  if (suite.status !== 0 || passed < 9 || !/^# skipped 0$/m.test(suite.stdout) ||
+      !/^# todo 0$/m.test(suite.stdout) || !/^ok \d+ - SDK transaction signatures gate submission/m.test(suite.stdout)) {
+    return decide('repair-sdk', false, 'Missing or failing Sui regression coverage');
+  }
+  const runner = existsSync(new URL('./localnet.mjs', import.meta.url));
+  return decide(runner ? 'verify-localnet' : 'implement-localnet', true,
+    passed + ' offline tests passed. Ledger, recovery policy and UI remain unverified by this check.');
+}
+check();
