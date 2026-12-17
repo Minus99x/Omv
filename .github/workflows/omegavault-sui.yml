@@ -26,3 +26,30 @@ jobs:
           node-version: '24'
       - name: Test locked SDK and select next engineering action
         run: GITHUB_SHA="${{ github.event.pull_request.head.sha }}" node integrations/sui/engineering.mjs
+      - name: Verify disposable Sui ledger with external networking disabled
+        working-directory: integrations/sui
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          tmp=$(mktemp -d)
+          cd "$tmp"
+          curl -fsSL --retry 2 -o sui.tgz https://github.com/MystenLabs/sui/releases/download/mainnet-v1.86.1/sui-mainnet-v1.86.1-ubuntu-x86_64.tgz
+          echo '9a632333709e0b61703e0cf63def76082ebec2b14dbc33aedf734107d41139f0  sui.tgz' | sha256sum -c -
+          tar -xzf sui.tgz --wildcards --no-anchored sui
+          cd -
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+            --user "$(id -u):$(id -g)" -e HOME=/tmp \
+            -v "$tmp/sui:/usr/local/bin/sui:ro" -v "$PWD:/work:ro" -w /work \
+            node:24-bookworm bash -ec '
+              sui start --force-regenesis --with-faucet=127.0.0.1:9123 >/tmp/sui.log 2>&1 &
+              pid=$!
+              for i in {1..90}; do
+                kill -0 "$pid" || { tail -20 /tmp/sui.log; exit 1; }
+                if (: >/dev/tcp/127.0.0.1/9123) 2>/dev/null; then break; fi
+                sleep 1
+              done
+              sleep 3
+              timeout 90 node localnet.mjs
+            '
+          echo "OMEGAVAULT_LEDGER $HEAD_SHA confirmed"
