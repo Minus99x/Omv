@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {getFaucetHost, requestSuiFromFaucetV2} from '@mysten/sui/faucet';
 import {Ed25519Keypair, Transaction, grpc} from './index.mjs';
+import {readVault} from './vault-state.mjs';
 import {vaultAction} from './vault-actions.mjs';
 
 const client = new grpc.SuiGrpcClient({network:'localnet',baseUrl:'http://127.0.0.1:9000'});
@@ -63,7 +64,15 @@ const call=(label,key,kind,round=0n,abort)=>send(label,key,
 await call('early',alice,'approve',0n,5);
 await sleep(5500);
 await call('first',alice,'approve');
+const before=await readVault(client,pkg,vault);
+assert.deepEqual(before.approvals,[alice.toSuiAddress()]);
+assert.equal(before.destination,destination);
+assert.equal(before.funds.balance,String(policy.amountMist));
 await call('heartbeat',owner,'heartbeat');
+const after=await readVault(client,pkg,vault);
+assert.equal(after.round,'1');
+assert.deepEqual(after.approvals,[]);
+assert(BigInt(after.eligible_ms)>BigInt(before.eligible_ms));
 await call('stale',bob,'approve',0n,4);
 await sleep(5500);
 await call('second',bob,'approve',1n);
