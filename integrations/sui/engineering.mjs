@@ -29,7 +29,12 @@ function check() {
     if (!proof.chainIdentifier || proof.receivedMist !== '1000000' || proof.consumed === proof.cancelled ||
         !digests.every(d => typeof d === 'string' && d.length > 30) ||
         new Set(digests).size !== names.length) return decide('repair-vault',false,'Incomplete vault receipts');
-    return decide('verify-closed-vault-replay',true,'Disposable SUI vault recovered and separate enrollment cancelled');
+    for (const label of ['recover','cancel']) {
+      const replay = proof.replayChecks?.[label];
+      if (!replay?.unchangedCoinVersion || replay.digest !== proof.receipts[label])
+        return decide('repair-replay',false,'Missing replay evidence');
+    }
+    return decide('verify-fresh-closed-vault-attempt',true,'Disposable SUI vault recovered and separate enrollment cancelled');
   }
   const install = run('npm', ['ci','--ignore-scripts','--no-audit','--no-fund'], 180000);
   if (install.status !== 0) {

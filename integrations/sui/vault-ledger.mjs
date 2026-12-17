@@ -29,6 +29,23 @@ for (const key of [owner,alice,bob]) {
 }
 const {chainIdentifier}=await client.getChainIdentifier();
 const receipts = {};
+const finalPayloads = new Map();
+const replayChecks = {};
+async function checkReplay(label,state) {
+  const objectId=state.funds.id;
+  const read=async()=> (await client.getObject({objectId,include:{previousTransaction:true}})).object;
+  const before=await read();
+  assert.equal(before.previousTransaction,receipts[label]);
+  const replay=await client.executeTransaction(finalPayloads.get(label));
+  assert.equal(replay.$kind,'Transaction');
+  assert.equal(replay.Transaction.digest,receipts[label]);
+  const current=await read();
+  assert.equal(current.version,before.version);
+  assert.equal(current.digest,before.digest);
+  assert.deepEqual(current.owner,before.owner);
+  replayChecks[label]={digest:receipts[label],unchangedCoinVersion:current.version};
+  finalPayloads.delete(label);
+}
 async function send(label, key, tx, abortCode) {
   tx.setSender(key.toSuiAddress());
   // Publish uses SDK gas estimation. Negative cases must reach consensus.
@@ -54,7 +71,9 @@ async function send(label, key, tx, abortCode) {
         return key.signTransaction(await restored.build());
       }}
     }};
-    await client.executeTransaction(await approveLocalReview({wallet,account},request));
+    const signed=await approveLocalReview({wallet,account},request);
+    if(label==='recover'||label==='cancel') finalPayloads.set(label,signed);
+    await client.executeTransaction(signed);
   }
   await client.waitForTransaction({digest});
   const result=await client.getTransaction({digest,include:{effects:true}});
@@ -104,6 +123,7 @@ const recovered=await call('recover',alice,'recover',1n);
 assert(recovered.some(o=>o.objectId===vault && o.idOperation==='Deleted'));
 await waitFor(async()=>await balance(destination)===policy.amountMist);
 console.log('RECOVERY_RECEIPT',JSON.stringify(await readClosure(client,chainIdentifier,receipts.recover,after,'recover')));
+await checkReplay('recover',after);
 const consumed=vault;
 vault=await enroll('reenroll');
 await call('unauthorizedCancel',alice,'cancel',0n,2);
@@ -112,5 +132,6 @@ const cancelled=await call('cancel',owner,'cancel');
 assert(cancelled.some(o=>o.objectId===vault && o.idOperation==='Deleted'));
 console.log('CANCEL_RECEIPT',JSON.stringify(await readClosure(client,chainIdentifier,receipts.cancel,active,'cancel')));
 assert.equal(await balance(destination),policy.amountMist);
+await checkReplay('cancel',active);
 console.log('OMEGAVAULT_VAULT',JSON.stringify({chainIdentifier,pkg,consumed,cancelled:vault,destination,
-  receivedMist:String(policy.amountMist),receipts}));
+  receivedMist:String(policy.amountMist),replayChecks,receipts}));
