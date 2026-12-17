@@ -1,0 +1,11 @@
+{
+  "name": "omegavault-sui-infrastructure",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@mysten/sui": "3.1.1"
+  }
+}
