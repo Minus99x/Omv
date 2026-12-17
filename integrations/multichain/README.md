@@ -1,0 +1,21 @@
+# OmegaVault multichain enrollment tools
+
+Use Node 24. Run npm ci --ignore-scripts, npm test and npm audit in this directory.
+The lockfile pins registry artifacts and integrity hashes. The ethers ws and tronweb semver overrides address audit findings. Recheck advisories before release.
+
+checkDestinations accepts an array of {chain, address} and returns one canonical address or error per input. Bitcoin and Cardano use mainnet formats. XRPL uses classic addresses, Stellar uses G accounts and TRON uses base58. Network selection, destination tags, memos, account control and spendability require separate verification. Never transfer on a format check alone.
+
+safeSignatureQuery prepares ERC-1271 eth_call data for an existing compatible Safe using sorted ECDSA signatures. The caller must verify network, contract, digest binding and actual on-chain response. No transaction is submitted. Recovery policy remains chain-specific.
+
+## Direct upstream dependencies
+
+- [@emurgo/cardano-serialization-lib-nodejs 17.0.0](https://www.npmjs.com/package/@emurgo/cardano-serialization-lib-nodejs/v/17.0.0) MIT
+- [@mysten/sui 3.1.1](https://www.npmjs.com/package/@mysten/sui/v/3.1.1) Apache-2.0
+- [@openzeppelin/contracts 5.6.1](https://www.npmjs.com/package/@openzeppelin/contracts/v/5.6.1) MIT
+- [@safe-global/protocol-kit 8.0.13](https://www.npmjs.com/package/@safe-global/protocol-kit/v/8.0.13) MIT
+- [@solana/kit 8.6.0](https://www.npmjs.com/package/@solana/kit/v/8.6.0) MIT
+- [@stellar/stellar-sdk 17.5.0](https://www.npmjs.com/package/@stellar/stellar-sdk/v/17.5.0) Apache-2.0
+- [bitcoinjs-lib 7.0.5](https://www.npmjs.com/package/bitcoinjs-lib/v/7.0.5) MIT
+- [ethers 6.17.0](https://www.npmjs.com/package/ethers/v/6.17.0) MIT
+- [tronweb 6.5.2](https://www.npmjs.com/package/tronweb/v/6.5.2) MIT
+- [xrpl 6.0.0](https://www.npmjs.com/package/xrpl/v/6.0.0) ISC
