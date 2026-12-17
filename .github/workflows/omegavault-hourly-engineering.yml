@@ -24,7 +24,6 @@ jobs:
     timeout-minutes: 35
     permissions:
       contents: read
-      copilot-requests: write
     outputs:
       has_patch: ${{ steps.patch.outputs.has_patch }}
     steps:
@@ -36,27 +35,36 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22.23.4'
-          cache: npm
-          cache-dependency-path: integrations/sui/package.json
 
       - name: Install pinned project dependencies
-        run: npm --prefix integrations/sui install --ignore-scripts --no-audit --no-fund
+        run: npm --prefix integrations/sui install --ignore-scripts --no-audit --no-fund --no-package-lock
 
-      - name: Install GitHub Copilot CLI
+      - name: Install local inference and coding agent
         run: |
-          npm install -g @github/copilot
-          copilot --version
+          set -euo pipefail
+          curl -fsSL https://ollama.com/install.sh -o "$RUNNER_TEMP/install-ollama.sh"
+          sh "$RUNNER_TEMP/install-ollama.sh"
+          python3 -m venv "$RUNNER_TEMP/aider"
+          "$RUNNER_TEMP/aider/bin/pip" install aider-chat==0.86.2
+          ollama --version
+          OLLAMA_HOST=127.0.0.1:11434 ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:11434/api/tags && break; sleep 2; done
+          ollama pull qwen2.5-coder:7b
+          ollama list
 
-
-      - name: Implement substantive offline engineering with adversarial tests
+      - name: Implement substantive offline engineering with local model
         timeout-minutes: 25
         env:
-          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN || secrets.GH_COPILOT_TOKEN }}
-          GITHUB_TOKEN: ${{ github.token }}
-          AUTH_SOURCE: ${{ secrets.COPILOT_GITHUB_TOKEN != '' && 'personal' || secrets.GH_COPILOT_TOKEN != '' && 'personal-compat' || 'built-in' }}
+          OLLAMA_API_BASE: http://127.0.0.1:11434
+          AIDER_ANALYTICS: 'false'
         run: |
-          echo "Copilot credential source: $AUTH_SOURCE"
-          copilot -p "Complete the current Sui native infrastructure objective before policy or UI. Inspect integrations/sui and its README. Reuse the pinned official SDK, implement real transaction construction, signing, authorization, submission and confirmation with disposable local keys and local ledger tests. Add positive and negative tests, preserve existing behavior, never use live assets or external deployments. Distinguish mocks from native execution. Edit only integrations/sui source and tests, not package manifests, workflows or credentials. Do not commit or push. Report precise blockers and actual test outcomes." -s --no-ask-user --allow-tool='read,write,shell(npm:*),shell(node:*),shell(git diff:*),shell(git status:*),shell(git log:*)'
+          set -euo pipefail
+          cd integrations/sui
+          mapfile -t files < <(git ls-files -- src test tests | grep -E '\.(mjs|js|ts)$' | head -n 8)
+          test "${#files[@]}" -gt 0
+          "$RUNNER_TEMP/aider/bin/aider" --model ollama_chat/qwen2.5-coder:7b --edit-format whole --yes --no-auto-commits --no-dirty-commits --no-auto-lint --no-auto-test --no-analytics --no-stream --subtree-only --map-tokens 1024 --message "Inspect the existing Sui adapter and tests. Implement one missing native transaction construction or signing capability using the existing official SDK, with positive and negative tests. Preserve existing behavior. No mock may be called native ledger proof. No live assets, deployment, credentials, or edits outside source and tests. Do not weaken tests." "${files[@]}"
+          rm -f .aider.chat.history.md .aider.input.history
+          rm -rf .aider.tags.cache.v3
 
       - name: Audit candidate changes and prepare patch
         id: patch
@@ -70,7 +78,7 @@ jobs:
               *) echo "::error::Disallowed modified path: $name"; exit 1 ;;
             esac
           done < <(git status --porcelain --untracked-files=all | cut -c4-)
-          git add -N -- integrations/sui/src integrations/sui/test integrations/sui/tests
+          git ls-files --others --exclude-standard -z | xargs -0 -r git add -N --
           git diff --check
           git diff --binary -- integrations/sui/src integrations/sui/test integrations/sui/tests > candidate.patch
           if [ -s candidate.patch ]; then
@@ -112,8 +120,6 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22.23.4'
-          cache: npm
-          cache-dependency-path: integrations/sui/package.json
 
 
       - uses: actions/download-artifact@v4
@@ -153,7 +159,7 @@ jobs:
               raise SystemExit('No implementation or test changes')
           PYGUARD
           git diff --cached --check
-          npm --prefix integrations/sui install --ignore-scripts --no-audit --no-fund
+          npm --prefix integrations/sui install --ignore-scripts --no-audit --no-fund --no-package-lock
           npm --prefix integrations/sui test
 
       - name: Seal reviewed patch and exact base commit
@@ -244,7 +250,7 @@ jobs:
           test "$(git branch --show-current)" = "engineering/sui-sdk-infrastructure-20261215"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- integrations/sui/src integrations/sui/test integrations/sui/tests
+          git diff --cached --check
           git diff --cached --quiet && { echo "No substantive changes."; exit 0; }
           git commit -m "fix(eng): verified unattended offline engineering improvement" \
             -m "Origin-Run: $ORIGIN_RUN_URL
