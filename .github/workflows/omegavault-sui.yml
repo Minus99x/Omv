@@ -1,7 +1,8 @@
 name: OmegaVault Sui engineering
 on:
-  push:
-    branches: ['engineering/sui-sdk-infrastructure-20261215']
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: ['engineering/sui-ci-verification-base']
     paths:
       - 'integrations/sui/**'
       - '.github/workflows/omegavault-sui.yml'
@@ -12,14 +13,16 @@ concurrency:
   cancel-in-progress: true
 jobs:
   verify:
+    if: github.head_ref == 'engineering/sui-sdk-infrastructure-20261215' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
       - name: Test locked SDK and select next engineering action
-        run: node integrations/sui/engineering.mjs
+        run: GITHUB_SHA="${{ github.event.pull_request.head.sha }}" node integrations/sui/engineering.mjs
