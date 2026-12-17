@@ -2,7 +2,7 @@ name: Sui infrastructure verification
 on:
   workflow_dispatch:
   pull_request:
-    branches: [engineering/sui-sdk-infrastructure-20261215]
+    branches: [engineering/sui-ci-verification-base]
     paths: ['integrations/sui/**', '.github/workflows/sui-infrastructure.yml']
 permissions:
   contents: read
