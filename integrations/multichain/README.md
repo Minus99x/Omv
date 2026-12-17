@@ -19,3 +19,16 @@ safeSignatureQuery prepares ERC-1271 eth_call data for an existing compatible Sa
 - [ethers 6.17.0](https://www.npmjs.com/package/ethers/v/6.17.0) MIT
 - [tronweb 6.5.2](https://www.npmjs.com/package/tronweb/v/6.5.2) MIT
 - [xrpl 6.0.0](https://www.npmjs.com/package/xrpl/v/6.0.0) ISC
+
+## Wallet key proof
+
+Call requestProof from enrollment.mjs with a trusted HTTPS origin, chain, network,
+address and policyHash (64 lowercase hex digits). Retain the challenge object at
+the relying party. The wallet signs the returned exact UTF-8 message. Ethereum
+EOAs use personal_sign, Sui uses signPersonalMessage, Solana and Stellar use
+Ed25519 message signatures. Pass hex for Ethereum, the SDK serialized string for
+Sui and raw signature bytes for Solana or Stellar to consume. Only one successful
+call per challenge is allowed, including concurrent requests. Expires in five minutes.
+This is an in-memory proof of one signing key, not authorization for a multisig
+account, Safe, ledger action or recovery. Multi-process deployments require an
+atomic shared challenge store and server-side policy canonicalization.

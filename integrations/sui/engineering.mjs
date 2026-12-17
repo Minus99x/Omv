@@ -16,6 +16,21 @@ function run(command, args, timeout) {
   return spawnSync(command, args, {cwd, timeout, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024});
 }
 function check() {
+  if (process.argv[2] === '--ledger') {
+    const result = run('timeout', ['180',process.execPath,'vault-ledger.mjs'], 190000);
+    console.log(result.stdout);
+    if (result.stderr) console.error(result.stderr);
+    const receipt = result.stdout?.split('\n').find(line => line.startsWith('OMEGAVAULT_VAULT '));
+    if (result.status !== 0 || !receipt) return decide('repair-vault',false,'Missing native recovery proof');
+    const proof = JSON.parse(receipt.slice('OMEGAVAULT_VAULT '.length));
+    const names = ['publish','enroll','early','first','heartbeat','stale','second','duplicate',
+      'resetQuorum','fresh','recover','reenroll','unauthorizedCancel','cancel'];
+    const digests = names.map(name => proof.receipts?.[name]);
+    if (proof.receivedMist !== '1000000' || proof.consumed === proof.cancelled ||
+        !digests.every(d => typeof d === 'string' && d.length > 30) ||
+        new Set(digests).size !== names.length) return decide('repair-vault',false,'Incomplete vault receipts');
+    return decide('integrate-wallet-ui',true,'Disposable SUI vault recovered and separate enrollment cancelled');
+  }
   const install = run('npm', ['ci','--ignore-scripts','--no-audit','--no-fund'], 180000);
   if (install.status !== 0) {
     console.error(install.error || install.stderr);
@@ -25,7 +40,7 @@ function check() {
   console.log(suite.stdout);
   if (suite.stderr || suite.error) console.error(suite.error || suite.stderr);
   const passed = Number(suite.stdout?.match(/^# pass (\d+)$/m)?.[1] || 0);
-  if (suite.status !== 0 || passed < 9 || !/^# skipped 0$/m.test(suite.stdout) ||
+  if (suite.status !== 0 || passed < 11 || !/^# skipped 0$/m.test(suite.stdout) ||
       !/^# todo 0$/m.test(suite.stdout) || !/^ok \d+ - SDK transaction signatures gate submission/m.test(suite.stdout)) {
     return decide('repair-sdk', false, 'Missing or failing Sui regression coverage');
   }

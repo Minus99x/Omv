@@ -43,7 +43,7 @@ jobs:
           tar -xzf framework.tgz -C framework --strip-components=4 --wildcards '*/crates/sui-framework/packages/*'
           cd -
           docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
-            --user "$(id -u):$(id -g)" -e HOME=/tmp \
+            --user "$(id -u):$(id -g)" -e HOME=/tmp -e GITHUB_SHA="$HEAD_SHA" \
             -v "$tmp/framework:/framework:ro" -v "$tmp/sui:/usr/local/bin/sui:ro" -v "$PWD:/work:ro" -w /work \
             node:24-bookworm bash -ec '
               cp -R omega_policy /tmp/policy
@@ -61,6 +61,6 @@ jobs:
               done
               sleep 3
               timeout 90 node localnet.mjs
-              timeout 180 node vault-ledger.mjs
+              node engineering.mjs --ledger
             '
           echo "OMEGAVAULT_LEDGER $HEAD_SHA confirmed"

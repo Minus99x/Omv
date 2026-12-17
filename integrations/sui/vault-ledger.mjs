@@ -32,7 +32,7 @@ async function send(label, key, tx, abortCode) {
     tx.addBuildPlugin(coreClientResolveTransactionPlugin);
   }
   const bytes=await tx.build({client});
-  const digest=await tx.getDigest();
+  const digest=await Transaction.from(bytes).getDigest();
   const {signature}=await key.signTransaction(bytes);
   await client.executeTransaction({transaction:bytes,signatures:[signature]});
   await client.waitForTransaction({digest});
