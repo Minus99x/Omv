@@ -43,12 +43,15 @@ jobs:
         run: npm --prefix integrations/sui install --ignore-scripts --no-audit --no-fund
 
       - name: Install GitHub Copilot CLI
-        run: npm install -g @github/copilot
+        run: |
+          npm install -g @github/copilot
+          copilot --version
 
 
       - name: Implement substantive offline engineering with adversarial tests
         timeout-minutes: 25
         env:
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN || secrets.GH_COPILOT_TOKEN || github.token }}
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           copilot -p "Complete the current Sui native infrastructure objective before policy or UI. Inspect integrations/sui and its README. Reuse the pinned official SDK, implement real transaction construction, signing, authorization, submission and confirmation with disposable local keys and local ledger tests. Add positive and negative tests, preserve existing behavior, never use live assets or external deployments. Distinguish mocks from native execution. Edit only integrations/sui source and tests, not package manifests, workflows or credentials. Do not commit or push. Report precise blockers and actual test outcomes." -s --no-ask-user --allow-tool='read,write,shell(npm:*),shell(node:*),shell(git diff:*),shell(git status:*),shell(git log:*)'
