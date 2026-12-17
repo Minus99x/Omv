@@ -41,3 +41,33 @@ test('decline and ledger changes invalidate a signing attempt',async()=>{
   review.cancel();
   await assert.rejects(review.accept(response),/closed/);
 });
+
+import {localAccounts,approveLocalReview} from './local-wallet.mjs';
+test('Wallet Standard forwards only connected localnet reviews and rejects session changes',async()=>{
+  let calls=0;
+  const selected={address:account,chains:['sui:localnet'],features:['sui:signTransaction']};
+  const wallet={chains:['sui:localnet'],accounts:[selected],features:{
+    'sui:signTransaction':{signTransaction:async input=>{
+      calls++;
+      assert.equal(input.chain,'sui:localnet');
+      const transaction=Transaction.from(await input.transaction.toJSON());
+      return owner.signTransaction(await transaction.build());
+    }}
+  }};
+  const [row]=localAccounts([wallet]);
+  const review=await prepareLocalReview(setup());
+  const payload=await approveLocalReview(row,review);
+  assert.deepEqual(payload.transaction,fromBase64(review.bytes));
+  await assert.rejects(approveLocalReview(row,review),/closed/);
+  assert.equal(calls,1);
+  const next=await prepareLocalReview(setup());
+  const original=wallet.features['sui:signTransaction'].signTransaction;
+  wallet.features['sui:signTransaction'].signTransaction=async input=>{
+    wallet.accounts=[];
+    return original(input);
+  };
+  await assert.rejects(approveLocalReview(row,next),/changed/);
+  wallet.accounts=[selected];
+  wallet.chains=['sui:mainnet'];
+  assert.deepEqual(localAccounts([wallet]),[]);
+});

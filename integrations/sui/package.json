@@ -6,7 +6,8 @@
     "test": "node --test"
   },
   "dependencies": {
-    "@mysten/sui": "3.1.1"
+    "@mysten/sui": "3.1.1",
+    "@mysten/wallet-standard": "0.23.0"
   },
   "devDependencies": {
     "typescript": "6.0.3"

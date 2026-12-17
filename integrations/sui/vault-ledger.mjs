@@ -1,4 +1,4 @@
-import {fromBase64} from '@mysten/sui/utils';
+import {approveLocalReview} from './local-wallet.mjs';
 import {prepareLocalReview} from './wallet-review.mjs';
 // Invoked only in the network-disabled disposable ledger container.
 import {coreClientResolveTransactionPlugin} from '@mysten/sui/transactions';
@@ -44,8 +44,16 @@ async function send(label, key, tx, abortCode) {
   } else {
     const request=await prepareLocalReview({client,transaction:tx,account:key.toSuiAddress(),chainIdentifier});
     digest=request.digest;
-    const signed=await key.signTransaction(fromBase64(request.bytes));
-    await client.executeTransaction(await request.accept(signed));
+    // A disposable Wallet Standard provider signs the same JSON surfaced to a wallet.
+    const account={address:key.toSuiAddress(),chains:['sui:localnet'],features:['sui:signTransaction']};
+    const wallet={accounts:[account],chains:account.chains,features:{
+      'sui:signTransaction':{signTransaction:async ({transaction,chain})=>{
+        assert.equal(chain,'sui:localnet');
+        const restored=Transaction.from(await transaction.toJSON());
+        return key.signTransaction(await restored.build());
+      }}
+    }};
+    await client.executeTransaction(await approveLocalReview({wallet,account},request));
   }
   await client.waitForTransaction({digest});
   const result=await client.getTransaction({digest,include:{effects:true}});

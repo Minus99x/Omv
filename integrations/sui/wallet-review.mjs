@@ -18,6 +18,11 @@ export async function prepareLocalReview({client,transaction,account,chainIdenti
   const digest=await Transaction.from(bytes).getDigest();
   let used=false;
   return Object.freeze({digest,bytes:encoded,account,chainIdentifier,
+    async checkActive(){
+      if(used) throw Error('Review closed');
+      await checkChain();
+      if(used) throw Error('Review closed');
+    },
     cancel(){used=true;},
     // Host must obtain explicit wallet consent before supplying a signed response.
     async accept(response) {
