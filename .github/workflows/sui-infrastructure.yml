@@ -1,0 +1,27 @@
+name: Sui infrastructure verification
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [engineering/sui-sdk-infrastructure-20261215]
+    paths: ['integrations/sui/**', '.github/workflows/sui-infrastructure.yml']
+permissions:
+  contents: read
+jobs:
+  sdk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: integrations/sui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit
+      - run: npm ls @mysten/sui
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sui-dependency-lock
+          path: integrations/sui/package-lock.json
