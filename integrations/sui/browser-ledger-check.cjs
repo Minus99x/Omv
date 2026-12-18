@@ -122,7 +122,7 @@ const {setTimeout:sleep}=require('node:timers/promises');
       await p.getByLabel('Guardian addresses, one per line').fill(g1+'\n'+g2);
       await p.getByLabel('Required approvals').fill('2');
       await p.locator('#policy').getByLabel('Inactivity period',{exact:true}).fill(value);
-      await p.locator('#policy').getByLabel('Inactivity unit',{exact:true}).selectOption(unit);
+      await p.locator('#policy select[name=delayUnit]').selectOption(unit);
       await p.getByRole('button',{name:'Start owner and guardian proofs'}).click();
       const proof=p.getByRole('button',{name:'Sign enrollment key proof'});
       await proof.click();await p.getByText('Owner: verified · Guardians: 0/2 · Active').waitFor();
