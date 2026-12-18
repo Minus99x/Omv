@@ -81,3 +81,33 @@ destination, threshold, delay and all three guardian entries match the signed
 policy. See enrollment-evidence-20261218.json; this is a separate fresh ledger,
 not a rerun of the unchanged lifecycle suite. Third-party wallet UI integration
 remains unverified.
+
+## Verified vault status and transaction preparation
+
+The application-facing `openVerifiedTronVault` adapter takes a retained trusted
+enrollment policy, vault address and deployment transaction ID. Before enabling
+actions, it independently checks the exact local genesis, solidified creation
+receipt and inclusion, original owner/funding and full constructor bytecode
+(including every guardian), and actual deployed runtime bytecode against the
+pinned TVM compiler output. Only compiler-identified immutable slots are
+masked in the runtime comparison; the native immutable getters and exact
+constructor bytes verify their values. It refuses a lookalike contract or a
+subset of its actual guardians.
+
+Status is read from confirmed native contract state and the confirmed block
+timestamp, retried if the block changes during the reads. The adapter builds
+unsigned actions only for the verified address and policy, using the observed
+epoch and role/eligibility; it never signs, submits or chooses a recipient.
+The contract remains authoritative if state changes after the read.
+
+Run `bash integrations/multichain/tron-policy/run-disposable.sh /path/to/verified/artifacts status`.
+The focused actual private ledger test confirmed six transactions, including
+owner enrollment, approval, heartbeat reset, two fresh distinct approvals and
+recovery relayed by the third (non-approving) guardian. Exact 1,000,000 SUN
+reached the fixed rescue address. The adapter rejected omitted guardian,
+changed initial funding, changed runtime, different genesis, unauthorized
+cancellation, duplicate guardian, insufficient quorum and closed vault
+preparation. A resumed read-only session independently verified closure.
+See status-evidence-20261218.json for solidified IDs and block IDs.
+This is a native unsigned application adapter, not an externally qualified
+wallet UI, and is restricted to the isolated local ledger.

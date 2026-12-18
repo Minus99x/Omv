@@ -23,13 +23,13 @@ export function compile(compilerPath){
   }
  }
  add(entry);
- const input={language:'Solidity',sources,settings:{optimizer:{enabled:true,runs:200},evmVersion:'istanbul',outputSelection:{'*':{'*':['abi','evm.bytecode.object','evm.deployedBytecode.object']}}}};
+ const input={language:'Solidity',sources,settings:{optimizer:{enabled:true,runs:200},evmVersion:'istanbul',outputSelection:{'*':{'*':['abi','evm.bytecode.object','evm.deployedBytecode.object','evm.deployedBytecode.immutableReferences']}}}};
  const build=solc.cwrap('solidity_compile','string',['string','number','number']);
  const result=JSON.parse(build(JSON.stringify(input),0,0));
  solc.cwrap('solidity_reset',null,[])();
  const errors=(result.errors??[]).filter(e=>e.severity==='error');assert.deepEqual(errors,[]);
  const contract=result.contracts[entry].OmegaTronVault;
- return {version,compilerSha,abi:contract.abi,bytecode:contract.evm.bytecode.object,runtimeBytecode:contract.evm.deployedBytecode.object};
+ return {version,compilerSha,abi:contract.abi,bytecode:contract.evm.bytecode.object,runtimeBytecode:contract.evm.deployedBytecode.object,immutableReferences:contract.evm.deployedBytecode.immutableReferences};
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){
  const {version,compilerSha,bytecode,abi}=compile(process.argv[2]);

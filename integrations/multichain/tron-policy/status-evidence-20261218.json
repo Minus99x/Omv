@@ -1,0 +1,53 @@
+{
+  "genesisId": "00000000000000007caefe208f0fa67b4c2754090824ff575574ce4fec3b93f0",
+  "vault": "TS5ZNZzh7YAghTbMd7aJwkMvE25EfhEhJN",
+  "receipts": {
+    "enroll": {
+      "txID": "d774d5ebcc0a0caa0e720c6bc84039b81df8e6ca93526f97fb3d4b714b06e237",
+      "blockNumber": 3,
+      "blockID": "00000000000000035e7ac3f873c8cd6694c8bd70d78f59a471bfc779af4cf286",
+      "status": "SUCCESS"
+    },
+    "approveBeforeReset": {
+      "txID": "c15b3f8a56be95cd13804d2b8943a83803561a54051033bec227db1664948ea1",
+      "blockNumber": 10,
+      "blockID": "000000000000000a58a40d78bcd8b1c3e0b48cf1dda7631a1454cdc9895d0c1c",
+      "status": "SUCCESS"
+    },
+    "heartbeat": {
+      "txID": "a237f6911b418d52fcad157f00e7aedff908760f567ea03c2dada03917945a0e",
+      "blockNumber": 13,
+      "blockID": "000000000000000dc3d53079a23fe68b781b02dcad4fca90dfb3e364b5a52e89",
+      "status": "SUCCESS"
+    },
+    "approve1": {
+      "txID": "a9ca8d0d953a325dc53df3b711d7f52f9db2ad84c0123ccdcdd558e765b2871e",
+      "blockNumber": 20,
+      "blockID": "0000000000000014d0ab5a03076b8a72f8548770dd7260897f87700d8046d31d",
+      "status": "SUCCESS"
+    },
+    "approve2": {
+      "txID": "c9d4a6b2cebef5f9432ed667d08d818484b3b4456ff24509eef403c1c9a7a327",
+      "blockNumber": 23,
+      "blockID": "00000000000000174d7d2fd5ac5911bf53e5616f5e8be3020d9ec113979c24cc",
+      "status": "SUCCESS"
+    },
+    "recover": {
+      "txID": "e8273fca70354096a49c7aefa21398d1fb20c1be50d3891d49abbc147518ba37",
+      "blockNumber": 26,
+      "blockID": "000000000000001a65e38ef8867405b195c1405fe0dc25b65fe372231a0e4946",
+      "status": "SUCCESS"
+    }
+  },
+  "runtimeVerified": true,
+  "exactGuardianList": true,
+  "wrongAmountRejected": true,
+  "wrongGenesisRejected": true,
+  "wrongCodeRejected": true,
+  "unauthorizedCancelRejected": true,
+  "heartbeatReset": true,
+  "nonApprovingGuardianExecuted": true,
+  "receivedSun": "1000000",
+  "closedVaultRejected": true,
+  "reopenedReadOnly": true
+}

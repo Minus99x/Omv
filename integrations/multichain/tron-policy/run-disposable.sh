@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 umask 077
-[[ $# == 1 || ($# == 2 && "$2" == proof) ]] || { echo "usage: $0 VERIFIED_RELEASE_DIRECTORY [proof]" >&2; exit 2; }
+[[ $# == 1 || ($# == 2 && ("$2" == proof || "$2" == status)) ]] || { echo "usage: $0 VERIFIED_RELEASE_DIRECTORY [proof|status]" >&2; exit 2; }
 test_file=local-ledger.mjs
 if [[ "${2:-}" == proof ]];then test_file=proof-ledger.mjs;fi
+if [[ "${2:-}" == status ]];then test_file=status-ledger.mjs;fi
 release="$(realpath "$1")";here="$(cd "$(dirname "$0")" && pwd)"
 (cd "$release"; sha256sum -c <<'SUM'
 709423e8d14ccba391daeef7aa78bb5f41a1b69559cc867346beacbd6aae39c9  FullNode-x64.jar
