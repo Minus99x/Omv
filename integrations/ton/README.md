@@ -108,3 +108,26 @@ The existing SDK issue remains a production release blocker. The emulator
 is not public validator consensus: wallet UI, asynchronous message ordering,
 storage rent, gas reserve lifecycle, and independent security review remain
 open. No live assets or external deployments were used.
+
+### Wallet-facing native message review
+
+`vault-intent.mjs` reconstructs the exact canonical Tolk deployment
+address from the verified compiled code and initial storage. It validates
+the immutable configuration and exposes reviewable owner, rescue address,
+guardian set, threshold, inactivity and principal. Its enrollment and
+active-state action builders use TON Core internal messages for the
+selected role, exact round and fixed contract address. Recovery preflight
+requires both inactivity and quorum; the contract remains the independent
+authority, and a stale state read cannot bypass the native checks.
+The helper does not sign or send. The UI/TON Connect transport still needs
+installed-wallet verification, and trusted state reads must be obtained
+from the intended local ledger.
+
+All 11 successful signed Wallet V4 vault actions in `npm run test:vault`
+now use these reviewed native message builders. Raw upstream messages still
+exercise the 23 TVM denial cases (to avoid having the UI mask a contract
+failure). The same suite rejects wrong deployment identity, unauthorized
+wallet role, wrong reported destination and premature recovery at the
+review layer. Exact new native receipts are retained in
+`vault-intent-evidence-20261217.json`. Prior compiler migration evidence
+remains intact. No new dependencies or production deployment.

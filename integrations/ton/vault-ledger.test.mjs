@@ -5,6 +5,7 @@ import {Blockchain} from '@ton/sandbox';
 import {WalletContractV4} from '@ton/ton';
 import {keyPairFromSeed} from '@ton/crypto';
 import {beginCell,Dictionary,internal,toNano,SendMode,contractAddress} from '@ton/core';
+import {reviewVault} from './vault-intent.mjs';
 import {OmegaVault,compileVault,initialData,storeEnroll,storeHeartbeat,storeApprove,storeRecover,storeCancel} from './tolk-vault.mjs';
 
 const value=toNano('1'), gas=toNano('0.05'), delay=100n;
@@ -45,12 +46,12 @@ test('TON native vault: signed enrollment, inactivity and quorum reset, fixed pa
   const balance=async addr=>(await chain.getContract(addr)).balance;
   const initial=await balance(recipient.address);
   const evidence={denials:{},receipts:{}};
-  async function submit(vault,actor,kind,round,deploy=false,attached,rawBody){
+  async function submit(vault,actor,kind,round,deploy=false,attached,rawBody,reviewed){
     const msg={$$type:kind,...(kind==='Enroll'?{}:{round})};
     const body=rawBody??beginCell().store(bodies[kind](msg)).endCell();
     const seqno=await actor.wallet.getSeqno();
     const r=await actor.wallet.sendTransfer({seqno,secretKey:actor.keys.secretKey,timeout:chain.now+60,
-      sendMode:SendMode.PAY_GAS_SEPARATELY,messages:[internal({to:vault.address,
+      sendMode:SendMode.PAY_GAS_SEPARATELY,messages:[reviewed??internal({to:vault.address,
         value:attached??(kind==='Enroll'?value+toNano('0.25'):gas),bounce:true,body,...(deploy?{init:vault.init}:{})})]});
     assert.equal(await actor.wallet.getSeqno(),seqno+1);
     assert(success(at(r,actor.address)),'native wallet must accept the signed message');
@@ -58,7 +59,10 @@ test('TON native vault: signed enrollment, inactivity and quorum reset, fixed pa
     return r;
   }
   async function accept(label,vault,actor,kind,round,deploy=false){
-    const result=await submit(vault,actor,kind,round,deploy);
+    const review=await reviewVault(vault);
+    const reviewed=kind==='Enroll'?review.enrollment(actor.address):review.next({actor:actor.address,kind,
+      status:await chain.openContract(vault).getStatus(),now:BigInt(chain.now)});
+    const result=await submit(vault,actor,kind,round,deploy,undefined,undefined,reviewed);
     const tx=at(result,vault.address);assert(success(tx),label+' failed');
     evidence.receipts[label]=hash(tx);
     return result;
@@ -86,6 +90,10 @@ test('TON native vault: signed enrollment, inactivity and quorum reset, fixed pa
   const invalidInit={code,data:beginCell().storeRef(config).storeBit(0).storeUint(1,16).storeUint(0,64).storeUint(0,64).storeUint(0,8).endCell()};
   await deny('noncanonical initial state',new OmegaVault(contractAddress(0,invalidInit),invalidInit),owner,'Enroll',0n,true);
   const contract=await build(), vault=chain.openContract(contract);
+  const review=await reviewVault(contract);
+  assert.equal(review.details.destination,recipient.address.toRawString());
+  assert.throws(()=>review.enrollment(outsider.address),/Owner authorization/);
+  await assert.rejects(reviewVault(new OmegaVault(outsider.address,contract.init)),/Canonical/);
   await deny('non-owner enrollment',contract,outsider,'Enroll',0n,true);
   await deny('insufficient enrollment',contract,owner,'Enroll',0n,true,value);
   await accept('enroll',contract,owner,'Enroll',0n,true);
@@ -98,6 +106,9 @@ test('TON native vault: signed enrollment, inactivity and quorum reset, fixed pa
   await accept('first approval',contract,g1,'Approve',1n);
   await deny('duplicate guardian',contract,g1,'Approve',1n);
   await accept('second approval',contract,g2,'Approve',1n);
+  assert.throws(()=>review.next({actor:g1.address,kind:'Recover',status:state,now:BigInt(chain.now)}),/not eligible/);
+  assert.throws(()=>review.next({actor:outsider.address,kind:'Approve',status:state,now:BigInt(chain.now)}),/Wrong wallet role/);
+  assert.throws(()=>review.next({actor:g1.address,kind:'Approve',status:{...state,destination:outsider.address},now:BigInt(chain.now)}),/Exact active vault state/);
   await deny('premature recovery with quorum',contract,g1,'Recover',1n);
   chain.now+=90;
   await deny('non-owner heartbeat',contract,g1,'Heartbeat',1n);
