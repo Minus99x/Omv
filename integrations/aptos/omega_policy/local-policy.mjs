@@ -1,0 +1,90 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import {Account,Aptos,AptosConfig,Network} from '@aptos-labs/ts-sdk';
+import {setTimeout as sleep} from 'node:timers/promises';
+import {localPolicyClient} from './client.mjs';
+
+const [cli,packageDir]=process.argv.slice(2);
+assert(cli&&packageDir,'Use the verified official CLI and locally materialized package');
+const endpoint='http://127.0.0.1:8080/v1';
+const aptos=new Aptos(new AptosConfig({network:Network.LOCAL,fullnode:endpoint,faucet:'http://127.0.0.1:8081'}));
+const ledger=await aptos.getLedgerInfo();
+assert.equal(ledger.chain_id,4,'Expected fresh disposable local chain');
+const [publisher,owner,g1,g2,outsider,rescue,owner2]=Array.from({length:7},()=>Account.generate());
+const address=a=>a.accountAddress.toStringLong();
+const mod=address(publisher)+'::vault';
+const build=spawnSync(cli,['move','compile','--package-dir',packageDir,'--named-addresses','omega='+address(publisher),'--save-metadata','--skip-fetch-latest-git-deps'],{encoding:'utf8',timeout:180000});
+assert.equal(build.status,0,build.stderr||build.error);console.log('APTOS_MOVE_COMPILE',build.stdout.trim());
+const built=packageDir+'/build/OmegaVaultPolicy';
+for(const acct of [publisher,owner,g1,g2,outsider,rescue,owner2])await aptos.fundAccount({accountAddress:acct.accountAddress,amount:1000000000,options:{waitForIndexer:false}});
+const receipts={},denied={};
+const confirm=async(label,hash,success,code)=>{
+  // A pending response is not a receipt. Read the indexed user transaction.
+  await aptos.waitForTransaction({transactionHash:hash,options:{checkSuccess:false}});
+  const r=await aptos.getTransactionByHash({transactionHash:hash});
+  assert.equal(r.type,'user_transaction');assert.equal(r.hash,hash);assert.equal(r.success,success,r.vm_status);
+  if(!success){assert.match(r.vm_status,new RegExp('(?:0x'+code.toString(16)+'\\b|abort code '+code+'\\b|code '+code+'\\b)','i'));denied[label]={hash,version:r.version,status:r.vm_status};}
+  else receipts[label]={hash,version:r.version};
+  console.log(success?'APTOS_CONFIRMED':'APTOS_DENIED',label,hash,r.version,r.vm_status);
+  return r;
+};
+const publish=await aptos.publishPackageTransaction({account:publisher.accountAddress,
+  metadataBytes:readFileSync(built+'/package-metadata.bcs'),moduleBytecode:[readFileSync(built+'/bytecode_modules/vault.mv')]});
+await confirm('publish',(await aptos.signAndSubmitTransaction({signer:publisher,transaction:publish})).hash,true);
+const balance=async a=>BigInt((await aptos.view({payload:{function:'0x1::coin::balance',typeArguments:['0x1::aptos_coin::AptosCoin'],functionArguments:[address(a)]}}))[0]);
+const policy=await localPolicyClient(aptos,address(publisher));
+const state=async a=>await policy.state(address(a));
+const amount=1000000,delay=8;
+const action=async(label,actor,fn,args,code)=>{
+  // Deliberately malformed calls still go directly to the real ledger to exercise
+  // native denial rather than relying on client validation.
+  const transaction=code!==undefined?await aptos.transaction.build.simple({sender:actor.accountAddress,data:{function:mod+'::'+fn,functionArguments:args},options:{maxGasAmount:100000}}):
+    fn==='enroll'?await policy.enrollment(address(actor),{destination:args[0],guardians:args[1],threshold:BigInt(args[2]),delaySeconds:BigInt(args[3]),amountOctas:BigInt(args[4])}):
+    await policy.action(address(actor),{kind:fn,owner:args[0],round:BigInt(args[1])});
+  const authenticator=aptos.transaction.sign({signer:actor,transaction});
+  const result=await aptos.transaction.submit.simple({transaction,senderAuthenticator:authenticator});
+  await confirm(label,result.hash,code===undefined,code);
+  return {transaction,authenticator};
+};
+const actionArgs=(who,round)=>[address(who),round];
+const waitEligible=async who=>{
+  const v=await state(who);const eligible=BigInt(v[4]);
+  for(let i=0;i<90;i++){const info=await aptos.getLedgerInfo();if(BigInt(info.ledger_timestamp)/1000000n>=eligible)return;await sleep(500)}
+  throw Error('Inactivity not reached');
+};
+const enrollArgs=[address(rescue),[address(g1),address(g2)],2,delay,amount];
+await assert.rejects(policy.enrollment(address(owner),{destination:address(rescue),guardians:[address(g1),address(g1)],threshold:2n,delaySeconds:8n,amountOctas:1000000n}));
+await assert.rejects(policy.action(address(g1),{kind:'cancel',owner:address(owner),round:0n}));
+await action('invalidDuplicate',owner,'enroll',[address(rescue),[address(g1),address(g1)],2,delay,amount],1);
+await action('enroll',owner,'enroll',enrollArgs);
+const initial=await state(owner);assert.equal(initial[0],address(rescue));assert.equal(initial[7],String(amount));assert.equal(initial[8],false);
+const before=await balance(rescue);
+await action('early',g1,'approve',actionArgs(owner,0),7);
+await action('unauthorizedHeartbeat',outsider,'heartbeat',actionArgs(owner,0),4);
+await waitEligible(owner);
+await action('priorApproval',g1,'approve',actionArgs(owner,0));
+await action('duplicate',g1,'approve',actionArgs(owner,0),8);
+await action('underQuorum',g1,'recover',actionArgs(owner,0),9);
+await action('heartbeat',owner,'heartbeat',actionArgs(owner,0));
+const reset=await state(owner);assert.equal(reset[5],'1');assert.deepEqual(reset[6],[]);assert(BigInt(reset[4])>BigInt(initial[4]));
+await action('stale',g2,'approve',actionArgs(owner,0),6);
+await action('resetEarly',g2,'approve',actionArgs(owner,1),7);
+await waitEligible(owner);
+await action('approve1',g1,'approve',actionArgs(owner,1));
+await action('approve2',g2,'approve',actionArgs(owner,1));
+const sent=await action('recover',g2,'recover',actionArgs(owner,1));
+assert.equal(await balance(rescue)-before,BigInt(amount));
+const closed=await state(owner);assert.equal(closed[7],'0');assert.equal(closed[8],true);
+await assert.rejects(aptos.transaction.submit.simple({transaction:sent.transaction,senderAuthenticator:sent.authenticator}));
+await action('closedReplay',g2,'recover',actionArgs(owner,1),3);
+await action('enrollCancel',owner2,'enroll',enrollArgs);
+await action('guardianCancel',g1,'cancel',actionArgs(owner2,0),4);
+const ownerBefore=await balance(owner2);
+await action('cancel',owner2,'cancel',actionArgs(owner2,0));
+const cancelReceipt=await aptos.getTransactionByHash({transactionHash:receipts.cancel.hash});
+assert.equal(await balance(owner2)-ownerBefore,BigInt(amount)-BigInt(cancelReceipt.gas_used)*BigInt(cancelReceipt.gas_unit_price));
+assert.equal((await state(owner2))[8],true);
+await action('canceledRecovery',g1,'recover',actionArgs(owner2,0),3);
+assert.equal(await balance(rescue)-before,BigInt(amount));
+console.log('OMEGAVAULT_APTOS_POLICY '+JSON.stringify({chainId:ledger.chain_id,module:mod,receivedOctas:String(amount),heartbeatReset:true,signedReplayRejected:true,receipts,denied}));

@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {assertTransfer,assertRejected} from './checks.mjs';
+const ok={beforeSeqno:1,afterSeqno:2,beforeBalance:100n,afterBalance:109n,value:10n,walletAccepted:true,recipientDelivered:true};
+test('confirmed delivery and sequence',()=>assert.deepEqual(assertTransfer(ok),{seqno:2,recipientDelta:'9'}));
+test('sequence mismatch rejected',()=>assert.throws(()=>assertTransfer({...ok,afterSeqno:1}),/sequence mismatch/));
+test('missing wallet or delivery success rejected',()=>{for(const patch of [{walletAccepted:false},{recipientDelivered:false}])assert.throws(()=>assertTransfer({...ok,...patch}),/not delivered/);});
+test('invalid amount or balance rejected',()=>{for(const patch of [{value:0n},{afterBalance:100n},{afterBalance:111n},{afterBalance:109}])assert.throws(()=>assertTransfer({...ok,...patch}),/balance mismatch/);});
+test('rejected message leaves balances and sequence unchanged',()=>assert.doesNotThrow(()=>assertRejected({beforeSeqno:2,afterSeqno:2,beforeBalance:109n,afterBalance:109n,rejected:true})));
+test('rejected message may not change sequence or recipient balance',()=>{const base={beforeSeqno:2,afterSeqno:2,beforeBalance:109n,afterBalance:109n,rejected:true};for(const patch of [{rejected:false},{afterSeqno:3},{afterBalance:110n}])assert.throws(()=>assertRejected({...base,...patch}),/not rejected/);});

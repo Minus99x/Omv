@@ -1,0 +1,12 @@
+[package]
+name = "OmegaVaultPolicy"
+version = "0.1.0"
+upgrade_policy = "immutable"
+
+[addresses]
+omega = "_"
+
+[dependencies.AptosFramework]
+git = "https://github.com/aptos-labs/aptos-core.git"
+rev = "c52d56d0562bcd03b1b48d68b71bb99a96c25dfe"
+subdir = "aptos-move/framework/aptos-framework"
