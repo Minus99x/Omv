@@ -36,7 +36,13 @@ function check() {
       !labels.every(label=>typeof proof.receipts?.[label]==='string'&&proof.receipts[label].length>30)||
       new Set(labels.map(label=>proof.receipts[label])).size!==labels.length)
       return decide('repair-browser-ledger',false,'Browser evidence missing or mismatched');
-    return decide('verify-third-party-wallet-provider',true,'Installed disposable Wallet Standard extension, independent application-session guardian proof exchange, native 2-of-3 recovery, official CLI detached signing and historical receipts confirmed; independent third-party wallet remains unverified');
+    const cliLabels=['enroll','enrollCancel','approve1','approve2','recover','cancel'];
+    if(proof.cliReceivedMist!=='1000000'||proof.cliWrongSignerRejected!==true||proof.cliEditedReviewInvalidated!==true||
+      !cliLabels.every(label=>typeof proof.cliReceipts?.[label]==='string'&&proof.cliReceipts[label].length>30)||
+      new Set(cliLabels.map(label=>proof.cliReceipts[label])).size!==cliLabels.length||
+      cliLabels.some(label=>Object.values(proof.receipts).includes(proof.cliReceipts[label])))
+      return decide('repair-cli-browser-ledger',false,'Missing independent browser CLI transaction evidence');
+    return decide('verify-third-party-wallet-provider',true,'Installed disposable Wallet Standard extension, independent application-session guardian proof exchange, native 2-of-3 recovery, official CLI detached signing through the standalone browser, and historical receipts confirmed; independent third-party wallet remains unverified');
   }
   if (process.argv[2] === '--browser') {
     const result=run(process.execPath,['recovery-app-check.cjs'],120000);

@@ -245,3 +245,17 @@ approvals, recovery and cancellation. It also attempts a wrong signer,
 including a forged response address. The prior browser path through the
 installed disposable Wallet Standard extension remains independent.
 The pinned Apache-2.0 SDK, CLI, framework and Move source are unchanged.
+
+The standalone local application now supports **external CLI vault actions**
+without a Wallet Standard provider: select a public signer address, review
+the existing vault action, copy the displayed BCS/CLI command, and import
+the signed JSON. Verification does not broadcast. Submission requires a
+separate trusted user gesture; editing the signer or vault, cancellation
+or leaving the review invalidates pending signatures. This path intentionally
+does not enable new enrollment, which still requires the owner's and
+guardians' scoped personal-message proofs. In the native isolated browser
+test, SDK-created disposable enrollment fixtures are acted on through the
+CLI-only browser path: wrong-signer and edited-review negatives, two guardian
+approvals, fixed-destination recovery and owner cancellation. Existing
+browser-only enrollment via the installed extension remains independently
+tested; no keys enter the standalone app or its host.

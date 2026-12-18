@@ -1,3 +1,4 @@
+import {mountCliConsent} from './cli-consent.mjs';
 import {mountVaultPanel} from './vault-panel.mjs';
 import {mountWalletConsent} from './wallet-consent.mjs';
 import {localSubmission,mountLocalSubmission} from './local-submission.mjs';
@@ -7,11 +8,13 @@ import {snapshotSelection} from './wallet-account.mjs';
 
 // Mount one panel for the explicitly connected disposable wallet account.
 // No auto-connect, auto-sign, auto-submit or RPC selection.
-export function mountLocalVaultWorkflow({panelHost,consentHost,submitHost,receiptHost,selection,packageId,client,chainIdentifier,enrollmentSession,allowEnrollment=Boolean(enrollmentSession),onEnrollmentConsumed}){
+export function mountLocalVaultWorkflow({panelHost,consentHost,submitHost,receiptHost,selection,detachedAccount,packageId,client,chainIdentifier,enrollmentSession,allowEnrollment=Boolean(enrollmentSession),onEnrollmentConsumed}){
   if(new Set([panelHost,consentHost,submitHost,receiptHost]).size!==4||!chainIdentifier||client.network!=='localnet')
     throw Error('Separate hosts and disposable ledger required');
-  if(allowEnrollment&&!enrollmentSession)throw Error('Verified enrollment session required');
-  selection=snapshotSelection(selection);
+  if(allowEnrollment&&(!enrollmentSession||detachedAccount))throw Error('Verified Wallet Standard enrollment session required');
+  if(detachedAccount){if(selection||!/^0x[a-f0-9]{64}$/.test(detachedAccount)||/^0x0+$/.test(detachedAccount))throw Error('Invalid detached account');}
+  else selection=snapshotSelection(selection);
+  const account=detachedAccount??selection.identity.address;
   let closeConsent,closeSubmission,revision=0;
   const clear=()=>{
     revision++;
@@ -19,7 +22,7 @@ export function mountLocalVaultWorkflow({panelHost,consentHost,submitHost,receip
     closeConsent=closeSubmission=undefined;
     receiptHost.replaceChildren();
   };
-  const dispose=mountVaultPanel(panelHost,{packageId,account:selection.identity.address,client,chainIdentifier,
+  const dispose=mountVaultPanel(panelHost,{packageId,account,client,chainIdentifier,
     onInvalidate:clear,allowEnrollment,
     ...(enrollmentSession?{enrollmentPolicy:enrollmentSession.policy}:{}),
     ...(enrollmentSession?{prepareEnrollment(action){
@@ -27,14 +30,14 @@ export function mountLocalVaultWorkflow({panelHost,consentHost,submitHost,receip
       if(action.destination!==p.destination||action.threshold!==BigInt(p.threshold)||
         action.delayMs!==BigInt(p.delayMs)||selected.length!==p.guardians.length||
         selected.some((key,i)=>key!==p.guardians[i]))throw Error('Form differs from verified enrollment');
-      const transaction=prepareSuiEnrollment(enrollmentSession,{account:selection.identity.address,chainIdentifier,
+      const transaction=prepareSuiEnrollment(enrollmentSession,{account,chainIdentifier,
         packageId,amountMist:action.amountMist,policyHash:enrollmentSession.policyHash});
       onEnrollmentConsumed?.();
       return transaction;
     }}:{}),
     review(review){
       const current=revision;
-      closeConsent=mountWalletConsent(consentHost,selection,review,payload=>{
+      const onSigned=payload=>{
         if(current!==revision)return;
         const submission=localSubmission({client,request:review.request,payload});
         closeSubmission=mountLocalSubmission(submitHost,submission,async receipt=>{
@@ -42,7 +45,8 @@ export function mountLocalVaultWorkflow({panelHost,consentHost,submitHost,receip
           if(['recover','cancel'].includes(review.kind))
             await showClosure(receiptHost,client,chainIdentifier,receipt.digest,review.state,review.kind);
         });
-      });
+      };
+      closeConsent=detachedAccount?mountCliConsent(consentHost,review,onSigned):mountWalletConsent(consentHost,selection,review,onSigned);
     }
   });
   return ()=>{dispose();clear();};

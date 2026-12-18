@@ -1,5 +1,6 @@
 // Browser-to-ledger acceptance test with an installed disposable Wallet Standard extension.
-// All signatures originate in its service worker; every ledger effect comes from Sui.
+// Extension signatures originate in its service worker; separate CLI signatures
+// originate in the official executable. Every ledger effect comes from Sui.
 const {chromium}=require('playwright');
 const {createExtensionFixture}=require('./extension-fixture.cjs');
 const assert=require('node:assert/strict');
@@ -237,8 +238,88 @@ const {setTimeout:sleep}=require('node:timers/promises');
     assert.equal(executed(),beforeLookup);
     assert.deepEqual(await worker.evaluate(()=>globalThis.fixturePublic.stats),{proof:8,sign:9,declined:2});
     assert.equal(new Set(Object.values(receipts)).size,8);
+    // Independent CLI-only account route: the app has no connected provider
+    // for these three accounts. Fixture enrollment is an SDK transaction;
+    // the actual guardian quorum, recovery and cancellation run in the UI.
+    const {disposableCliSigner}=await import('./disposable-cli-signer.mjs');
+    const {vaultAction}=await import('./vault-actions.mjs');
+    const cliKeys=Array.from({length:3},()=>new Ed25519Keypair());
+    const [cliOwner,cliG1,cliG2]=cliKeys.map(k=>k.toSuiAddress());
+    const cliDestination=new Ed25519Keypair().toSuiAddress(),cliReceipts={};
+    for(const recipient of [cliOwner,cliG1,cliG2]){
+      await requestSuiFromFaucetV2({host:getFaucetHost('localnet'),recipient});
+      for(let i=0;i<45&&await balance(recipient)<100000000n;i++)await sleep(500);
+      assert(await balance(recipient)>=100000000n);
+    }
+    const cli=disposableCliSigner(cliKeys);
+    let cliWrongSignerRejected=false,cliEditedReviewInvalidated=false;
+    try{
+      async function fixtureVault(label){
+        const tx=vaultAction(packageId,cliOwner,{kind:'enroll',destination:cliDestination,
+          guardians:[cliG1,cliG2],threshold:2n,delayMs:1000n,amountMist:1000000n});
+        const bytes=await tx.build({client}),digest=await tx.getDigest();
+        const {signature}=await cliKeys[0].signTransaction(bytes);
+        await client.executeTransaction({transaction:bytes,signatures:[signature]});await client.waitForTransaction({digest});
+        cliReceipts[label]=digest;
+        return shared(await confirmed(digest));
+      }
+      const cliVault=await fixtureVault('enroll'),cliCancelVault=await fixtureVault('enrollCancel');
+      const cliAddress=p.getByLabel('External CLI signer address');
+      async function begin(actor,kind,vault){
+        await cliAddress.fill(actor);
+        await p.getByRole('button',{name:'Open external CLI vault actions'}).click();
+        assert.equal(await panel.locator('[name=kind] option[value=enroll]').count(),0);
+        await panel.locator('[name=kind]').selectOption(kind);
+        await panel.getByLabel('Vault ID').fill(vault);
+        await panel.getByRole('button',{name:'Prepare unsigned transaction'}).click();
+        const bcs=p.getByLabel('Reviewed BCS transaction');await bcs.waitFor();
+        assert.equal(await p.getByRole('button',{name:'Request signature'}).count(),0);
+        const bytes=await bcs.inputValue();
+        assert((await p.getByLabel('Offline Sui CLI command').inputValue()).includes(actor+' --data '+bytes));
+        return bytes;
+      }
+      async function importSignature(output){
+        await p.getByLabel('Signed CLI JSON').fill(output);
+        await p.getByRole('button',{name:'Verify imported CLI signature'}).click();
+      }
+      async function cliSend(label,actor,kind,vault){
+        const before=executed(),bytes=await begin(actor,kind,vault);
+        await importSignature(cli.sign(actor,bytes));
+        await p.getByText('Signed. Not submitted.').waitFor();
+        assert.equal(executed(),before);
+        const display=await p.locator('#submit p').textContent();
+        const digest=display.match(/Transaction ([1-9A-HJ-NP-Za-km-z]+)/)?.[1];assert(digest);
+        await p.getByRole('button',{name:'Submit signed local transaction'}).click();
+        await p.getByText('Local transaction confirmed.',{exact:true}).waitFor({timeout:25000});
+        assert.equal(executed(),before+1);await confirmed(digest);cliReceipts[label]=digest;
+      }
+      await sleep(1200);
+      let before=executed(),bytes=await begin(cliG1,'approve',cliVault);
+      await importSignature(cli.sign(cliG2,bytes));
+      await p.getByText('CLI signature rejected. Prepare a new review.').waitFor();
+      assert.equal(executed(),before);assert.equal(await p.getByRole('button',{name:'Submit signed local transaction'}).count(),0);
+      cliWrongSignerRejected=true;
+      bytes=await begin(cliG1,'approve',cliVault);await importSignature(cli.sign(cliG1,bytes));
+      await p.getByText('Signed. Not submitted.').waitFor();
+      await cliAddress.fill(cliG2);
+      await p.getByRole('button',{name:'Submit signed local transaction'}).waitFor({state:'detached'});
+      assert.equal(executed(),before);cliEditedReviewInvalidated=true;
+      await cliSend('approve1',cliG1,'approve',cliVault);
+      await cliSend('approve2',cliG2,'approve',cliVault);
+      const cliState=await readVault(client,packageId,cliVault);
+      assert.equal(await balance(cliDestination),0n);
+      await cliSend('recover',cliG2,'recover',cliVault);
+      const cliClosure=await readClosure(client,chainIdentifier,cliReceipts.recover,cliState,'recover');
+      assert.equal(cliClosure.recipient,cliDestination);assert.equal(await balance(cliDestination),1000000n);
+      const cancelState=await readVault(client,packageId,cliCancelVault);
+      await cliSend('cancel',cliOwner,'cancel',cliCancelVault);
+      await readClosure(client,chainIdentifier,cliReceipts.cancel,cancelState,'cancel');
+      assert.equal(await balance(cliDestination),1000000n);
+      assert.deepEqual(await worker.evaluate(()=>globalThis.fixturePublic.stats),{proof:8,sign:9,declined:2});
+      console.log('CLI_BROWSER_LEDGER',JSON.stringify({cliVault,cliCancelVault,cliDestination,cliWrongSignerRejected,cliEditedReviewInvalidated,cliReceipts,receivedMist:'1000000'}));
+    }finally{cli.dispose();}
     await p.close();
     console.log('OMEGAVAULT_BROWSER_LEDGER '+JSON.stringify({sha:process.env.GITHUB_SHA,chainIdentifier,packageId,immutableDeployment:true,publishDigest,moduleSha256,
-      enrolled,recovery,heartbeatReset:true,recoveryEnrolledByBrowser:true,recreatedWalletAccountRecords:true,independentGuardianProofExchange:true,exchangeTamperRejected:true,exchangeReplayRejected:true,receivedMist:'1000000',readOnlyStatus:true,historicalReceiptAfterReload:true,historicalWrongVaultRejected:true,historicalNonClosureRejected:true,historicalVaultVersion:historic.vaultVersion,historicalCoinVersion:historic.coinVersion,guardianCount:3,threshold:2,nonApprovingGuardian:g3,receipts,provider:'installed-disposable-wallet-standard-extension',extensionConsent:true,declinedProof:true,declinedTransaction:true,disconnectInvalidatedSignature:true,standaloneHost:true,crossOriginDenied:true,rpcCalls:rpcCalls.length}));
+      enrolled,recovery,heartbeatReset:true,recoveryEnrolledByBrowser:true,recreatedWalletAccountRecords:true,independentGuardianProofExchange:true,exchangeTamperRejected:true,exchangeReplayRejected:true,receivedMist:'1000000',readOnlyStatus:true,historicalReceiptAfterReload:true,historicalWrongVaultRejected:true,historicalNonClosureRejected:true,historicalVaultVersion:historic.vaultVersion,historicalCoinVersion:historic.coinVersion,guardianCount:3,threshold:2,nonApprovingGuardian:g3,receipts,provider:'installed-disposable-wallet-standard-extension',extensionConsent:true,declinedProof:true,declinedTransaction:true,disconnectInvalidatedSignature:true,standaloneHost:true,crossOriginDenied:true,rpcCalls:rpcCalls.length,cliReceipts,cliWrongSignerRejected,cliEditedReviewInvalidated,cliReceivedMist:String(await balance(cliDestination))}));
   }finally{await browser?.close();extension?.dispose();await host.close()}
 })().catch(error=>{console.error(error.stack);process.exitCode=1});

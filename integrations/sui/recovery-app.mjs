@@ -37,7 +37,7 @@ export async function mountRecoveryApp(host,{client,packageId,chainIdentifier,re
     <label>Inactivity unit<select name="delayUnit"><option value="days">Days</option><option value="seconds">Seconds (localnet)</option></select></label>
     <button type="submit">Start owner and guardian proofs</button></form>
     <button type="button" id="reset">Discard enrollment</button><output id="progress" role="status"></output><div id="proof"></div>
-  </section><section id="exchange"></section><section><h3>Vault transaction</h3><button type="button" id="existing">Open existing vault actions</button>
+  </section><section id="exchange"></section><section><h3>Vault transaction</h3><form id="detached"><label>External CLI signer address<input name="actor" required pattern="0x[a-f0-9]{64}" spellcheck="false"></label><button type="submit">Open external CLI vault actions</button></form><button type="button" id="existing">Open existing vault actions</button>
     <button type="button" id="enroll">Prepare verified enrollment</button><output id="workflow-status"></output>
     <div id="panel"></div><div id="consent"></div><div id="submit"></div><div id="receipt"></div></section>
   <section><h3>Verify a completed vault transaction</h3><form id="historical-receipt">
@@ -139,6 +139,16 @@ export async function mountRecoveryApp(host,{client,packageId,chainIdentifier,re
       receiptHost:$('receipt'),selection:selected,packageId,client,chainIdentifier,
       allowEnrollment:withEnrollment,onEnrollmentConsumed:showProgress,...(withEnrollment?{enrollmentSession:session}:{})});
     $('workflow-status').textContent=withEnrollment?'Verified policy loaded. Review and sign the exact transaction.':'Select an existing vault and action.';
+  };
+  $('detached').oninput=()=>clearWorkflow();
+  $('detached').onsubmit=e=>{
+    e.preventDefault();if(!e.isTrusted||disposed)return;
+    const actor=String(new FormData(e.currentTarget).get('actor')).trim();
+    if(!/^0x[a-f0-9]{64}$/.test(actor)||/^0x0+$/.test(actor))return;
+    clearSelection();showProgress();
+    disposeWorkflow=mountLocalVaultWorkflow({panelHost:$('panel'),consentHost:$('consent'),submitHost:$('submit'),
+      receiptHost:$('receipt'),detachedAccount:actor,packageId,client,chainIdentifier,allowEnrollment:false});
+    $('workflow-status').textContent='External CLI signing for existing vaults. No connected wallet or private key required.';
   };
   $('existing').onclick=e=>{if(e.isTrusted)openWorkflow(false);};
   $('enroll').onclick=e=>{if(e.isTrusted)openWorkflow(true);};
