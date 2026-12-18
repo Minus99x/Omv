@@ -1,7 +1,7 @@
-// Browser-to-ledger acceptance test. Only the wallet provider is a disposable
-// Wallet Standard fixture; every RPC response and effect comes from Sui.
+// Browser-to-ledger acceptance test with an installed disposable Wallet Standard extension.
+// All signatures originate in its service worker; every ledger effect comes from Sui.
 const {chromium}=require('playwright');
-const {buildSync}=require('esbuild');
+const {createExtensionFixture}=require('./extension-fixture.cjs');
 const assert=require('node:assert/strict');
 const {readFileSync}=require('node:fs');
 const {setTimeout:sleep}=require('node:timers/promises');
@@ -17,15 +17,8 @@ const {setTimeout:sleep}=require('node:timers/promises');
   const {readClosure}=await import('./recovery-receipt.mjs');
   const client=new SuiGrpcClient({network:'localnet',baseUrl:'http://127.0.0.1:9000'});
   assert.equal((await client.getChainIdentifier()).chainIdentifier,chainIdentifier);
-  const keys=Array.from({length:3},()=>new Ed25519Keypair());
-  const [owner,g1,g2]=keys.map(k=>k.toSuiAddress());
   const destination=new Ed25519Keypair().toSuiAddress();
   const balance=async address=>BigInt((await client.getBalance({owner:address})).balance.balance);
-  for(const recipient of [owner,g1,g2]){
-    await requestSuiFromFaucetV2({host:getFaucetHost('localnet'),recipient});
-    for(let i=0;i<45&&await balance(recipient)<100000000n;i++)await sleep(500);
-    assert(await balance(recipient)>=100000000n,'Faucet funding not confirmed');
-  }
   const confirmed=async digest=>{
     const result=await client.getTransaction({digest,include:{effects:true}});
     assert.equal(result.$kind,'Transaction');
@@ -35,47 +28,41 @@ const {setTimeout:sleep}=require('node:timers/promises');
     return result.Transaction.effects.changedObjects;
   };
   const shared=changes=>changes.find(o=>o.outputOwner?.$kind==='Shared'&&o.idOperation==='Created').objectId;
-  const js=buildSync({stdin:{contents:`
-    export {registerWallet} from '@mysten/wallet-standard';
-    export {Ed25519Keypair} from '@mysten/sui/keypairs/ed25519';
-    export {Transaction} from '@mysten/sui/transactions';
-  `,resolveDir:__dirname},bundle:true,globalName:'Omega',write:false}).outputFiles[0].text;
   const {startLocalRecoveryHost}=await import('./recovery-host.mjs');
   const rpcCalls=[];
   const host=await startLocalRecoveryHost({packageId,chainIdentifier,onRpc:path=>rpcCalls.push(path)});
-  let browser;
+  let browser,extension;
   try{
     const invalid=await fetch(host.origin+'/sui.rpc.v2.TransactionExecutionService/ExecuteTransaction',
       {method:'POST',headers:{origin:'https://external.invalid','content-type':'application/grpc-web+proto'},body:Buffer.alloc(0)});
     assert.equal(invalid.status,403);assert.equal(rpcCalls.length,0);
-    browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']});
-    const p=await browser.newPage({viewport:{width:375,height:800}});
+    extension=createExtensionFixture(host.origin);
+    browser=await chromium.launchPersistentContext('',{channel:'chromium',executablePath:process.env.CHROMIUM_PATH,
+      viewport:{width:375,height:800},ignoreDefaultArgs:['--disable-extensions'],args:['--no-sandbox','--disable-extensions-except='+extension.dir,'--load-extension='+extension.dir]});
+    const worker=browser.serviceWorkers()[0]??await browser.waitForEvent('serviceworker',{timeout:15000});
+    assert(worker.url().startsWith('chrome-extension://'));
+    const accounts=await worker.evaluate(()=>globalThis.fixturePublic.accounts);
+    const [owner,g1,g2]=accounts.map(a=>a.address);
+  for(const recipient of [owner,g1,g2]){
+    await requestSuiFromFaucetV2({host:getFaucetHost('localnet'),recipient});
+    for(let i=0;i<45&&await balance(recipient)<100000000n;i++)await sleep(500);
+    assert(await balance(recipient)>=100000000n,'Faucet funding not confirmed');
+  }
+
+    const p=browser.pages()[0]??await browser.newPage();
     p.on('pageerror',error=>console.error('Browser error:',error.message));
-    await p.addInitScript({content:js+';globalThis.Omega=Omega;'});
     await p.goto(host.origin);
-    await p.getByText('No eligible localnet Wallet Standard provider detected.').waitFor();
-    await p.evaluate(async({secrets})=>{
-      const {registerWallet,Ed25519Keypair,Transaction}=Omega;
-      const names=['Owner wallet','Guardian one','Guardian two'];
-      const stats=window.stats={proof:0,sign:0};
-      const providers=secrets.map((secret,i)=>{
-        const key=Ed25519Keypair.fromSecretKey(secret);
-        const account={address:key.toSuiAddress(),chains:['sui:localnet'],
-          features:['sui:signTransaction','sui:signPersonalMessage'],publicKey:key.getPublicKey().toRawBytes()};
-        const wallet={name:names[i],version:'1.0.0',icon:'data:image/svg+xml,<svg/>',chains:account.chains,accounts:[],
-          features:{'standard:connect':{version:'1.0.0',async connect(){wallet.accounts=[account];return {accounts:wallet.accounts}}},
-            'standard:events':{version:'1.0.0',on(){return ()=>{}}},
-            'sui:signPersonalMessage':{version:'1.0.0',async signPersonalMessage({message,account:a,chain}){
-              if(a!==account||chain!=='sui:localnet')throw Error('Wrong identity');stats.proof++;return key.signPersonalMessage(message);
-            }},
-            'sui:signTransaction':{version:'2.0.0',async signTransaction({transaction,account:a,chain}){
-              if(a!==account||chain!=='sui:localnet')throw Error('Wrong identity');stats.sign++;
-              return key.signTransaction(await Transaction.from(await transaction.toJSON()).build());
-            }}}};
-        return wallet;
-      });
-      for(const provider of providers)registerWallet(provider);
-    },{secrets:keys.map(k=>k.getSecretKey())});
+    await p.getByRole('button',{name:'Connect Owner wallet',exact:true}).waitFor({timeout:20000});
+    async function consent(trigger,approved=true){
+      const opened=browser.waitForEvent('page',{timeout:15000});
+      await trigger.click();
+      const walletPage=await opened;
+      await walletPage.waitForURL('chrome-extension://**/approve.html?**');
+      const decision=walletPage.getByRole('button',{name:approved?'Approve in wallet':'Decline in wallet',exact:true});
+      const closed=walletPage.waitForEvent('close',{timeout:15000});
+      await decision.click({timeout:15000});
+      await closed;
+    }
     const select=async(name,address)=>{
       const row=p.getByRole('button',{name:name+' · '+address,exact:true});
       if(!await row.count())await p.getByRole('button',{name:'Connect '+name,exact:true}).click();
@@ -85,7 +72,7 @@ const {setTimeout:sleep}=require('node:timers/promises');
     const receipts={};
     async function reviewAndSend(label){
       await panel.getByRole('button',{name:'Prepare unsigned transaction'}).click();
-      await p.getByRole('button',{name:'Request signature'}).click({timeout:20000});
+      await consent(p.getByRole('button',{name:'Request signature'}));
       await p.getByText('Signed. Not submitted.').waitFor();
       const display=await p.locator('#submit p').textContent();
       const digest=display.match(/Transaction ([1-9A-HJ-NP-Za-km-z]+)/)?.[1];
@@ -113,9 +100,10 @@ const {setTimeout:sleep}=require('node:timers/promises');
       await p.locator('#policy select[name=delayUnit]').selectOption(unit);
       await p.getByRole('button',{name:'Start owner and guardian proofs'}).click();
       const proof=p.getByRole('button',{name:'Sign enrollment key proof'});
-      await proof.click();await p.getByText('Owner: verified · Guardians: 0/2 · Active').waitFor();
-      await select('Guardian one',g1);await proof.click();await p.getByText('Owner: verified · Guardians: 1/2 · Active').waitFor();
-      await select('Guardian two',g2);await proof.click();await p.getByText('Owner: verified · Guardians: 2/2 · Active').waitFor();
+      if(label==='enroll'){await consent(proof,false);await p.getByText('Proof not accepted. Check the wallet and enrollment session.').waitFor();}
+      await consent(proof);await p.getByText('Owner: verified · Guardians: 0/2 · Active').waitFor();
+      await select('Guardian one',g1);await consent(proof);await p.getByText('Owner: verified · Guardians: 1/2 · Active').waitFor();
+      await select('Guardian two',g2);await consent(proof);await p.getByText('Owner: verified · Guardians: 2/2 · Active').waitFor();
       await select('Owner wallet',owner);
       await p.getByRole('button',{name:'Prepare verified enrollment'}).click();
       const id=shared(await reviewAndSend(label));
@@ -152,10 +140,10 @@ const {setTimeout:sleep}=require('node:timers/promises');
     await p.getByText('Recovery confirmed',{exact:true}).waitFor();
     const closure=await readClosure(client,chainIdentifier,receipts.recover,quorum,'recover');
     assert.equal(closure.recipient,destination);assert.equal(await balance(destination),1000000n);
-    assert.deepEqual(await p.evaluate(()=>stats),{proof:6,sign:8});
+    assert.deepEqual(await worker.evaluate(()=>globalThis.fixturePublic.stats),{proof:6,sign:8,declined:1});
     assert.equal(new Set(Object.values(receipts)).size,8);
     await p.close();
     console.log('OMEGAVAULT_BROWSER_LEDGER '+JSON.stringify({sha:process.env.GITHUB_SHA,chainIdentifier,packageId,
-      enrolled,recovery,heartbeatReset:true,recoveryEnrolledByBrowser:true,receivedMist:'1000000',receipts,provider:'disposable-wallet-standard',standaloneHost:true,crossOriginDenied:true,rpcCalls:rpcCalls.length}));
-  }finally{await browser?.close();await host.close()}
+      enrolled,recovery,heartbeatReset:true,recoveryEnrolledByBrowser:true,receivedMist:'1000000',receipts,provider:'installed-disposable-wallet-standard-extension',extensionConsent:true,declinedProof:true,standaloneHost:true,crossOriginDenied:true,rpcCalls:rpcCalls.length}));
+  }finally{await browser?.close();extension?.dispose();await host.close()}
 })().catch(error=>{console.error(error.stack);process.exitCode=1});

@@ -17,7 +17,7 @@ function run(command, args, timeout) {
 }
 function check() {
   if (process.argv[2] === '--browser-ledger') {
-    const result=run(process.execPath,['browser-ledger-check.cjs',process.argv[3]],150000);
+    const result=run(process.execPath,['browser-ledger-check.cjs',process.argv[3]],200000);
     console.log(result.stdout);
     if(result.stderr||result.error)console.error(result.stderr||result.error);
     const receipt=result.stdout?.split('\n').find(line=>line.startsWith('OMEGAVAULT_BROWSER_LEDGER '));
@@ -26,11 +26,11 @@ function check() {
     const labels=['enroll','cancel','recoverEnroll','priorApproval','heartbeat','approve1','approve2','recover'];
     if(proof.sha!==(process.env.GITHUB_SHA||'local')||proof.receivedMist!=='1000000'||
       !proof.chainIdentifier||!proof.packageId||proof.enrolled===proof.recovery||
-      proof.provider!=='disposable-wallet-standard'||proof.standaloneHost!==true||proof.crossOriginDenied!==true||proof.heartbeatReset!==true||proof.recoveryEnrolledByBrowser!==true||!(proof.rpcCalls>0)||
+      proof.provider!=='installed-disposable-wallet-standard-extension'||proof.extensionConsent!==true||proof.declinedProof!==true||proof.standaloneHost!==true||proof.crossOriginDenied!==true||proof.heartbeatReset!==true||proof.recoveryEnrolledByBrowser!==true||!(proof.rpcCalls>0)||
       !labels.every(label=>typeof proof.receipts?.[label]==='string'&&proof.receipts[label].length>30)||
       new Set(labels.map(label=>proof.receipts[label])).size!==labels.length)
       return decide('repair-browser-ledger',false,'Browser evidence missing or mismatched');
-    return decide('verify-installed-wallet-provider',true,'Standalone loopback application, scoped RPC, browser enrollment, heartbeat invalidation, cancellation, quorum and recovery confirmed; installed wallet provider remains unverified');
+    return decide('verify-third-party-wallet-provider',true,'Installed disposable Wallet Standard extension with separate consent, standalone application and native recovery confirmed; independent third-party wallet remains unverified');
   }
   if (process.argv[2] === '--browser') {
     const result=run(process.execPath,['recovery-app-check.cjs'],120000);

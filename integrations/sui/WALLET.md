@@ -110,3 +110,18 @@ exercises the existing entire enrollment-to-recovery and cancellation flow.
 Installed third-party wallet extension compatibility is still unverified;
 the fixture is not an installed wallet. The local host is not production
 routing or a public service.
+
+### Installed disposable extension acceptance
+
+The isolated browser-ledger acceptance now builds and loads a temporary
+Chromium Manifest V3 Wallet Standard extension. The SDK generates the three
+disposable signing keys inside its background service worker, not in the
+application page. Its content bridge accepts only the exact loopback origin;
+there is no signing or secret export API on the application host. Each proof
+and transaction requests a separate extension-origin approval page; the test
+declines one proof before accepting the required signatures. The native
+transaction is still independently verified and submitted by the application
+only after explicit submission consent. Temporary extension/profile files are
+removed. This is a test-only extension using official SDK signing and Wallet
+Standard registration; no third-party installed wallet or production security
+qualification is claimed. It must never be distributed or used with live keys.
