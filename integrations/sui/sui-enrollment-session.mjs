@@ -16,7 +16,7 @@ export function createLocalSuiEnrollment({origin,chainIdentifier,packageId,amoun
   return prepareEnrollmentCore({origin,chain:'sui',network:'localnet:'+chainIdentifier,
     owner,destination,guardians,threshold,delayMs,scope},{
     normalize,
-    requestProof:({address,...fields})=>requestProofCore({...fields,canonical:address},async({bytes,signature,canonical})=>{
+    requestProof:({address,...fields})=>requestProofCore({...fields,canonical:address,allowLoopback:true},async({bytes,signature,canonical})=>{
       const key=await verifyPersonalMessageSignature(bytes,signature,{address:canonical,offline:true});
       return key.toSuiAddress()===canonical;
     })

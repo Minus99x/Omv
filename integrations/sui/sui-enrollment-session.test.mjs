@@ -50,3 +50,15 @@ test('portable enrollment policy digest remains byte-compatible with historical 
   const sample=JSON.stringify({version:1,scope:{label:'Ω policy',amountMist:'1000000'}});
   assert.equal(hashPolicy(sample),createHash('sha256').update('OmegaVault enrollment v1\n').update(sample).digest('hex'));
 });
+
+test('explicit Sui localnet loopback host binds its exact origin without relaxing shared HTTPS policy',async()=>{
+  const origin='http://127.0.0.1:4173';
+  const session=createLocalSuiEnrollment({...spec,origin});
+  assert(session.message(spec.owner).split('\n').includes(origin));
+  for(const key of [owner,a,b])await approveEnrollmentProof(selection(key),session);
+  assert(session.status().allKeysVerified);
+  for(const bad of ['http://example.org:4173','http://localhost:4173','http://127.0.0.1:4173/path','http://127.0.0.1:65536'])
+    assert.throws(()=>createLocalSuiEnrollment({...spec,origin:bad}));
+  const {requestProofCore}=await import('./enrollment-core.mjs');
+  assert.throws(()=>requestProofCore({origin,chain:'sui',network:'localnet',canonical:spec.owner,policyHash:'a'.repeat(64)},()=>true));
+});

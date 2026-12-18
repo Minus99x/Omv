@@ -3,11 +3,11 @@ import {sha256} from '@noble/hashes/sha2.js';
 import {bytesToHex} from '@noble/hashes/utils.js';
 const utf8=new TextEncoder();
 export const hashPolicy=serialized=>bytesToHex(sha256(utf8.encode('OmegaVault enrollment v1\n'+serialized)));
-export function requestProofCore({origin,chain,network,canonical,policyHash,policy},verify) {
-  if (typeof origin !== 'string' || !origin.startsWith('https://') || new URL(origin).origin !== origin ||
+export function requestProofCore({origin,chain,network,canonical,policyHash,policy,allowLoopback=false},verify) {
+  if (typeof origin !== 'string' || !(origin.startsWith('https://') || (allowLoopback && /^http:\/\/127\.0\.0\.1:[1-9][0-9]{0,4}$/.test(origin))) || new URL(origin).origin !== origin ||
       typeof network !== 'string' || !/^[a-zA-Z0-9:._-]{1,96}$/.test(network) ||
       typeof policyHash !== 'string' || !/^[a-f0-9]{64}$/.test(policyHash))
-    throw new TypeError('Require HTTPS origin, network and 32-byte policy hash');
+    throw new TypeError('Require HTTPS or explicitly scoped loopback origin, network and 32-byte policy hash');
   const review = [];
   if (policy !== undefined) {
     const serialized = JSON.stringify(policy);
