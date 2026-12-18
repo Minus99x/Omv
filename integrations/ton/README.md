@@ -35,3 +35,46 @@ The locked version is 3.25.76; @ton/ton 16.3.0 still declares ^3.21.4.
 The registry reports no compatible fix. A forced incompatible major override
 was not applied. This lock is for isolated disposable testing only; block
 production until a compatible patched dependency is verified.
+
+## Native OmegaVault TON recovery — executed TVM candidate
+
+`contracts/omega_vault.tact` is original OmegaVault policy glue. It uses native
+internal-message sender authentication, TVM time, a distinct address dictionary
+(1–16 guardians), configurable M-of-N quorum, immutable receiver and principal,
+owner-authorized funding, round-bound approvals, heartbeat reset, owner veto
+and terminal recovery/cancellation. WalletContractV4 supplies upstream signing;
+Tact generates the ABI, message codecs, contract cell and getter wrapper.
+
+Run `npm ci --ignore-scripts --no-audit --no-fund`, then
+`npm run test:vault`. This compiles with pinned Tact 1.6.13 (MIT,
+https://github.com/tact-lang/tact) and TypeScript 6.0.3 (Apache-2.0,
+https://github.com/microsoft/TypeScript), then runs the upstream sandbox 0.45.0
+(MIT) with fresh disposable Wallet V4 signing keys. All direct package pins
+and registry integrity are in package-lock.json. Compiler and SDK package
+license files remain intact. Generated build output is not committed;
+`vault-ledger.test.mjs` compiles the actual program and consumes generated
+codecs, not synthetic transaction objects.
+
+The test transfers 1,000,000,000 nanotons in the native inbound message to
+the immutable rescue account; the independently read recipient net balance
+delta is 999,979,387 nanotons after recipient fees. Separate cancellation
+returns the exact principal in an internal message to the owner. The receipt
+file `vault-evidence-20261217.json` retains transaction hashes and the exact
+contract abort codes for 16 distinct denials including pre-enrollment, wrong
+signers, duplicate/stale approvals, premature recovery, threshold failure,
+heartbeat-reset, closed-vault replay and unauthorized cancellation. These
+are actual TVM emulator transactions, not public consensus receipts.
+
+Limitations: the fixed principal only is recoverable; attached operating
+gas and residual reserve are not swept on closure. Storage rent and eventual
+account deletion/redeployment, gas exhaustion, alternate wallet versions,
+queued-message ordering, wallet UI and live-validator execution require
+separate qualification. Unique user-supplied salts distinguish vaults;
+the test uses random salts. No mainnet use, existing wallet migration or
+production security claim. Tact 1.6.13 is deprecated upstream; use this as
+an isolated native policy proof pending supported compiler qualification.
+The changed dependency audit (2026-12-17) reports one moderate and six high
+findings (including the pre-existing zod issue, and compiler-only glob and
+protobufjs paths via ipfs-unixfs). No forced incompatible overrides applied.
+Block release until compatible tooling and runtime dependency remediation
+and security review. The compiler is only used on local trusted source.

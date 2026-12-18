@@ -1,0 +1,123 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomBytes} from 'node:crypto';
+import {Blockchain} from '@ton/sandbox';
+import {WalletContractV4} from '@ton/ton';
+import {keyPairFromSeed} from '@ton/crypto';
+import {beginCell,Dictionary,internal,toNano,SendMode} from '@ton/core';
+import {OmegaVault,storeEnroll,storeHeartbeat,storeApprove,storeRecover,storeCancel} from './build/js/omega_vault_OmegaVault.js';
+
+const value=toNano('1'), gas=toNano('0.05'), delay=100n;
+const success=tx=>tx?.description.type==='generic'&&!tx.description.aborted&&tx.description.computePhase.type==='vm'&&tx.description.computePhase.success&&(tx.description.actionPhase?.success??true);
+const at=(r,address)=>r.transactions.find(t=>t.inMessage?.info.dest?.equals?.(address));
+const hash=tx=>tx.hash().toString('hex');
+const deniedBy={
+  'non-owner enrollment':'owner enrollment only','insufficient enrollment':'principal and gas reserve required',
+  'non-guardian approval':'guardian only','duplicate guardian':'duplicate guardian',
+  'premature recovery with quorum':'owner not inactive','non-owner heartbeat':'owner only',
+  'stale approval':'inactive or stale round','stale heartbeat':'inactive or stale round',
+  'old round recovery':'inactive or stale round','single guardian after inactivity':'guardian quorum required',
+  'unauthorized recovery caller':'guardian only','recovery replay':'inactive or stale round',
+  'closed reenrollment':'owner enrollment only','guardian cancellation':'owner only',
+  'cancel replay':'inactive or stale round','cancelled recovery':'inactive or stale round'
+};
+const bodies={Enroll:storeEnroll,Heartbeat:storeHeartbeat,Approve:storeApprove,Recover:storeRecover,Cancel:storeCancel};
+
+test('TON native vault: signed enrollment, inactivity and quorum reset, fixed payout, owner veto and replay denial',async()=>{
+  const chain=await Blockchain.create();
+  chain.now=1700000000;
+  const funding=await chain.treasury('omega-test-funding');
+  const recipient=await chain.treasury('omega-test-recipient');
+  async function account(){
+    const keys=keyPairFromSeed(randomBytes(32));
+    const contract=WalletContractV4.create({workchain:0,publicKey:keys.publicKey});
+    const wallet=chain.openContract(contract);
+    await funding.send({to:wallet.address,value:toNano('10'),bounce:false,init:contract.init});
+    return {wallet,keys,address:wallet.address};
+  }
+  const [owner,g1,g2,g3,outsider]=await Promise.all([account(),account(),account(),account(),account()]);
+  const keys=Dictionary.empty(Dictionary.Keys.Address(),Dictionary.Values.Bool());
+  for(const g of [g1,g2,g3])keys.set(g.address,true);
+  const build=async()=>OmegaVault.fromInit(owner.address,recipient.address,keys,2n,delay,value,BigInt('0x'+randomBytes(32).toString('hex')));
+  const balance=async addr=>(await chain.getContract(addr)).balance;
+  const initial=await balance(recipient.address);
+  const evidence={denials:{},receipts:{}};
+  async function submit(vault,actor,kind,round,deploy=false,attached){
+    const msg={$$type:kind,...(kind==='Enroll'?{}:{round})};
+    const body=beginCell().store(bodies[kind](msg)).endCell();
+    const seqno=await actor.wallet.getSeqno();
+    const r=await actor.wallet.sendTransfer({seqno,secretKey:actor.keys.secretKey,timeout:chain.now+60,
+      sendMode:SendMode.PAY_GAS_SEPARATELY,messages:[internal({to:vault.address,
+        value:attached??(kind==='Enroll'?value+toNano('0.25'):gas),bounce:true,body,...(deploy?{init:vault.init}:{})})]});
+    assert.equal(await actor.wallet.getSeqno(),seqno+1);
+    assert(success(at(r,actor.address)),'native wallet must accept the signed message');
+    assert(at(r,vault.address),'vault must execute a transaction');
+    return r;
+  }
+  async function accept(label,vault,actor,kind,round,deploy=false){
+    const result=await submit(vault,actor,kind,round,deploy);
+    const tx=at(result,vault.address);assert(success(tx),label+' failed');
+    evidence.receipts[label]=hash(tx);
+    return result;
+  }
+  async function deny(label,vault,actor,kind,round,deploy=false,attached){
+    const before=await balance(recipient.address);
+    const r=await submit(vault,actor,kind,round,deploy,attached);
+    const tx=at(r,vault.address);
+    assert(!success(tx),label+' was accepted');
+    assert.equal(tx.description.computePhase.type,'vm');
+    assert.equal(tx.description.computePhase.exitCode,OmegaVault.errors[deniedBy[label]],label);
+    assert.equal(await balance(recipient.address),before);
+    evidence.denials[label]={hash:hash(tx),exitCode:tx.description.computePhase.exitCode};
+  }
+  const contract=await build(), vault=chain.openContract(contract);
+  await deny('non-owner enrollment',contract,outsider,'Enroll',0n,true);
+  await deny('insufficient enrollment',contract,owner,'Enroll',0n,true,value);
+  await accept('enroll',contract,owner,'Enroll',0n,true);
+  let state=await vault.getStatus();
+  assert.equal(state.phase,1n);assert.equal(state.round,1n);assert.equal(state.eligibleAt,BigInt(chain.now)+delay);
+  assert(state.owner.equals(owner.address)&&state.destination.equals(recipient.address));
+  assert.equal(state.amount,value);assert.equal(state.threshold,2n);
+  await deny('non-guardian approval',contract,outsider,'Approve',1n);
+  await accept('first approval',contract,g1,'Approve',1n);
+  await deny('duplicate guardian',contract,g1,'Approve',1n);
+  await accept('second approval',contract,g2,'Approve',1n);
+  await deny('premature recovery with quorum',contract,g1,'Recover',1n);
+  chain.now+=90;
+  await deny('non-owner heartbeat',contract,g1,'Heartbeat',1n);
+  await accept('heartbeat',contract,owner,'Heartbeat',1n);
+  state=await vault.getStatus();
+  assert.equal(state.round,2n);assert.equal(state.approvals,0n);assert.equal(state.eligibleAt,BigInt(chain.now)+delay);
+  chain.now+=100;
+  await deny('stale approval',contract,g1,'Approve',1n);
+  await deny('stale heartbeat',contract,owner,'Heartbeat',1n);
+  await deny('old round recovery',contract,g1,'Recover',1n);
+  await accept('fresh first',contract,g1,'Approve',2n);
+  await deny('single guardian after inactivity',contract,g1,'Recover',2n);
+  await accept('fresh second',contract,g3,'Approve',2n);
+  await deny('unauthorized recovery caller',contract,outsider,'Recover',2n);
+  const result=await accept('recover',contract,g1,'Recover',2n);
+  const delivered=at(result,recipient.address);assert(success(delivered));assert.equal(delivered.inMessage.info.type,'internal');
+  assert.equal(delivered.inMessage.info.value.coins,value);
+  const delta=(await balance(recipient.address))-initial;
+  assert(delta>0n&&delta<=value);
+  assert.equal((await vault.getStatus()).phase,2n);
+  await deny('recovery replay',contract,g1,'Recover',2n);
+  await deny('closed reenrollment',contract,owner,'Enroll',0n);
+  const other=await build(), cancelled=chain.openContract(other);
+  await accept('second vault enrollment',other,owner,'Enroll',0n,true);
+  await accept('cancel first approval',other,g1,'Approve',1n);
+  await accept('cancel second approval',other,g2,'Approve',1n);
+  chain.now+=100;
+  await deny('guardian cancellation',other,g1,'Cancel',1n);
+  const cancellation=await accept('owner cancellation',other,owner,'Cancel',1n);
+  const returned=cancellation.transactions.find(t=>t.inMessage?.info.type==='internal'&&t.inMessage.info.src.equals(other.address)&&t.inMessage.info.dest.equals(owner.address));
+  assert(success(returned));assert.equal(returned.inMessage.info.value.coins,value);
+  assert.equal((await cancelled.getStatus()).phase,3n);
+  await deny('cancel replay',other,owner,'Cancel',1n);
+  await deny('cancelled recovery',other,g1,'Recover',1n);
+  assert.equal(await balance(recipient.address),initial+delta);
+  console.log('OMEGAVAULT_TON '+JSON.stringify({engine:'TVM sandbox',vault:contract.address.toRawString(),
+    cancelledVault:other.address.toRawString(),recipient:recipient.address.toRawString(),principalNano:value.toString(),
+    recipientDeltaNano:delta.toString(),deliveryHash:hash(delivered),returnHash:hash(returned),...evidence}));
+});
