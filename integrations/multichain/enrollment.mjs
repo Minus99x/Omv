@@ -8,6 +8,7 @@ import {Keypair} from '@stellar/stellar-sdk';
 import {verifySignature,getPublicKeyFromAddress,signatureBytes} from '@solana/kit';
 import {verifyPersonalMessageSignature} from '@mysten/sui/verify';
 import {checkDestinations} from './destinations.mjs';
+import {supportsUtxoProof,verifyBitcoinProof,verifyCardanoProof} from './utxo-proof.mjs';
 
 export function requestProof({origin, chain, network, address, policyHash, policy}) {
   if (typeof origin !== 'string' || !origin.startsWith('https://') || new URL(origin).origin !== origin ||
@@ -15,7 +16,8 @@ export function requestProof({origin, chain, network, address, policyHash, polic
       typeof policyHash !== 'string' || !/^[a-f0-9]{64}$/.test(policyHash))
     throw new TypeError('Require HTTPS origin, network and 32-byte policy hash');
   const [{canonical}] = checkDestinations([{chain,address}]);
-  if (!canonical || !['ethereum','solana','stellar','sui','xrpl','tron','xdc'].includes(chain))
+  if (!canonical || (!['ethereum','solana','stellar','sui','xrpl','tron','xdc'].includes(chain) &&
+      !supportsUtxoProof(chain,network,canonical)))
     throw new Error('Unsupported account');
   const review = [];
   if (policy !== undefined) {
@@ -39,6 +41,12 @@ export function requestProof({origin, chain, network, address, policyHash, polic
     let valid = false;
     try {
       switch (chain) {
+        case 'bitcoin':
+          valid=verifyBitcoinProof(canonical,message,signature);
+          break;
+        case 'cardano':
+          valid=verifyCardanoProof(canonical,bytes,signature);
+          break;
         case 'xrpl': {
           const {publicKey,signature:hex}=signature;
           valid = typeof publicKey === 'string' && typeof hex === 'string' &&

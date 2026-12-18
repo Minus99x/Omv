@@ -51,7 +51,7 @@ async function checkClosed(label,state,initialSharedVersion,key,kind,round=0n) {
   const args=[vaultRef];
   if(kind==='recover') args.push(tx.pure.u64(round),tx.object.clock());
   tx.moveCall({target:pkg+'::omega_policy::'+kind,arguments:args});
-  const {coins}=await client.listCoins({owner:sender});
+  const {objects:coins}=await client.listCoins({owner:sender});
   const gas=coins.find(c=>c.objectId!==objectId && BigInt(c.balance)>=2000000000n);
   assert(gas,'Fresh gas coin required');
   tx.setGasPayment([{objectId:gas.objectId,version:gas.version,digest:gas.digest}]);

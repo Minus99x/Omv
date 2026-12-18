@@ -3,6 +3,7 @@
 import {createHash} from 'node:crypto';
 import {checkDestinations} from './destinations.mjs';
 import {requestProof} from './enrollment.mjs';
+import {cardanoPaymentKey} from './utxo-proof.mjs';
 
 export function prepareEnrollment({origin, chain, network, owner, destination, guardians, threshold, delayMs}) {
   if (!Array.isArray(guardians) || !Number.isSafeInteger(threshold) ||
@@ -14,6 +15,12 @@ export function prepareEnrollment({origin, chain, network, owner, destination, g
   const [actor,target,...members]=normalized;
   if (actor===target || members.includes(actor) || new Set(members).size!==members.length)
     throw Error('Invalid owner, destination or duplicate guardian');
+  if(chain==='cardano'){
+    // Distinct base addresses can share one payment key. Do not count it twice.
+    const keys=[actor,...members].map(cardanoPaymentKey);
+    if(keys.some(k=>!k)||new Set(keys).size!==keys.length||cardanoPaymentKey(target)===keys[0])
+      throw Error('Distinct Cardano payment keys required');
+  }
   const policy=Object.freeze({version:1,chain,network,owner:actor,destination:target,
     guardians:Object.freeze(members.sort()),threshold,delayMs:delayMs.toString()});
   const policyHash=createHash('sha256').update('OmegaVault enrollment v1\n').update(JSON.stringify(policy)).digest('hex');

@@ -45,3 +45,33 @@ This checks key derivation only. Account flags, disabled master keys, signer
 lists, regular keys and contract ownership require separate ledger checks.
 Disposable fixtures use [ripple-keypairs 4.0.0](https://www.npmjs.com/package/ripple-keypairs/v/4.0.0)
 under ISC. The pinned TypeScript 6.0.3 peer uses Apache-2.0.
+
+## Bitcoin and Cardano enrollment
+
+The local enrollment session also supports **Bitcoin mainnet P2WPKH** BIP-322
+simple signatures and **Cardano mainnet payment-key** CIP-30 signData responses.
+These are offline wallet ownership checks; no mainnet transaction is created
+or broadcast. Bitcoin accepts canonical base64 witness signatures using
+SIGHASH_ALL, not legacy BIP-137 signatures. Cardano accepts hex COSE_Sign1 and
+COSE_Key in the `{signature,key}` shape; the signed protected address, raw
+challenge, EdDSA algorithm and payment key hash must match. Multiple Cardano
+base addresses sharing the same payment key cannot satisfy distinct guardian
+positions. Script-controlled enrollment addresses, other Bitcoin script
+types, and testnet formats are unsupported by this slice. Native recovery
+policy, wallet-provider interoperability and ledger execution remain separate.
+
+- [Bitcoin BIP-322](https://github.com/bitcoin/bips/blob/master/bip-0322.mediawiki);
+  [bip322-js 4.0.1](https://www.npmjs.com/package/bip322-js/v/4.0.1), MIT,
+  community implementation (not Bitcoin Core).
+- [Cardano CIP-30](https://cips.cardano.org/cip/CIP-0030) and
+  [CIP-8](https://cips.cardano.org/cip/CIP-0008);
+  [EMURGO message signing 1.1.0](https://www.npmjs.com/package/@emurgo/cardano-message-signing-nodejs/v/1.1.0), MIT;
+  reuse the already pinned serialization library 17.0.0, MIT.
+- Disposable signing fixtures use [ecpair 3.0.2](https://www.npmjs.com/package/ecpair/v/3.0.2)
+  and [@bitcoinerlab/secp256k1 1.2.0](https://www.npmjs.com/package/@bitcoinerlab/secp256k1/v/1.2.0), both MIT.
+  All installed dependencies retain upstream notices and registry integrity in
+  package-lock.json. No independent security audit of this integration is claimed.
+
+Run `node --test utxo-proof.test.mjs enrollment.test.mjs policy-session.test.mjs`
+from this directory. Uses fresh disposable keys, including alias, tamper,
+wrong signer, network mismatch and single-consumption denial cases.
