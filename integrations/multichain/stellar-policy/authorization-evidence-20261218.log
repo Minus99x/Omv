@@ -1,0 +1,13 @@
+✔ exact native enrollment and SAC transfer authorization with classic wallet signature (38.794813ms)
+✔ each lifecycle action binds actor, exact method and round in signed XDR (128.019221ms)
+✔ unexpected root, extra token child, amount and destination denied before wallet prompt (5.900647ms)
+✔ wrong actor, source credentials, extra entries, wrong round, network and expiry denied (5.28027ms)
+✔ upstream Soroban assembly produces bounded fee-payer envelope, then separate native signature (21.308383ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1019.916079

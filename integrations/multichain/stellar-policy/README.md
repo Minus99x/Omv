@@ -48,3 +48,36 @@ The unsigned application client uses the shared pinned @stellar/stellar-sdk
 the repository root (2/2 passed). These are operation serialization and input
 validation tests, not another validator or VM proof. Wallet signing, RPC
 simulation, submission and confirmation still require integration.
+
+## Reviewed Stellar SDK authorization and transaction assembly (December 18)
+
+`authorization.mjs` extends the native SDK operation builders to an explicit
+disposable standalone-network signing path. The caller provides parsed native
+RPC simulation data, reviewed policy/round and a separate user-controlled
+classic fee payer. The SDK builds a one-operation, bounded-ledger transaction.
+Before requesting a signature, the adapter requires the exact expected
+classic-address authorization tree, including the enrollment native Stellar
+Asset Contract transfer of the exact principal, and no extra calls. Guardian
+approval, heartbeat, recovery and cancellation bind the actor, method and
+round. The SDK generates the native authorization preimage and verifies the
+disposable wallet's signature; the fee payer signs the assembled transaction
+separately. The resource fee and total fee are capped; restore-required,
+outdated, extra, source-account and unsupported credential entries fail closed.
+No wallet secrets are accepted by the helper and it does not submit.
+
+Run `node --test stellar-policy/authorization.test.mjs` from
+integrations/multichain. All five tests passed with real Ed25519 authorization
+and fee-payer signatures and native SDK XDR encoding. Tests deny changed
+contract, token call/amount/destination, actor, round, ledger expiry, network,
+fee and wrong signing key. The simulation input is an offline fixture, NOT a
+response from a validator. See authorization-evidence-20261218.log. The
+previous verified Soroban host contract/WASM and upstream dependencies are
+unchanged; @stellar/stellar-sdk 17.5.0 remains pinned Apache-2.0.
+
+This deliberately supports only legacy classic single-master-key credentials
+matching the previously tested Soroban host authorization format; delegated,
+multisignature and contract accounts are not proven. Network passphrase is
+restricted to disposable standalone; the caller must independently establish
+ledger/deployment identity and source account authorization. No installed
+wallet, full validator execution, live RPC simulation/submission or native
+confirmation of these newly assembled transactions has been verified.
