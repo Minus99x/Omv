@@ -11,8 +11,8 @@ Build from this directory with Aiken 1.1.24: `aiken build`. The generated
 Plutus V3 blueprint is checked in. From integrations/multichain, run
 `npm ci --ignore-scripts && node cardano-policy/emulator-check.mjs`.
 The integration uses the actual compiled script with Lucid's local UPLC
-evaluation and upstream emulator UTxO execution; the evidence file records
-the transaction IDs and exact 20,000,000 lovelace payout. This is **not**
+evaluation of the exact signed CBOR and upstream emulator UTxO execution; the evidence file records
+the transaction IDs, execution units, consumed-input replay rejection and exact 20,000,000 lovelace payout. This is **not**
 a native Cardano node receipt or independent audit.
 
 The owner signs vault funding, heartbeat, and cancellation. Recovery requires
@@ -28,5 +28,5 @@ Remaining: a script cannot enforce provenance of arbitrary outputs sent to its
 address. Production enrollment must identify a verified owner-signed funding
 transaction or introduce an owner-authorized identity token. Persisted guardian
 approvals are not implemented; the quorum co-signs the exact recovery
-transaction. Native devnet execution, full multiasset and replay regression,
+transaction. Native devnet execution, full multiasset regression,
 wallet integration and independent security qualification remain unverified.

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {Lucid,Emulator,generateEmulatorAccountFromPrivateKey,getAddressDetails,Data,Constr,validatorToAddress} from '@lucid-evolution/lucid';
+import {Lucid,Emulator,generateEmulatorAccountFromPrivateKey,getAddressDetails,Data,Constr,validatorToAddress,makeAikenEvaluator} from '@lucid-evolution/lucid';
 const spec=JSON.parse(readFileSync(new URL('./plutus.json',import.meta.url)));
 const script={type:'PlutusV3',script:spec.validators.find(v=>v.title.endsWith('.spend')).compiledCode};
 const [owner,g1,g2,rescue,other]=Array.from({length:5},()=>generateEmulatorAccountFromPrivateKey({lovelace:100000000n}));
@@ -12,11 +12,18 @@ const time=()=>emu.now();
 const delay=10000n,locked={lovelace:20000000n};
 const datum=t=>Data.to(new Constr(0,[hash(owner),new Constr(0,[new Constr(0,[hash(rescue)]),new Constr(1,[])]),[hash(g1),hash(g2)],2n,delay,BigInt(t)]));
 const redeemer=tag=>Data.to(new Constr(tag,[]));
-const receipts={};
+const receipts={},signedTxs={},evaluated={};
 async function submit(label,builder,signers){
   let s=await builder.complete({localUPLCEval:true});
   for(const signer of signers)s=s.sign.withPrivateKey(signer.privateKey);
-  const signed=await s.complete();const id=await signed.submit();await emu.awaitTx(id);receipts[label]=id;return id;
+  const signed=await s.complete();const cbor=signed.toCBOR();
+  if(['heartbeat','recover','cancel'].includes(label)){
+    const cfg=l.config(),utxos=(await Promise.all([...accounts.map(a=>a.address),addr].map(a=>l.utxosAt(a)))).flat();
+    const results=await makeAikenEvaluator().evaluate({tx:cbor,additionalUTxOs:utxos,
+      context:{network:'Custom',slotConfig:cfg.slotConfig,protocolParameters:cfg.protocolParameters,costModels:cfg.costModels}});
+    assert.equal(results.length,1);assert.equal(results[0].redeemer_tag,'spend');evaluated[label]=results[0].ex_units;
+  }
+  const id=await signed.submit();await emu.awaitTx(id);receipts[label]=id;signedTxs[label]=cbor;return id;
 }
 const current=async()=>{const u=await l.utxosAt(addr);assert.equal(u.length,1);return u[0]};
 const spend=(u,tag,from,to,signers,out)=>{key(signers[0]);let b=l.newTx().collectFrom([u],redeemer(tag)).attach.SpendingValidator(script);
@@ -42,9 +49,10 @@ await submit('heartbeat',spend(u0,0,first,until,[owner],b=>b.pay.ToContract(addr
 const u1=await current();assert.notEqual(u1.txHash,u0.txHash);
 await assert.rejects(spend(u1,1,first,until,[g1,g2],transfer(rescue)).complete({localUPLCEval:true}));
 emu.awaitSlot(20);const ready=time(),before=await balance(rescue);
-await submit('recover',spend(u1,1,ready,ready+5000,[g1,g2],transfer(rescue)),[g1,g2]);
+await submit('recover',spend(u1,1,ready,ready+60000,[g1,g2],transfer(rescue)),[g1,g2]);
 assert.equal(await balance(rescue)-before,locked.lovelace);assert.equal((await l.utxosAt(addr)).length,0);
+await assert.rejects(async()=>emu.submitTx(signedTxs.recover),/input|spent|utxo|UTxO/i);assert.equal(await balance(rescue)-before,locked.lovelace);
 key(owner);await submit('enrollmentCancel',l.newTx().pay.ToContract(addr,{kind:'inline',value:datum(time())},locked),[owner]);
 const u2=await current();await assert.rejects(spend(u2,2,time(),time()+5000,[g1],transfer(owner)).complete({localUPLCEval:true}));
 await submit('cancel',spend(u2,2,time(),time()+5000,[owner],transfer(owner)),[owner]);assert.equal((await l.utxosAt(addr)).length,0);
-console.log('OMEGAVAULT_CARDANO_EMULATOR '+JSON.stringify({receipts,receivedLovelace:String(locked.lovelace),earlyRejected:true,quorumRejected:true,wrongDestinationRejected:true,heartbeatReset:true,guardianCancelRejected:true,validatorHash:spec.validators[0].hash}));
+console.log('OMEGAVAULT_CARDANO_EMULATOR '+JSON.stringify({receipts,evaluated,signedReplayRejected:true,receivedLovelace:String(locked.lovelace),earlyRejected:true,quorumRejected:true,wrongDestinationRejected:true,heartbeatReset:true,guardianCancelRejected:true,validatorHash:spec.validators[0].hash}));
