@@ -2,24 +2,21 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {LiteSVM,FailedTransactionMetadata} from 'litesvm';
-import {AccountRole,appendTransactionMessageInstructions,createTransactionMessage,generateKeyPairSigner,
-  getAddressEncoder,getSignatureFromTransaction,lamports,pipe,setTransactionMessageFeePayerSigner,signTransactionMessageWithSigners} from '@solana/kit';
+import {appendTransactionMessageInstructions,createTransactionMessage,generateKeyPairSigner,
+  getSignatureFromTransaction,lamports,pipe,setTransactionMessageFeePayerSigner,signTransactionMessageWithSigners} from '@solana/kit';
 import {getCreateAccountInstruction} from '@solana-program/system';
+import {VAULT_SIZE,encodeEnrollment,encodeAction,policyInstruction,prepareEnrollment} from './client.mjs';
 const elf=process.argv[2];assert(elf,'Supply locally compiled SBF ELF');
 const vm=new LiteSVM().withSigverify(true).withBlockhashCheck(true);
 const [program,payer,owner,g1,g2,outsider,rescue,vault,canceled]=await Promise.all(Array.from({length:9},()=>generateKeyPairSigner()));
 vm.addProgramFromFile(program.address,elf);
 for(const x of [payer,owner,rescue,outsider])assert(!(vm.airdrop(x.address,lamports(10_000_000_000n)) instanceof FailedTransactionMetadata));
 const evidence={runtime:'LiteSVM 1.6.4',program:program.address,elfSha256:createHash('sha256').update(readFileSync(elf)).digest('hex'),receipts:{},denials:{}};
-const size=614n,principal=1_000_000n,reserve=vm.minimumBalanceForRentExemption(size);
-const addr=x=>Buffer.from(getAddressEncoder().encode(x.address));
-const u64=v=>{const a=Buffer.alloc(8);a.writeBigUInt64LE(BigInt(v));return a};
-const u32=v=>{const a=Buffer.alloc(4);a.writeUInt32LE(v);return a};
-const enroll=(members=[g1,g2])=>Buffer.concat([Buffer.from([0]),addr(rescue),u32(members.length),...members.map(addr),Buffer.from([2]),u64(10),u64(principal)]);
-const action=(kind,round)=>Buffer.concat([Buffer.from([kind]),u64(round)]);
-const instruction=(v,actor,data,destination,initial=false)=>({programAddress:program.address,
-  accounts:[initial?{address:v.address,role:AccountRole.WRITABLE_SIGNER,signer:v}:{address:v.address,role:AccountRole.WRITABLE},
-    {address:actor.address,role:AccountRole.READONLY_SIGNER,signer:actor},...(destination?[{address:destination.address,role:AccountRole.WRITABLE}]:[])],data});
+const size=VAULT_SIZE,principal=1_000_000n,reserve=vm.minimumBalanceForRentExemption(size);
+const enrollmentSpec=v=>({programAddress:program.address,owner,vault:v,destination:rescue.address,guardians:[g1.address,g2.address],threshold:2,delaySeconds:10n,principal,rentReserve:reserve});
+const enroll=(members=[g1,g2])=>encodeEnrollment({...enrollmentSpec(vault),guardians:members.map(g=>g.address)});
+const action=encodeAction;
+const instruction=(v,actor,data,destination,initial=false)=>policyInstruction({programAddress:program.address,vault:v,actor,data,destination:destination?.address,initial});
 const create=v=>getCreateAccountInstruction({payer:owner,newAccount:v,space:size,lamports:reserve+principal,programAddress:program.address});
 const time=t=>{const c=vm.getClock();c.unixTimestamp=BigInt(t);vm.setClock(c)};
 const read=v=>{const a=vm.getAccount(v.address);assert(a.exists);assert.equal(a.programAddress,program.address);return Buffer.from(a.data)};
@@ -38,7 +35,8 @@ const run=async(label,instructions,error)=>{
 const call=(label,v,actor,kind,round,destination,error)=>run(label,[instruction(v,actor,action(kind,round),destination)],error);
 time(100);
 await run('badDuplicateEnrollment',[create(vault),instruction(vault,owner,enroll([g1,g1]),undefined,true)],1);
-await run('enroll',[create(vault),instruction(vault,owner,enroll(),undefined,true)]);
+assert.throws(()=>prepareEnrollment({...enrollmentSpec(vault),guardians:[g1.address,g1.address]}));
+await run('enroll',prepareEnrollment(enrollmentSpec(vault)));
 assert.equal(read(vault).readBigUInt64LE(20),0n);
 await call('early',vault,g1,2,0,undefined,5);
 await call('unauthorizedHeartbeat',vault,g1,1,0,undefined,2);
@@ -62,7 +60,7 @@ assert.equal(balance(vault),reserve);assert.equal(read(vault)[1],1);
 assert(vm.sendTransaction(signed) instanceof FailedTransactionMetadata);
 await call('freshReplay',vault,g2,3,1,rescue,8);
 assert.equal(balance(rescue)-prior,principal);
-await run('enrollCancel',[create(canceled),instruction(canceled,owner,enroll(),undefined,true)]);
+await run('enrollCancel',prepareEnrollment(enrollmentSpec(canceled)));
 await call('guardianCancel',canceled,g1,4,0,owner,2);
 const before=balance(owner);
 await call('cancel',canceled,owner,4,0,owner);

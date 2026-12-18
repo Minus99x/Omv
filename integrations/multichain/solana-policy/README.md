@@ -42,3 +42,11 @@ Only the enrolled principal is released; unsolicited surplus and rent reserve
 remain in terminal state. Upgrade authority must be irrevocably removed in a
 future deployment; that deployment and installed-wallet integration are not
 verified. No SPL token or NFT recovery claim.
+
+The reusable Node SDK client (`client.mjs`) builds the exact unsigned
+enrollment and lifecycle instructions, separating ABI construction from signing
+or submission. The native test now imports it and independently confirms
+enrollment, heartbeat, recovery and cancellation again; see
+evidence-client-20261218.json. LiteSVM and @solana/kit are MIT,
+@solana-program/system is Apache-2.0. The browser wallet and production
+submission/confirmation layer remain unimplemented.
