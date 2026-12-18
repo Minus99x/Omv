@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import {Account,Aptos,AptosConfig,Network} from '@aptos-labs/ts-sdk';
 import {setTimeout as sleep} from 'node:timers/promises';
+import {localPolicyClient} from './client.mjs';
 
 const [cli,packageDir]=process.argv.slice(2);
 assert(cli&&packageDir,'Use the verified official CLI and locally materialized package');
@@ -32,10 +33,15 @@ const publish=await aptos.publishPackageTransaction({account:publisher.accountAd
   metadataBytes:readFileSync(built+'/package-metadata.bcs'),moduleBytecode:[readFileSync(built+'/bytecode_modules/vault.mv')]});
 await confirm('publish',(await aptos.signAndSubmitTransaction({signer:publisher,transaction:publish})).hash,true);
 const balance=async a=>BigInt((await aptos.view({payload:{function:'0x1::coin::balance',typeArguments:['0x1::aptos_coin::AptosCoin'],functionArguments:[address(a)]}}))[0]);
-const state=async a=>await aptos.view({payload:{function:mod+'::state',functionArguments:[address(a)]}});
+const policy=await localPolicyClient(aptos,address(publisher));
+const state=async a=>await policy.state(address(a));
 const amount=1000000,delay=8;
 const action=async(label,actor,fn,args,code)=>{
-  const transaction=await aptos.transaction.build.simple({sender:actor.accountAddress,data:{function:mod+'::'+fn,functionArguments:args},options:{maxGasAmount:100000}});
+  // Deliberately malformed calls still go directly to the real ledger to exercise
+  // native denial rather than relying on client validation.
+  const transaction=code!==undefined?await aptos.transaction.build.simple({sender:actor.accountAddress,data:{function:mod+'::'+fn,functionArguments:args},options:{maxGasAmount:100000}}):
+    fn==='enroll'?await policy.enrollment(address(actor),{destination:args[0],guardians:args[1],threshold:BigInt(args[2]),delaySeconds:BigInt(args[3]),amountOctas:BigInt(args[4])}):
+    await policy.action(address(actor),{kind:fn,owner:args[0],round:BigInt(args[1])});
   const authenticator=aptos.transaction.sign({signer:actor,transaction});
   const result=await aptos.transaction.submit.simple({transaction,senderAuthenticator:authenticator});
   await confirm(label,result.hash,code===undefined,code);
@@ -48,6 +54,8 @@ const waitEligible=async who=>{
   throw Error('Inactivity not reached');
 };
 const enrollArgs=[address(rescue),[address(g1),address(g2)],2,delay,amount];
+await assert.rejects(policy.enrollment(address(owner),{destination:address(rescue),guardians:[address(g1),address(g1)],threshold:2n,delaySeconds:8n,amountOctas:1000000n}));
+await assert.rejects(policy.action(address(g1),{kind:'cancel',owner:address(owner),round:0n}));
 await action('invalidDuplicate',owner,'enroll',[address(rescue),[address(g1),address(g1)],2,delay,amount],1);
 await action('enroll',owner,'enroll',enrollArgs);
 const initial=await state(owner);assert.equal(initial[0],address(rescue));assert.equal(initial[7],String(amount));assert.equal(initial[8],false);

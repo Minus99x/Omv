@@ -20,7 +20,7 @@ escrowed funds. Recovery is native APT only, not a claim about every asset.
 * @aptos-labs/ts-sdk 4.0.0 Apache-2.0, pinned npm integrity in the lock.
   The original native test used this exact SDK in the existing shared
   multichain workspace. The standalone dependency lock installs successfully
-  but its distinct transitive layout has not been retested on-chain.
+  and its distinct transitive layout has now been exercised on-chain.
 
 ## Native execution on December 18
 
@@ -47,6 +47,4 @@ endpoint, verifies both archives, materializes the entire framework locally,
 and deletes disposable state. CLI telemetry is explicitly disabled using the
 upstream APTOS_DISABLE_TELEMETRY environment switch (verified in
 crates/aptos/src/common/utils.rs and crates/aptos-telemetry/src/service.rs).
-This hardened wrapper has not been executed end to end: the execution
-environment blocked the repeat invocation upon detecting default CLI telemetry.
-Initial native proof is retained separately; the hardened replay is pending.
+The hardened wrapper ran successfully on a loopback-only kernel with no external routes, an empty inherited environment, a temporary HOME and telemetry disabled. See aptos-hardened-evidence-20261218.json. The reusable unsigned local client (client.mjs) was then exercised by the native integration harness using the standalone lock: nine successful and ten abort receipts, exact signed replay rejected, and 1,000,000 octas received at transaction 0x9a90c97b2a2cbd475a1d89e295220611da9990fa719c7c08bdfea0a3b91b0494 (version 145). See aptos-client-evidence-20261218.json. The client rejects non-local endpoints before RPC; signing/submission stay with the caller. No production wallet integration is claimed.
