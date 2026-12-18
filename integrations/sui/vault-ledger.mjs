@@ -1,4 +1,5 @@
 import {readClosure} from './recovery-receipt.mjs';
+import {localSubmission} from './local-submission.mjs';
 import {approveLocalReview} from './local-wallet.mjs';
 import {prepareLocalReview} from './wallet-review.mjs';
 // Invoked only in the network-disabled disposable ledger container.
@@ -29,6 +30,7 @@ for (const key of [owner,alice,bob]) {
 }
 const {chainIdentifier}=await client.getChainIdentifier();
 const receipts = {};
+const signedSubmissionReceipts = {};
 const finalPayloads = new Map();
 const replayChecks = {};
 const closedChecks = {};
@@ -137,7 +139,7 @@ async function send(label, key, tx, abortCode) {
     }};
     const signed=await approveLocalReview({wallet,account},request);
     if(label==='recover'||label==='cancel') finalPayloads.set(label,signed);
-    await client.executeTransaction(signed);
+    signedSubmissionReceipts[label]=(await localSubmission({client,request,payload:signed}).submit()).digest;
   }
   await client.waitForTransaction({digest});
   const result=await client.getTransaction({digest,include:{effects:true}});
@@ -204,4 +206,4 @@ await checkReplay('cancel',active);
 await checkClosed('cancel',active,cancellationSharedVersion,owner,'cancel');
 assert.equal(await balance(destination),policy.amountMist);
 console.log('OMEGAVAULT_VAULT',JSON.stringify({chainIdentifier,pkg,consumed,cancelled:vault,destination,
-  receivedMist:String(policy.amountMist),replayChecks,closedChecks,receipts}));
+  receivedMist:String(policy.amountMist),replayChecks,closedChecks,signedSubmissionReceipts,receipts}));

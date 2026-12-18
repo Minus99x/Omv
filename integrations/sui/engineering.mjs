@@ -41,7 +41,10 @@ function check() {
     }
     if(proof.closedChecks.recover.digest===proof.closedChecks.cancel.digest)
       return decide('repair-fresh-closed-vault-attempt',false,'Distinct attempts required');
-    return decide('verify-enrollment-to-wallet-ledger',true,'Recovery and cancellation confirmed; exact replay and fresh closed-object attempts checked');
+    const signedLabels=['publish','enroll','first','heartbeat','second','fresh','recover','reenroll','cancel'];
+    if(!signedLabels.every(label=>proof.signedSubmissionReceipts?.[label]===proof.receipts[label]))
+      return decide('repair-wallet-submission',false,'Missing verified local submission receipts');
+    return decide('verify-enrollment-to-wallet-ledger',true,'Recovery, cancellation, closed-object denials and explicit signed submission path confirmed');
   }
   const install = run('npm', ['ci','--ignore-scripts','--no-audit','--no-fund'], 180000);
   if (install.status !== 0) {
@@ -52,7 +55,7 @@ function check() {
   console.log(suite.stdout);
   if (suite.stderr || suite.error) console.error(suite.error || suite.stderr);
   const passed = Number(suite.stdout?.match(/^# pass (\d+)$/m)?.[1] || 0);
-  if (suite.status !== 0 || passed < 15 || !/^# skipped 0$/m.test(suite.stdout) ||
+  if (suite.status !== 0 || passed < 18 || !/^# skipped 0$/m.test(suite.stdout) ||
       !/^# todo 0$/m.test(suite.stdout) || !/^ok \d+ - SDK transaction signatures gate submission/m.test(suite.stdout)) {
     return decide('repair-sdk', false, 'Missing or failing Sui regression coverage');
   }
