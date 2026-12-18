@@ -1,0 +1,248 @@
+{
+  "preamble": {
+    "title": "omegavault/cardano-policy",
+    "description": "OmegaVault owner-liveness and guardian recovery policy",
+    "version": "0.1.0",
+    "plutusVersion": "v3",
+    "compiler": {
+      "name": "Aiken",
+      "version": "v1.1.24+bacbeb3"
+    }
+  },
+  "validators": [
+    {
+      "title": "omega_policy.omega_policy.spend",
+      "datum": {
+        "title": "datum",
+        "schema": {
+          "$ref": "#/definitions/omega_policy~1Policy"
+        }
+      },
+      "redeemer": {
+        "title": "action",
+        "schema": {
+          "$ref": "#/definitions/omega_policy~1Action"
+        }
+      },
+      "compiledCode": "59083701010029800aba2aba1aba0aab9faab9eaab9dab9a488888896600264653001300800198041804800cdc3a400530080024888966002600460106ea800e3300130093754007370e90024dc3a40013008375400891111991192cc004c0140122b3001301037540170018b20228acc004c0240122b3001301037540170018b20228acc004c0180122b3001301037540170018b20228b201c403880705660026008601c6ea80062646644b3001300730113754005133223322598009807998009bac30193016375401c466ebcc068c05cdd5180d180b9baa3005301737540026034602e6ea8c068c05cdd5001c66002460346036603660360032301a301b301b001911919800800801912cc00400629422b30013371e6eb8c07400400e2946266004004603c00280c101b48c068c06cc06cc06cc06c0064603460366036603660366036002911112cc004ca60026002003301f301c3754601460386ea802e44b30010018a5eb82264660426ea4004cc00c00cc8cc004004c09000c896600200314bd7044cc896600330013371e00400b4a14a2810a26604a6ea4008cc0100100062660080080028108dd718120009812800a044375c604200280f922259800980a180f1baa0028acc004cdc4240006eb4c024c07cdd5007456600266e24dd69804980f9baa00e300337586010603e6ea803a2b30013370e6006660020026eb0c020c07cdd500718019bac3008301f375401d159800cc004cc01cdd61804180f9baa00e375c6044603e6ea803a94294501d456600330013371e6eb8c088c07cdd50011bae3022301f375401d4a14a280ea2b30013371090001bad3006301f375401d13371290001bad3005301f375401d14a080ea294101d4528203a8a50407514a080ea294101d45901d089660020031480022601466004004604200280f22b30013011301a3754600860366ea801e330012301f302030203020302030203020302030200019112cc004c05ccc02400c96600266ebcc088c07cdd5000801c4cdd79806980f9baa001300d301f375400514a080ea3300132330010010042259800800c528456600266ebcc08cc080dd5181198101baa3023001302330203754604660406ea800e2946266004004604800280f1021528528a0388a504071301a375402d2301f302030203020302030203020302000148888c966002602a007159800800c4c966002603460406ea800626644b3001301c30223754003159800acc004cdc41bad3026302337540020051337106eb4c024c08cdd5009001452820428992cc004c0a000626464b3001301c302537540031332259800980e98139baa00289919191919194c004dd69818800cdd718188034dd618188024dd69818801cdd69818801244444b30013037006899912cc004c0a8c0d0dd500144c8c8c9660026078005133011303b003132598009817000c4c966002607c00313232598009818800c4c966002608200313301630400010098b207c303c3754005159800981a800c4c8c8ca60026eb4c1080066eb4c10800e6eb4c108009222598009823002403a2c82186084002608200260786ea800a2c81d103a181d1baa001303d0018b2076303937540051598009819000c56600260726ea800a00b1640e91640dc81b8c0dcdd5000c59039181d000981d000981a9baa0028b2066303600a132330010010042259800800c56600266ebcc0e0c0d4dd5008981c181a9baa0218acc004cdd79811981a9baa01130233035375404315980099baf301f30353754022603e606a6ea8086266ebc03cc8c8c8c8c0a8cc0ecc0f0010cc0ecc0f000ccc0ecc0f0008cc0ecc0f0004cc0ecc0f0c0f4004cc0ecdd400c25eb80c0f0004c0ec004c0e8004c0d4dd5012452820668a5040cd14a0819a2646600600660740046eb8c0e00050364590340c0c4004c0c0004c0bc004c0b8004c0b4004c0a0dd5001459026181498131baa001223259800980f000c4c8c966002605e0050048b2058375c605a00260526ea800e2b30013022001899192cc004c0bc00a0091640b06eb8c0b4004c0a4dd5001c59027204e30273754005164090601c604a6ea8004c09c0062c8128c8cc004004dd6180698121baa01c2259800800c52f5c1133225980099baf302a302737546054604e6ea8008c0a8c09cdd5181518139baa01389981480119802002000c4cc01001000502518140009814800a04c8b20428b2042375a604860426ea8004c090c084dd5181218109baa30033021375403316407c604660406ea8c038c080dd5180118101baa0188b203c8acc004c06400e264b3001301a3020375400315980099b89337006eb4c01cc084dd50081bad3008302137540206eb4c090c084dd5000c56600266e24dd6980598109baa01032330010013758601660446ea8044896600200314800226644b30013300d37586014604a6ea807400a260240031001408c6eb8c098004cc008008c09c0050244660026eb0c028c084dd500ccc03cc084dd500840350054528203e8a50407d16407c604660406ea8c08cc080dd5180118101baa0188acc004006330013758601260406ea8062602266044602266044604660406ea803d2f5c066044980103d87a80004bd7040310044528203c407880f0cc01cdd61802180f9baa017375c6044603e6ea80391640651640648b2028300230143754602e60286ea801088c8cc00400400c896600200314800226644b3001300500289803800c4005018180d80099801001180e000a0322301630170013700900145901019198008009bac30143011375401244b30010018a6103d87a80008992cc004cdd7980b18099baa001006898021980a800a5eb82266006006602e0048088c054005013180998081baa002374a900045900d18080021808180880222c8038601000260066ea802229344d95900101",
+      "hash": "2cd6de844b5e09757c676d576764b673fd95ad5dbbad8b07070b5992"
+    },
+    {
+      "title": "omega_policy.omega_policy.else",
+      "redeemer": {
+        "schema": {}
+      },
+      "compiledCode": "59083701010029800aba2aba1aba0aab9faab9eaab9dab9a488888896600264653001300800198041804800cdc3a400530080024888966002600460106ea800e3300130093754007370e90024dc3a40013008375400891111991192cc004c0140122b3001301037540170018b20228acc004c0240122b3001301037540170018b20228acc004c0180122b3001301037540170018b20228b201c403880705660026008601c6ea80062646644b3001300730113754005133223322598009807998009bac30193016375401c466ebcc068c05cdd5180d180b9baa3005301737540026034602e6ea8c068c05cdd5001c66002460346036603660360032301a301b301b001911919800800801912cc00400629422b30013371e6eb8c07400400e2946266004004603c00280c101b48c068c06cc06cc06cc06c0064603460366036603660366036002911112cc004ca60026002003301f301c3754601460386ea802e44b30010018a5eb82264660426ea4004cc00c00cc8cc004004c09000c896600200314bd7044cc896600330013371e00400b4a14a2810a26604a6ea4008cc0100100062660080080028108dd718120009812800a044375c604200280f922259800980a180f1baa0028acc004cdc4240006eb4c024c07cdd5007456600266e24dd69804980f9baa00e300337586010603e6ea803a2b30013370e6006660020026eb0c020c07cdd500718019bac3008301f375401d159800cc004cc01cdd61804180f9baa00e375c6044603e6ea803a94294501d456600330013371e6eb8c088c07cdd50011bae3022301f375401d4a14a280ea2b30013371090001bad3006301f375401d13371290001bad3005301f375401d14a080ea294101d4528203a8a50407514a080ea294101d45901d089660020031480022601466004004604200280f22b30013011301a3754600860366ea801e330012301f302030203020302030203020302030200019112cc004c05ccc02400c96600266ebcc088c07cdd5000801c4cdd79806980f9baa001300d301f375400514a080ea3300132330010010042259800800c528456600266ebcc08cc080dd5181198101baa3023001302330203754604660406ea800e2946266004004604800280f1021528528a0388a504071301a375402d2301f302030203020302030203020302000148888c966002602a007159800800c4c966002603460406ea800626644b3001301c30223754003159800acc004cdc41bad3026302337540020051337106eb4c024c08cdd5009001452820428992cc004c0a000626464b3001301c302537540031332259800980e98139baa00289919191919194c004dd69818800cdd718188034dd618188024dd69818801cdd69818801244444b30013037006899912cc004c0a8c0d0dd500144c8c8c9660026078005133011303b003132598009817000c4c966002607c00313232598009818800c4c966002608200313301630400010098b207c303c3754005159800981a800c4c8c8ca60026eb4c1080066eb4c10800e6eb4c108009222598009823002403a2c82186084002608200260786ea800a2c81d103a181d1baa001303d0018b2076303937540051598009819000c56600260726ea800a00b1640e91640dc81b8c0dcdd5000c59039181d000981d000981a9baa0028b2066303600a132330010010042259800800c56600266ebcc0e0c0d4dd5008981c181a9baa0218acc004cdd79811981a9baa01130233035375404315980099baf301f30353754022603e606a6ea8086266ebc03cc8c8c8c8c0a8cc0ecc0f0010cc0ecc0f000ccc0ecc0f0008cc0ecc0f0004cc0ecc0f0c0f4004cc0ecdd400c25eb80c0f0004c0ec004c0e8004c0d4dd5012452820668a5040cd14a0819a2646600600660740046eb8c0e00050364590340c0c4004c0c0004c0bc004c0b8004c0b4004c0a0dd5001459026181498131baa001223259800980f000c4c8c966002605e0050048b2058375c605a00260526ea800e2b30013022001899192cc004c0bc00a0091640b06eb8c0b4004c0a4dd5001c59027204e30273754005164090601c604a6ea8004c09c0062c8128c8cc004004dd6180698121baa01c2259800800c52f5c1133225980099baf302a302737546054604e6ea8008c0a8c09cdd5181518139baa01389981480119802002000c4cc01001000502518140009814800a04c8b20428b2042375a604860426ea8004c090c084dd5181218109baa30033021375403316407c604660406ea8c038c080dd5180118101baa0188b203c8acc004c06400e264b3001301a3020375400315980099b89337006eb4c01cc084dd50081bad3008302137540206eb4c090c084dd5000c56600266e24dd6980598109baa01032330010013758601660446ea8044896600200314800226644b30013300d37586014604a6ea807400a260240031001408c6eb8c098004cc008008c09c0050244660026eb0c028c084dd500ccc03cc084dd500840350054528203e8a50407d16407c604660406ea8c08cc080dd5180118101baa0188acc004006330013758601260406ea8062602266044602266044604660406ea803d2f5c066044980103d87a80004bd7040310044528203c407880f0cc01cdd61802180f9baa017375c6044603e6ea80391640651640648b2028300230143754602e60286ea801088c8cc00400400c896600200314800226644b3001300500289803800c4005018180d80099801001180e000a0322301630170013700900145901019198008009bac30143011375401244b30010018a6103d87a80008992cc004cdd7980b18099baa001006898021980a800a5eb82266006006602e0048088c054005013180998081baa002374a900045900d18080021808180880222c8038601000260066ea802229344d95900101",
+      "hash": "2cd6de844b5e09757c676d576764b673fd95ad5dbbad8b07070b5992"
+    }
+  ],
+  "definitions": {
+    "Int": {
+      "dataType": "integer"
+    },
+    "List<aiken/crypto/VerificationKeyHash>": {
+      "dataType": "list",
+      "items": {
+        "$ref": "#/definitions/aiken~1crypto~1VerificationKeyHash"
+      }
+    },
+    "Option<cardano/address/StakeCredential>": {
+      "title": "Option",
+      "anyOf": [
+        {
+          "title": "Some",
+          "description": "An optional value.",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "$ref": "#/definitions/cardano~1address~1StakeCredential"
+            }
+          ]
+        },
+        {
+          "title": "None",
+          "description": "Nothing.",
+          "dataType": "constructor",
+          "index": 1,
+          "fields": []
+        }
+      ]
+    },
+    "aiken/crypto/ScriptHash": {
+      "title": "ScriptHash",
+      "dataType": "bytes"
+    },
+    "aiken/crypto/VerificationKeyHash": {
+      "title": "VerificationKeyHash",
+      "dataType": "bytes"
+    },
+    "cardano/address/Address": {
+      "title": "Address",
+      "description": "A Cardano `Address` typically holding one or two credential references.\n\n Note that legacy bootstrap addresses (a.k.a. 'Byron addresses') are\n completely excluded from Plutus contexts. Thus, from an on-chain\n perspective only exists addresses of type 00, 01, ..., 07 as detailed\n in [CIP-0019 :: Shelley Addresses](https://github.com/cardano-foundation/CIPs/tree/master/CIP-0019/#shelley-addresses).",
+      "anyOf": [
+        {
+          "title": "Address",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "title": "payment_credential",
+              "$ref": "#/definitions/cardano~1address~1PaymentCredential"
+            },
+            {
+              "title": "stake_credential",
+              "$ref": "#/definitions/Option<cardano~1address~1StakeCredential>"
+            }
+          ]
+        }
+      ]
+    },
+    "cardano/address/Credential": {
+      "title": "Credential",
+      "description": "A general structure for representing an on-chain `Credential`.\n\n Credentials are always one of two kinds: a direct public/private key\n pair, or a script (native or Plutus).",
+      "anyOf": [
+        {
+          "title": "VerificationKey",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "$ref": "#/definitions/aiken~1crypto~1VerificationKeyHash"
+            }
+          ]
+        },
+        {
+          "title": "Script",
+          "dataType": "constructor",
+          "index": 1,
+          "fields": [
+            {
+              "$ref": "#/definitions/aiken~1crypto~1ScriptHash"
+            }
+          ]
+        }
+      ]
+    },
+    "cardano/address/PaymentCredential": {
+      "title": "PaymentCredential",
+      "description": "A general structure for representing an on-chain `Credential`.\n\n Credentials are always one of two kinds: a direct public/private key\n pair, or a script (native or Plutus).",
+      "anyOf": [
+        {
+          "title": "VerificationKey",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "$ref": "#/definitions/aiken~1crypto~1VerificationKeyHash"
+            }
+          ]
+        },
+        {
+          "title": "Script",
+          "dataType": "constructor",
+          "index": 1,
+          "fields": [
+            {
+              "$ref": "#/definitions/aiken~1crypto~1ScriptHash"
+            }
+          ]
+        }
+      ]
+    },
+    "cardano/address/StakeCredential": {
+      "title": "StakeCredential",
+      "description": "Represent a type of object that can be represented either inline (by hash)\n or via a reference (i.e. a pointer to an on-chain location).\n\n This is mainly use for capturing pointers to a stake credential\n registration certificate in the case of so-called pointer addresses.",
+      "anyOf": [
+        {
+          "title": "Inline",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "$ref": "#/definitions/cardano~1address~1Credential"
+            }
+          ]
+        },
+        {
+          "title": "Pointer",
+          "dataType": "constructor",
+          "index": 1,
+          "fields": [
+            {
+              "title": "slot_number",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "transaction_index",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "certificate_index",
+              "$ref": "#/definitions/Int"
+            }
+          ]
+        }
+      ]
+    },
+    "omega_policy/Action": {
+      "title": "Action",
+      "anyOf": [
+        {
+          "title": "Heartbeat",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": []
+        },
+        {
+          "title": "Recover",
+          "dataType": "constructor",
+          "index": 1,
+          "fields": []
+        },
+        {
+          "title": "Cancel",
+          "dataType": "constructor",
+          "index": 2,
+          "fields": []
+        }
+      ]
+    },
+    "omega_policy/Policy": {
+      "title": "Policy",
+      "anyOf": [
+        {
+          "title": "Policy",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "title": "owner",
+              "$ref": "#/definitions/aiken~1crypto~1VerificationKeyHash"
+            },
+            {
+              "title": "rescue",
+              "$ref": "#/definitions/cardano~1address~1Address"
+            },
+            {
+              "title": "guardians",
+              "$ref": "#/definitions/List<aiken~1crypto~1VerificationKeyHash>"
+            },
+            {
+              "title": "threshold",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "delay_ms",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "last_active_ms",
+              "$ref": "#/definitions/Int"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

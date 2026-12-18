@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {Lucid,Emulator,generateEmulatorAccountFromPrivateKey,getAddressDetails,Data,Constr,validatorToAddress} from '@lucid-evolution/lucid';
+const spec=JSON.parse(readFileSync(new URL('./plutus.json',import.meta.url)));
+const script={type:'PlutusV3',script:spec.validators.find(v=>v.title.endsWith('.spend')).compiledCode};
+const [owner,g1,g2,rescue,other]=Array.from({length:5},()=>generateEmulatorAccountFromPrivateKey({lovelace:100000000n}));
+const accounts=[owner,g1,g2,rescue,other],emu=new Emulator(accounts);
+const l=await Lucid(emu,'Custom'),addr=validatorToAddress('Custom',script);
+const hash=a=>getAddressDetails(a.address).paymentCredential.hash;
+const key=a=>l.selectWallet.fromPrivateKey(a.privateKey);
+const time=()=>emu.now();
+const delay=10000n,locked={lovelace:20000000n};
+const datum=t=>Data.to(new Constr(0,[hash(owner),new Constr(0,[new Constr(0,[hash(rescue)]),new Constr(1,[])]),[hash(g1),hash(g2)],2n,delay,BigInt(t)]));
+const redeemer=tag=>Data.to(new Constr(tag,[]));
+const receipts={};
+async function submit(label,builder,signers){
+  let s=await builder.complete({localUPLCEval:true});
+  for(const signer of signers)s=s.sign.withPrivateKey(signer.privateKey);
+  const signed=await s.complete();const id=await signed.submit();await emu.awaitTx(id);receipts[label]=id;return id;
+}
+const current=async()=>{const u=await l.utxosAt(addr);assert.equal(u.length,1);return u[0]};
+const spend=(u,tag,from,to,signers,out)=>{key(signers[0]);let b=l.newTx().collectFrom([u],redeemer(tag)).attach.SpendingValidator(script);
+  for(const a of signers)b=b.addSignerKey(hash(a));
+  if(from!==undefined)b=b.validFrom(from);
+  if(to!==undefined)b=b.validTo(to);
+  return out(b);
+};
+const transfer=(to)=>b=>b.pay.ToAddress(to.address,locked);
+const balance=async a=>(await l.utxosAt(a.address)).reduce((s,u)=>s+u.assets.lovelace,0n);
+key(owner);
+for(const a of [owner,g1,g2,other]){
+  key(a);await submit('collateral-'+hash(a),l.newTx().pay.ToAddress(a.address,{lovelace:10000000n}),[a]);
+}
+const start=time();key(owner);await submit('enrollment',l.newTx().pay.ToContract(addr,{kind:'inline',value:datum(start)},locked),[owner]);
+const u0=await current();
+await assert.rejects(spend(u0,1,start,start+5000,[g1,g2],transfer(rescue)).complete({localUPLCEval:true}));
+emu.awaitSlot(15);const first=time();
+await assert.rejects(spend(u0,1,first,first+5000,[g1],transfer(rescue)).complete({localUPLCEval:true}));
+await assert.rejects(spend(u0,1,first,first+5000,[g1,g2],transfer(other)).complete({localUPLCEval:true}));
+const until=first+5000;
+await submit('heartbeat',spend(u0,0,first,until,[owner],b=>b.pay.ToContract(addr,{kind:'inline',value:datum(until)},locked)),[owner]);
+const u1=await current();assert.notEqual(u1.txHash,u0.txHash);
+await assert.rejects(spend(u1,1,first,until,[g1,g2],transfer(rescue)).complete({localUPLCEval:true}));
+emu.awaitSlot(20);const ready=time(),before=await balance(rescue);
+await submit('recover',spend(u1,1,ready,ready+5000,[g1,g2],transfer(rescue)),[g1,g2]);
+assert.equal(await balance(rescue)-before,locked.lovelace);assert.equal((await l.utxosAt(addr)).length,0);
+key(owner);await submit('enrollmentCancel',l.newTx().pay.ToContract(addr,{kind:'inline',value:datum(time())},locked),[owner]);
+const u2=await current();await assert.rejects(spend(u2,2,time(),time()+5000,[g1],transfer(owner)).complete({localUPLCEval:true}));
+await submit('cancel',spend(u2,2,time(),time()+5000,[owner],transfer(owner)),[owner]);assert.equal((await l.utxosAt(addr)).length,0);
+console.log('OMEGAVAULT_CARDANO_EMULATOR '+JSON.stringify({receipts,receivedLovelace:String(locked.lovelace),earlyRejected:true,quorumRejected:true,wrongDestinationRejected:true,heartbeatReset:true,guardianCancelRejected:true,validatorHash:spec.validators[0].hash}));
