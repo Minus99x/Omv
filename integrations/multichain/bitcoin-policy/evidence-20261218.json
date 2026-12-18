@@ -1,0 +1,91 @@
+{
+  "coreVersion": 280000,
+  "genesis": "0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206",
+  "delayBlocks": 6,
+  "receipts": {
+    "guardianRecovery": {
+      "txid": "8267f919da31f0b266ae9cc1ffee236f219ccc7d71b788cc5d0de590215cbc4f",
+      "vout": 0,
+      "blockHash": "35d4492f112234a6dfa83625afbd577eb7668de9bc5b92253cd9dede4b7a7481",
+      "blockHeight": 108,
+      "spent": {
+        "txid": "99f4ab159b2c05814b94f7fcf1de1707dd903933c07eefb9561a19732690eb5e",
+        "vout": 0
+      },
+      "recipient": "bcrt1q9q9nxez4sqsv99fsv7zjs6yd8ctkggeekhdgn6",
+      "receivedSatoshis": 99990000
+    },
+    "ownerRenewal": {
+      "txid": "901dc3912d7820e2a34b09eba257eab3ca2ea25b22eb5ee279ebb9453bb80bc0",
+      "vout": 0,
+      "blockHash": "64697c77a7b6cb766c02e774fd492ed19954d7889367ee503beaaa7010a305b5",
+      "blockHeight": 110,
+      "spent": {
+        "txid": "a136ac7962da0227149aeea66c3d6e9915b25044d075ce6ba5c6b3ac238177af",
+        "vout": 0
+      },
+      "recipient": "bcrt1qcl3fknq2au0l3wesfnea22xh2gn0p59dfrc6krcshd3l9z57024sad5546",
+      "receivedSatoshis": 99990000
+    },
+    "nativeArbitraryRecipient": {
+      "txid": "0a4450254b49c47b3546c549dc4811dc12b4db9d0e757b7176db427160e6df9f",
+      "vout": 0,
+      "blockHash": "36558391deaefc08052dbd85d228bb1ef6e14a4d3c4b3c17cca10aeb811e1b63",
+      "blockHeight": 116,
+      "spent": {
+        "txid": "901dc3912d7820e2a34b09eba257eab3ca2ea25b22eb5ee279ebb9453bb80bc0",
+        "vout": 0
+      },
+      "recipient": "bcrt1qzkuhvethgjrcfp8vvrwzkpq6tcyyy5esasmncm",
+      "receivedSatoshis": 99980000
+    },
+    "ownerCancel": {
+      "txid": "0b0b6a6db1ec9616546d2b1c5ef07e80486d103d30258a17dd3f03663336328b",
+      "vout": 0,
+      "blockHash": "234acc13017c31bd0ae78254f4d586ced227194507a9b22a20b231160f56eba9",
+      "blockHeight": 118,
+      "spent": {
+        "txid": "d621861b2714cabc348f909d54a2b6e1658cfad575f72fff584f8fc4767c396b",
+        "vout": 1
+      },
+      "recipient": "bcrt1qhxn7uufxdqdz2hl22x2nyzwv8c3rv7hswrcqu9",
+      "receivedSatoshis": 99990000
+    }
+  },
+  "denials": {
+    "early": {
+      "txid": "8267f919da31f0b266ae9cc1ffee236f219ccc7d71b788cc5d0de590215cbc4f",
+      "wtxid": "4ba867e0d9078fd468d1c6049b2745160aacafffaf9fdf5bbeb4b526367ece28",
+      "allowed": false,
+      "reject-reason": "non-BIP68-final"
+    },
+    "singleGuardianIncomplete": true,
+    "replay": {
+      "txid": "8267f919da31f0b266ae9cc1ffee236f219ccc7d71b788cc5d0de590215cbc4f",
+      "wtxid": "4ba867e0d9078fd468d1c6049b2745160aacafffaf9fdf5bbeb4b526367ece28",
+      "allowed": false,
+      "reject-reason": "txn-already-known"
+    },
+    "staleRecovery": {
+      "txid": "38c35d3a29700daa0b6ff279e5aa854ef452ea6672d8829d36f1af05efac3463",
+      "wtxid": "09d4cdf83a50628a13a02a22d8da1964705823ba7b16d5a7895cf80def915e9e",
+      "allowed": false,
+      "reject-reason": "missing-inputs"
+    },
+    "cancelledOutpoint": {
+      "txid": "c440cf291b176636f1c3c2e9a6624aff07d299c0f88d908096677c99498d07ef",
+      "wtxid": "b93592f440bdc2f5cf9aa64a05eb075c03d9a974f27be998489ace7b61fe916c",
+      "allowed": false,
+      "reject-reason": "missing-inputs"
+    }
+  },
+  "ownerUnrelatedActivity": {
+    "txid": "60fd9f46f9f6358305c1e563e6ea8d250ad05bbaf93adb1b09601d591ef0b154",
+    "blockHash": "0ddeed462308f110c20eca7e77b3bd5f475ee2facb554a95312dd981b644d0c8",
+    "beforeAge": 2,
+    "afterAge": 3
+  },
+  "nativeArbitraryRecipient": true,
+  "ordinaryWalletActivityDoesNotResetUTXOAge": true,
+  "fixedRecipientUnsupported": true
+}
