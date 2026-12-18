@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import {CML,Lucid,Emulator,generateEmulatorAccountFromPrivateKey,getAddressDetails,Data,Constr,validatorToAddress,makeAikenEvaluator,scriptFromNative,mintingPolicyToId,toUnit} from '@lucid-evolution/lucid';
 import {policyClient} from './client.mjs';
 import {openVerifiedCardanoVault} from './verified-vault.mjs';
+import {createCardanoWitnessSession} from './witness-session.mjs';
 const spec=JSON.parse(readFileSync(new URL('./plutus.json',import.meta.url)));
 const script={type:'PlutusV3',script:spec.validators.find(v=>v.title.endsWith('.spend')).compiledCode};
 const [owner,g1,g2,rescue,other]=Array.from({length:5},()=>generateEmulatorAccountFromPrivateKey({lovelace:100000000n}));
@@ -22,10 +23,31 @@ const scope={owner:owner.address,destination:rescue.address,guardians:[g1.addres
 const datum=t=>Data.to(new Constr(0,[hash(owner),new Constr(0,[new Constr(0,[hash(rescue)]),new Constr(1,[])]),[hash(g1),hash(g2)],2n,delay,BigInt(t)]));
 const redeemer=tag=>Data.to(new Constr(tag,[]));
 const receipts={},signedTxs={},evaluated={};
-async function submit(label,builder,signers){
-  let s=await builder.complete({localUPLCEval:true});
-  for(const signer of signers)s=s.sign.withPrivateKey(signer.privateKey);
-  const signed=await s.complete();const cbor=signed.toCBOR();
+async function submit(label,builder,signers,verified){
+  let s=await builder.complete({localUPLCEval:true}),signed;
+  if(label==='recover'){
+    const session=await createCardanoWitnessSession({lucid:l,completed:s,actorAddresses:signers.map(a=>a.address),assertActive:()=>verified.status()});
+    const originalWitnesses=CML.Transaction.from_cbor_hex(session.cbor).witness_set().to_cbor_hex();
+    await assert.rejects(session.attach(originalWitnesses),/Only a detached/);
+    const isolated=await Promise.all(signers.map(async a=>{const wallet=await Lucid(emu,'Custom');wallet.selectWallet.fromPrivateKey(a.privateKey);return wallet}));
+    const witnesses=await Promise.all(isolated.map(wallet=>wallet.fromTx(session.cbor).partialSign.withWallet()));
+    const canceledSession=await createCardanoWitnessSession({lucid:l,completed:s,actorAddresses:signers.map(a=>a.address),assertActive:()=>verified.status()});
+    canceledSession.cancel();await assert.rejects(canceledSession.attach(witnesses[0]),/closed/);
+    const outsider=await s.partialSign.withPrivateKey(other.privateKey);
+    await assert.rejects(session.attach(outsider),/Wrong signer/);
+    const stale=await isolated[0].fromTx(signedTxs.heartbeat).partialSign.withPrivateKey(g1.privateKey);
+    await assert.rejects(session.attach(stale),/transaction body/);
+    await session.attach(witnesses[0]);
+    await assert.rejects(session.attach(witnesses[0]),/Duplicate/);
+    await assert.rejects(session.complete(),/incomplete/);
+    await session.attach(witnesses[1]);
+    signed=await session.complete();assert.equal(signed.toHash(),session.bodyHash);
+    await assert.rejects(session.complete(),/closed/);
+  }else{
+    for(const signer of signers)s=s.sign.withPrivateKey(signer.privateKey);
+    signed=await s.complete();
+  }
+  const cbor=signed.toCBOR();
   if(['heartbeat','recover','cancel'].includes(label)){
     const cfg=l.config(),utxos=(await Promise.all([...accounts.map(a=>a.address),addr].map(a=>l.utxosAt(a)))).flat();
     const results=await makeAikenEvaluator().evaluate({tx:cbor,additionalUTxOs:utxos,
@@ -73,10 +95,17 @@ await assert.rejects(spend(u0,1,start,start+5000,[g1,g2],transfer(rescue)).compl
 emu.awaitSlot(50);const first=time();
 await assert.rejects(spend(u0,1,first,first+5000,[g1],transfer(rescue)).complete({localUPLCEval:true}));
 await assert.rejects(spend(u0,1,first,first+5000,[g1,g2],transfer(other)).complete({localUPLCEval:true}));
+// Sign the old outpoint independently, then prove the heartbeat invalidates
+// that entire pending witness exchange before it can collect a quorum.
+key(g1);
+const previousRecovery=await (await initial.action({actorAddresses:[g1.address,g2.address],kind:'recover',validFrom:first,validTo:first+60000})).complete({localUPLCEval:true});
+const oldSession=await createCardanoWitnessSession({lucid:l,completed:previousRecovery,actorAddresses:[g1.address,g2.address],assertActive:()=>initial.status()});
+const oldPartial=await previousRecovery.partialSign.withWallet();
 const until=first+5000;
 key(owner);await submit('heartbeat',await initial.action({actorAddresses:[owner.address],kind:'heartbeat',validFrom:first,validTo:until}),[owner]);
 const u1=await current();assert.notEqual(u1.txHash,u0.txHash);
 await assert.rejects(initial.status(),/spent or absent/);
+await assert.rejects(oldSession.attach(oldPartial),/spent or absent/);
 const following=entry('heartbeat',u1,until),active=await open([root,following]);
 assert.equal((await active.status()).ready,false);
 await assert.rejects(open([following]),/Enrollment root/);
@@ -89,7 +118,7 @@ if(multiasset){
  await assert.rejects(spend(u1,1,ready,ready+60000,[g1,g2],b=>b.pay.ToAddress(rescue.address,{lovelace:locked.lovelace})).complete({localUPLCEval:true}));
 }
 assert.equal((await active.status()).ready,true);
-key(g1);await submit('recover',await active.action({actorAddresses:[g1.address,g2.address],kind:'recover',validFrom:ready,validTo:ready+60000}),[g1,g2]);
+key(g1);await submit('recover',await active.action({actorAddresses:[g1.address,g2.address],kind:'recover',validFrom:ready,validTo:ready+60000}),[g1,g2],active);
 await assert.rejects(active.status(),/spent or absent/);
 assert.equal(await balance(rescue)-before,locked.lovelace);assert.equal((await l.utxosAt(addr)).length,0);if(multiasset)assert.equal(await assetBalance(rescue)-assetBefore,3n);
 await assert.rejects(async()=>emu.submitTx(signedTxs.recover),/input|spent|utxo|UTxO/i);assert.equal(await balance(rescue)-before,locked.lovelace);
@@ -107,4 +136,4 @@ key(other);const donationTime=time(),donated={lovelace:locked.lovelace};
 await submit('unverifiedDeposit',l.newTx().pay.ToContract(addr,{kind:'inline',value:datum(donationTime)},donated),[other]);
 const donation=await current();
 await assert.rejects(openVerifiedCardanoVault({lucid:l,script,spec:scope,assets:donated,history:[entry('unverifiedDeposit',donation,donationTime)]}),/Missing owner required signer/);
-console.log('OMEGAVAULT_CARDANO_EMULATOR '+JSON.stringify({receipts,evaluated,ownerWitnessVerified:true,forgedWitnessRejected:true,unverifiedDepositRejectedByClient:true,heartbeatLineageVerified:true,spentTipRejected:true,wrongExpectedPolicyRejected:true,signedReplayRejected:true,receivedLovelace:String(locked.lovelace),...(multiasset?{nativeAsset:unit,minted:'7',receivedNativeAsset:'3',canceledNativeAsset:'3',partialPayoutRejected:true,omittedAssetRejected:true}:{}),earlyRejected:true,quorumRejected:true,wrongDestinationRejected:true,heartbeatReset:true,guardianCancelRejected:true,validatorHash:spec.validators[0].hash}));
+console.log('OMEGAVAULT_CARDANO_EMULATOR '+JSON.stringify({receipts,evaluated,independentWalletWitnessAssembly:true,nonKeyWitnessRejected:true,canceledWitnessSessionRejected:true,heartbeatInvalidatedWitnessSession:true,wrongWitnessRejected:true,staleWitnessRejected:true,duplicateWitnessRejected:true,incompleteWitnessQuorumRejected:true,ownerWitnessVerified:true,forgedWitnessRejected:true,unverifiedDepositRejectedByClient:true,heartbeatLineageVerified:true,spentTipRejected:true,wrongExpectedPolicyRejected:true,signedReplayRejected:true,receivedLovelace:String(locked.lovelace),...(multiasset?{nativeAsset:unit,minted:'7',receivedNativeAsset:'3',canceledNativeAsset:'3',partialPayoutRejected:true,omittedAssetRejected:true}:{}),earlyRejected:true,quorumRejected:true,wrongDestinationRejected:true,heartbeatReset:true,guardianCancelRejected:true,validatorHash:spec.validators[0].hash}));

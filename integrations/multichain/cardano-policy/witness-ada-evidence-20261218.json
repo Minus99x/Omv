@@ -1,0 +1,50 @@
+{
+  "receipts": {
+    "collateral-c9b61c2462a684c8b357e30c2d27911b0f767ce0df50a58280fcc9c2": "28439cfdd67c8b6feca7cea81ffefb25829c3e81abc6cae18e4bb84121c13b23",
+    "collateral-b008641333be435bb575599cd18bce3c9acddfa6ad6303ff71d44edf": "97e254eab0904bb4e5435296706eb278848e760fc19aec2296094ef7411d1169",
+    "collateral-bf729165240d2f41dc234667068c0d3f5f195c969bf9cfb7bb842520": "4afb1812dd4aef9599e7cf66ab9fd6d4250d985ddbc8757fc096cbde0f20afa6",
+    "collateral-ee7d352bf241754b59170cf96d560a8c873b10d312a4a19bec823dbe": "90c0f2ddaac2ce055d7f472cbf5354f083873fa942188873f704a558267eeaf2",
+    "enrollment": "ca0ee182188d0c2662f29cee562ce10bd73cc948e4b0f6f43c7e91d3b57146d0",
+    "heartbeat": "2c81c19700f609ff810eb7c7711d6da3b7972a0bf1a59d821d1a38b8e91c5d61",
+    "recover": "0c8dbb24bd04a10961b612139e0da014898cd33be40c45a1b20c5e1442ff2985",
+    "enrollmentCancel": "09b36162d9876160b5608935c8ccd3368374fe7cce3096c13e81f1c7f971b063",
+    "cancel": "381995401b986a0a6619c53dcc6d4dcdf7d8c16acb96a69c5f133031a1b5a2b4",
+    "unverifiedDeposit": "84518b6bc34e4359ff289fd8c07a1cc0aa634390c2999c34220352f2eda6c080"
+  },
+  "evaluated": {
+    "heartbeat": {
+      "mem": 219941,
+      "steps": 86657360
+    },
+    "recover": {
+      "mem": 214271,
+      "steps": 81111039
+    },
+    "cancel": {
+      "mem": 172305,
+      "steps": 68242766
+    }
+  },
+  "independentWalletWitnessAssembly": true,
+  "nonKeyWitnessRejected": true,
+  "canceledWitnessSessionRejected": true,
+  "heartbeatInvalidatedWitnessSession": true,
+  "wrongWitnessRejected": true,
+  "staleWitnessRejected": true,
+  "duplicateWitnessRejected": true,
+  "incompleteWitnessQuorumRejected": true,
+  "ownerWitnessVerified": true,
+  "forgedWitnessRejected": true,
+  "unverifiedDepositRejectedByClient": true,
+  "heartbeatLineageVerified": true,
+  "spentTipRejected": true,
+  "wrongExpectedPolicyRejected": true,
+  "signedReplayRejected": true,
+  "receivedLovelace": "20000000",
+  "earlyRejected": true,
+  "quorumRejected": true,
+  "wrongDestinationRejected": true,
+  "heartbeatReset": true,
+  "guardianCancelRejected": true,
+  "validatorHash": "2cd6de844b5e09757c676d576764b673fd95ad5dbbad8b07070b5992"
+}

@@ -112,3 +112,33 @@ The root owner chooses the initial liveness timestamp. The reader uses only
 the disposable emulator, not a remote provider or full node/finality proof.
 Native Cardano node, wallets, independent security qualification and a
 production history transport remain unverified.
+
+### Independent Cardano wallet witness exchange
+
+`witness-session.mjs` implements a one-use local witness collection session
+over the completed unsigned transaction from the verified vault builder.
+The exact transaction CBOR and CML body hash can be reviewed by separate
+wallets. The session takes detached payment-key witnesses only, verifies
+each with upstream CML against that body and the distinct required signers,
+rejects duplicates and missing signers, and assembles via Lucid's native
+`fromTx().assemble()` without possessing any wallet keys. The verified
+vault's current UTxO is checked before collection and assembly, so an
+owner heartbeat that consumes the old input invalidates the pending exchange.
+The ledger validator, not the collection session, still enforces recovery.
+
+In both ADA and multiasset emulator variants, two independent Lucid wallet
+instances sign the exported CBOR with `partialSign.withWallet()`. Their
+witnesses are independently verified, assembled and used for actual Plutus
+V3 evaluation and signed emulator submission. Exact 20,000,000 lovelace
+recovered; the multiasset variant also recovered three native tokens.
+The negative tests reject detached non-key witnesses, outsider keys,
+wrong body, duplicate signer, missing quorum, cancelled exchange and a
+previously valid pending exchange after heartbeat. Both native payout and
+owner cancellation still execute, including existing ledger replay denials.
+Actual outputs: witness-ada-evidence-20261218.json and
+witness-multiasset-evidence-20261218.json. No new dependencies.
+
+This is a CIP-30-style detached witness workflow tested with disposable
+in-process wallet sessions, not an installed CIP-30 browser extension,
+remote wallet transport or native Cardano node verification. The unsigned
+CBOR still needs independent wallet review; no service holds signing keys.

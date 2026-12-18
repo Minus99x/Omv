@@ -1,0 +1,57 @@
+{
+  "receipts": {
+    "collateral-8a4ca2d1a983668de111ea944ee99d904349e72ac0bcf21f0c9202a6": "7339a4057d70a3e1cd74d6847f89f9ea72cdb6874b96888df5fccad041685b65",
+    "collateral-609abaf143e062f88a4b41d98e89e49d049afd3fa8e885e7eeeddf40": "6353c8febd0904b859787a19deffd83403b8cfa66463dec935c25aa9c5b10daa",
+    "collateral-8cd52c8ab6d90ce2aa86c6c2372c4245f5193771189c82dd2e0017e8": "c119783a96dff49792627907241dd37a7a3776304c96439c84190bf5c477cf3d",
+    "collateral-b61a37ddb69197d853555d385fa9c9a38e4c1c9010b3026db280e637": "9ec64637caaeabadb3230babfd3497c31c627b12e58321b3e03c09f440310a53",
+    "mint": "5cd4122a57be39b17974d51d0c4b5a1e2f7c8d3e15619c4c633ad498647d9b10",
+    "enrollment": "b574794160c85c826db69af3b1d10885a129d7da84d55bd3494efb9e1c25d652",
+    "heartbeat": "0652e2e0e0df7ac475620bc45e4f474baf755af40edbd7781cfc3941b74812b3",
+    "recover": "d2ccc459fd8fbad14cc812e4fe0005ee43c03ec26499b478f8c30c128da903ac",
+    "enrollmentCancel": "e3ea1342ac96490749631f967a26e6071b0ed607130366257ff715870130ced2",
+    "cancel": "3108b5a9302511614f60dc1ef85ee02663e1730f744a51050dcca46a8266b802",
+    "unverifiedDeposit": "ae4b98c4c74db255457e4e3898c28d1a5a84272e7c40122063f2389d7ee4a940"
+  },
+  "evaluated": {
+    "heartbeat": {
+      "mem": 219941,
+      "steps": 87284777
+    },
+    "recover": {
+      "mem": 214271,
+      "steps": 81738456
+    },
+    "cancel": {
+      "mem": 172305,
+      "steps": 69497600
+    }
+  },
+  "independentWalletWitnessAssembly": true,
+  "nonKeyWitnessRejected": true,
+  "canceledWitnessSessionRejected": true,
+  "heartbeatInvalidatedWitnessSession": true,
+  "wrongWitnessRejected": true,
+  "staleWitnessRejected": true,
+  "duplicateWitnessRejected": true,
+  "incompleteWitnessQuorumRejected": true,
+  "ownerWitnessVerified": true,
+  "forgedWitnessRejected": true,
+  "unverifiedDepositRejectedByClient": true,
+  "heartbeatLineageVerified": true,
+  "spentTipRejected": true,
+  "wrongExpectedPolicyRejected": true,
+  "signedReplayRejected": true,
+  "receivedLovelace": "20000000",
+  "nativeAsset": "5c1f70508bd5b36d142121ed5bb4c8a9e9c45e9d58c3a14f5c13f9374f4d4547412d54455354",
+  "minted": "7",
+  "receivedNativeAsset": "3",
+  "canceledNativeAsset": "3",
+  "partialPayoutRejected": true,
+  "omittedAssetRejected": true,
+  "earlyRejected": true,
+  "quorumRejected": true,
+  "wrongDestinationRejected": true,
+  "heartbeatReset": true,
+  "guardianCancelRejected": true,
+  "validatorHash": "2cd6de844b5e09757c676d576764b673fd95ad5dbbad8b07070b5992"
+}
