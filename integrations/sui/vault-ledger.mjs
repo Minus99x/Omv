@@ -31,6 +31,66 @@ const {chainIdentifier}=await client.getChainIdentifier();
 const receipts = {};
 const finalPayloads = new Map();
 const replayChecks = {};
+const closedChecks = {};
+async function sharedVersion(id) {
+  const {object}=await client.getObject({objectId:id});
+  assert.equal(object.owner.$kind,'Shared');
+  return object.owner.Shared.initialSharedVersion;
+}
+async function checkClosed(label,state,initialSharedVersion,key,kind,round=0n) {
+  const objectId=state.funds.id;
+  const read=async()=> (await client.getObject({objectId,include:{previousTransaction:true}})).object;
+  const before=await read();
+  assert.equal(before.previousTransaction,receipts[label]);
+  // Deliberately bypass object ID resolution: construct a new validly signed PTB
+  // with the original shared object reference but current gas, after closure.
+  const tx=new Transaction();
+  const sender=key.toSuiAddress();
+  tx.setSender(sender);
+  const vaultRef=tx.sharedObjectRef({objectId:state.id,initialSharedVersion,mutable:true});
+  const args=[vaultRef];
+  if(kind==='recover') args.push(tx.pure.u64(round),tx.object.clock());
+  tx.moveCall({target:pkg+'::omega_policy::'+kind,arguments:args});
+  const {coins}=await client.listCoins({owner:sender});
+  const gas=coins.find(c=>c.objectId!==objectId && BigInt(c.balance)>=2000000000n);
+  assert(gas,'Fresh gas coin required');
+  tx.setGasPayment([{objectId:gas.objectId,version:gas.version,digest:gas.digest}]);
+  tx.setGasBudget(2000000000n);
+  tx.addBuildPlugin(coreClientResolveTransactionPlugin);
+  const bytes=await tx.build({client});
+  const digest=await Transaction.from(bytes).getDigest();
+  assert.notEqual(digest,receipts[label]);
+  const {signature}=await key.signTransaction(bytes);
+  let result, rejection;
+  try {
+    result=await client.executeTransaction({transaction:bytes,signatures:[signature],include:{effects:true}});
+  } catch(error) {
+    // A transport outage or invalid gas is not acceptable evidence of deletion.
+    const detail=String(error.message);
+    assert.match(detail,/deleted|not found|does not exist|not exist/i);
+    assert(detail.includes(state.id),detail);
+    rejection='validator-object-rejection';
+  }
+  if(result) {
+    assert.equal(result.$kind,'FailedTransaction');
+    assert.equal(result.FailedTransaction.digest,digest);
+    await client.waitForTransaction({digest});
+    const confirmed=await client.getTransaction({digest,include:{effects:true}});
+    assert.equal(confirmed.$kind,'FailedTransaction');
+    assert.equal(confirmed.FailedTransaction.effects.transactionDigest,digest);
+    const error=confirmed.FailedTransaction.status.error;
+    assert.equal(error?.ObjectIdError?.name,'InputObjectDeleted',JSON.stringify(error));
+    rejection='confirmed-input-deleted';
+  }
+  const current=await read();
+  assert.equal(current.version,before.version);
+  assert.equal(current.digest,before.digest);
+  assert.deepEqual(current.owner,before.owner);
+  assert.equal(current.previousTransaction,receipts[label]);
+  closedChecks[label]={digest,rejection,unchangedCoinVersion:current.version};
+  console.log('CLOSED_VAULT_ATTEMPT',label,JSON.stringify(closedChecks[label]));
+}
+
 async function checkReplay(label,state) {
   const objectId=state.funds.id;
   const read=async()=> (await client.getObject({objectId,include:{previousTransaction:true}})).object;
@@ -119,19 +179,25 @@ await call('duplicate',bob,'approve',1n,6);
 await call('resetQuorum',bob,'recover',1n,7);
 assert.equal(await balance(destination),0n);
 await call('fresh',alice,'approve',1n);
+const recoverySharedVersion=await sharedVersion(vault);
 const recovered=await call('recover',alice,'recover',1n);
 assert(recovered.some(o=>o.objectId===vault && o.idOperation==='Deleted'));
 await waitFor(async()=>await balance(destination)===policy.amountMist);
 console.log('RECOVERY_RECEIPT',JSON.stringify(await readClosure(client,chainIdentifier,receipts.recover,after,'recover')));
 await checkReplay('recover',after);
+await checkClosed('recover',after,recoverySharedVersion,bob,'recover',1n);
+assert.equal(await balance(destination),policy.amountMist);
 const consumed=vault;
 vault=await enroll('reenroll');
 await call('unauthorizedCancel',alice,'cancel',0n,2);
 const active=await readVault(client,pkg,vault);
+const cancellationSharedVersion=await sharedVersion(vault);
 const cancelled=await call('cancel',owner,'cancel');
 assert(cancelled.some(o=>o.objectId===vault && o.idOperation==='Deleted'));
 console.log('CANCEL_RECEIPT',JSON.stringify(await readClosure(client,chainIdentifier,receipts.cancel,active,'cancel')));
 assert.equal(await balance(destination),policy.amountMist);
 await checkReplay('cancel',active);
+await checkClosed('cancel',active,cancellationSharedVersion,owner,'cancel');
+assert.equal(await balance(destination),policy.amountMist);
 console.log('OMEGAVAULT_VAULT',JSON.stringify({chainIdentifier,pkg,consumed,cancelled:vault,destination,
-  receivedMist:String(policy.amountMist),replayChecks,receipts}));
+  receivedMist:String(policy.amountMist),replayChecks,closedChecks,receipts}));

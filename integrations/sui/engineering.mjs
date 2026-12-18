@@ -33,8 +33,15 @@ function check() {
       const replay = proof.replayChecks?.[label];
       if (!replay?.unchangedCoinVersion || replay.digest !== proof.receipts[label])
         return decide('repair-replay',false,'Missing replay evidence');
+      const closed=proof.closedChecks?.[label];
+      if (!closed?.unchangedCoinVersion || typeof closed.digest !== 'string' || closed.digest.length <= 30 ||
+          digests.includes(closed.digest) || closed.unchangedCoinVersion !== replay.unchangedCoinVersion ||
+          !['validator-object-rejection','confirmed-input-deleted'].includes(closed.rejection))
+        return decide('repair-fresh-closed-vault-attempt',false,'Missing fresh closed-vault denial evidence');
     }
-    return decide('verify-fresh-closed-vault-attempt',true,'Disposable SUI vault recovered and separate enrollment cancelled');
+    if(proof.closedChecks.recover.digest===proof.closedChecks.cancel.digest)
+      return decide('repair-fresh-closed-vault-attempt',false,'Distinct attempts required');
+    return decide('verify-enrollment-to-wallet-ledger',true,'Recovery and cancellation confirmed; exact replay and fresh closed-object attempts checked');
   }
   const install = run('npm', ['ci','--ignore-scripts','--no-audit','--no-fund'], 180000);
   if (install.status !== 0) {
