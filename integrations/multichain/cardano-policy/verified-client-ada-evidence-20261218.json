@@ -1,0 +1,42 @@
+{
+  "receipts": {
+    "collateral-619b9d91866d71671e0c8ed4381d67938fabedc27e3b3ba0e35c1208": "d6d6b76a1243715ee7c433b831ae654ca69016f5e06c7810505c0d2628c19938",
+    "collateral-ef2de898c3ae69e41f88d165cc16b73112ae0affc81884e3d065af24": "0640053f83af5ceee563d16b748fad9359bf5425a10fb9856ba0ddcfbbea894e",
+    "collateral-1822df098435414ac4ab51b82fe21bfd19408d8fc471c90e812fc3ea": "817d7169a583d4cadc3f111b2eb8b2eeae6d61a95ebcbbe7224aafccb14a4d6d",
+    "collateral-df1335a708c32939fca5eb8a0f5e3ac7f15dea0ae93f21870e5b0103": "3122c82e214f6207927a2ed5f688e8cf2421d406e2b782ff1764cb59a3f27294",
+    "enrollment": "b71a6d9d1314af07d8d8b26d73ce5416a676e84374b115f06c6d8ecdceb8faf5",
+    "heartbeat": "9e0290708293c1699202e6de07c9bf3d9dd5dbb08e9c11576a0bb7595ac27b25",
+    "recover": "c3f3d20a5c7c5f4eeb07691a2745ae2aa7f0866d934be28c2ee00be7d2b95ee3",
+    "enrollmentCancel": "9d2cb19c1d07c304eb999928eed9a0c423d704e1e8db98929247422a2bd42ffb",
+    "cancel": "c973936d1bc084bca39863583a72fceb365c08d57ad665949da865d3ded53be3",
+    "unverifiedDeposit": "4ce7e04f88dca0a5c132deadab26c0880b8d888c29ca814b843a6a7ef3163a5c"
+  },
+  "evaluated": {
+    "heartbeat": {
+      "mem": 219941,
+      "steps": 86657360
+    },
+    "recover": {
+      "mem": 218165,
+      "steps": 83688516
+    },
+    "cancel": {
+      "mem": 172305,
+      "steps": 68242766
+    }
+  },
+  "ownerWitnessVerified": true,
+  "forgedWitnessRejected": true,
+  "unverifiedDepositRejectedByClient": true,
+  "heartbeatLineageVerified": true,
+  "spentTipRejected": true,
+  "wrongExpectedPolicyRejected": true,
+  "signedReplayRejected": true,
+  "receivedLovelace": "20000000",
+  "earlyRejected": true,
+  "quorumRejected": true,
+  "wrongDestinationRejected": true,
+  "heartbeatReset": true,
+  "guardianCancelRejected": true,
+  "validatorHash": "2cd6de844b5e09757c676d576764b673fd95ad5dbbad8b07070b5992"
+}

@@ -75,3 +75,40 @@ the client layer. See client-ada-evidence-20261218.json and
 client-multiasset-evidence-20261218.json. The client neither signs nor submits
 and does not prove enrollment provenance of unrelated outputs. Native
 validator and wallet connection remain pending.
+
+### Verified enrollment lineage in the local emulator
+
+`verified-vault.mjs` wraps the unsigned builders with a local-only
+application reader. It requires complete signed enrollment/heartbeat CBOR
+history, explicitly expected immutable policy and exact locked assets.
+The existing lockfile's Lucid Evolution 0.8.9 (MIT), CML 0.1.2 (MIT; upstream
+LICENSE, LICENSE-EMURGO and LICENSE-IOHK preserved in the package), and
+provider 0.4.8 (MIT) supply native body hashing, witness verification,
+transaction decoding and confirmed UTxO queries. No dependency changes.
+The reader checks the owner required signer and actual signature for every
+transaction, confirmation for every hash, exact output index/datum/address/
+value, consumed predecessor linkage and increasing liveness time. On each
+status read or action it independently checks that the exact tip still exists
+unspent on the same emulator. Enrollment roots with Plutus script data are
+outside this deliberately narrow path. This is not an arbitrary payment
+scanner and it does not trust a timestamp or selected address alone.
+
+Both ADA and multiasset cases execute the unchanged Plutus V3 script with
+real signed transactions, evaluate exact CBOR, confirm owner enrollment and
+heartbeat linkage, recover the entire 20,000,000 lovelace (plus three native
+tokens in the multiasset case), and cancel a separate vault. Negative cases
+include a forged owner witness with the same transaction body, an independently
+confirmed outsider deposit without required owner authorization, wrong policy,
+unrelated continuation, spent tip, early/quorum/destination/guardian-cancel
+and replay checks; the multiasset case also rejects incomplete payouts.
+The test uses a 45-second delay to leave time after emulator block confirmation.
+See verified-client-ada-evidence-20261218.json and
+verified-client-multiasset-evidence-20261218.json for the actual outputs.
+
+The outsider deposit succeeds at the **ledger** and is rejected by the
+**application**; this is still not native prevention of arbitrary script
+deposits. The caller must retain the signed lineage and expected policy.
+The root owner chooses the initial liveness timestamp. The reader uses only
+the disposable emulator, not a remote provider or full node/finality proof.
+Native Cardano node, wallets, independent security qualification and a
+production history transport remain unverified.

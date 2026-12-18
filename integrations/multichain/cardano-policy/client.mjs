@@ -16,6 +16,7 @@ export function policyClient(lucid,network,script){
  const datum=(p,t)=>Data.to(new Constr(0,[p.ownerKey,new Constr(0,[new Constr(0,[p.rescueKey]),new Constr(1,[])]),p.guardianKeys,BigInt(p.threshold),p.delayMs,time(t)]));
  const value=assets=>{if(!assets||typeof assets.lovelace!=='bigint'||assets.lovelace<=0n||Object.values(assets).some(x=>typeof x!=='bigint'||x<=0n))throw Error('Invalid locked value');return assets};
  return Object.freeze({address,
+  expectedDatum(spec,lastActiveMs){return datum(configuration(spec),lastActiveMs)},
   enrollment(spec,assets,lastActiveMs){
    const p=configuration(spec);
    return lucid.newTx().pay.ToContract(address,{kind:'inline',value:datum(p,lastActiveMs)},value(assets)).addSignerKey(p.ownerKey);

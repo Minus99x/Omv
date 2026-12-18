@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {Lucid,Emulator,generateEmulatorAccountFromPrivateKey,getAddressDetails,Data,Constr,validatorToAddress,makeAikenEvaluator,scriptFromNative,mintingPolicyToId,toUnit} from '@lucid-evolution/lucid';
+import {CML,Lucid,Emulator,generateEmulatorAccountFromPrivateKey,getAddressDetails,Data,Constr,validatorToAddress,makeAikenEvaluator,scriptFromNative,mintingPolicyToId,toUnit} from '@lucid-evolution/lucid';
 import {policyClient} from './client.mjs';
+import {openVerifiedCardanoVault} from './verified-vault.mjs';
 const spec=JSON.parse(readFileSync(new URL('./plutus.json',import.meta.url)));
 const script={type:'PlutusV3',script:spec.validators.find(v=>v.title.endsWith('.spend')).compiledCode};
 const [owner,g1,g2,rescue,other]=Array.from({length:5},()=>generateEmulatorAccountFromPrivateKey({lovelace:100000000n}));
@@ -10,7 +11,7 @@ const l=await Lucid(emu,'Custom'),addr=validatorToAddress('Custom',script);
 const hash=a=>getAddressDetails(a.address).paymentCredential.hash;
 const key=a=>l.selectWallet.fromPrivateKey(a.privateKey);
 const time=()=>emu.now();
-const delay=10000n,locked={lovelace:20000000n};
+const delay=45000n,locked={lovelace:20000000n};
 assert(process.argv.slice(2).every(x=>x==='--multiasset'),'unknown argument');
 const multiasset=process.argv.includes('--multiasset');
 const mintPolicy=scriptFromNative({type:'sig',keyHash:hash(owner)});
@@ -53,27 +54,57 @@ if(multiasset){
  assert.equal(await assetBalance(owner),7n);
 }
 const start=time();key(owner);await submit('enrollment',client.enrollment(scope,locked,start),[owner]);
-const u0=await current();if(multiasset){assert.equal(u0.assets[unit],3n);assert.equal(await assetBalance(owner),4n);}
+const u0=await current();
+const entry=(label,u,lastActiveMs)=>({cbor:signedTxs[label],outputIndex:u.outputIndex,lastActiveMs});
+const open=(history,expectedScope=scope)=>openVerifiedCardanoVault({lucid:l,script,spec:expectedScope,assets:locked,history});
+const root=entry('enrollment',u0,start),initial=await open([root]);
+assert.equal((await initial.status()).ready,false);
+await assert.rejects(open([root],{...scope,destination:other.address}),/expected policy/);
+// A fabricated witness with the correct public key cannot authenticate the
+// confirmed output. The body and its hash are unchanged.
+const forged=CML.Transaction.from_cbor_hex(root.cbor),ws=forged.witness_set();
+const witness=ws.vkeywitnesses().get(0),bad=CML.VkeywitnessList.new();
+bad.add(CML.Vkeywitness.new(witness.vkey(),CML.Ed25519Signature.from_hex('00'.repeat(64))));
+ws.set_vkeywitnesses(bad);
+const invalid=CML.Transaction.new(forged.body(),ws,true,forged.auxiliary_data());
+await assert.rejects(open([{...root,cbor:invalid.to_cbor_hex()}]),/owner witness/);
+if(multiasset){assert.equal(u0.assets[unit],3n);assert.equal(await assetBalance(owner),4n);}
 await assert.rejects(spend(u0,1,start,start+5000,[g1,g2],transfer(rescue)).complete({localUPLCEval:true}));
-emu.awaitSlot(15);const first=time();
+emu.awaitSlot(50);const first=time();
 await assert.rejects(spend(u0,1,first,first+5000,[g1],transfer(rescue)).complete({localUPLCEval:true}));
 await assert.rejects(spend(u0,1,first,first+5000,[g1,g2],transfer(other)).complete({localUPLCEval:true}));
 const until=first+5000;
-key(owner);await submit('heartbeat',client.action({spec:scope,utxo:u0,actorAddresses:[owner.address],kind:'heartbeat',lastActiveMs:start,validFrom:first,validTo:until}),[owner]);
+key(owner);await submit('heartbeat',await initial.action({actorAddresses:[owner.address],kind:'heartbeat',validFrom:first,validTo:until}),[owner]);
 const u1=await current();assert.notEqual(u1.txHash,u0.txHash);
+await assert.rejects(initial.status(),/spent or absent/);
+const following=entry('heartbeat',u1,until),active=await open([root,following]);
+assert.equal((await active.status()).ready,false);
+await assert.rejects(open([following]),/Enrollment root/);
+await assert.rejects(open([root,{...root,lastActiveMs:start}]),/lineage/);
 assert.throws(()=>client.action({spec:{...scope,destination:other.address},utxo:u1,actorAddresses:[g1.address,g2.address],kind:'recover',lastActiveMs:until,validFrom:until+10000,validTo:until+15000}),/datum/);
 await assert.rejects(spend(u1,1,first,until,[g1,g2],transfer(rescue)).complete({localUPLCEval:true}));
-emu.awaitSlot(20);const ready=time(),before=await balance(rescue),assetBefore=await assetBalance(rescue);
+emu.awaitSlot(60);const ready=time(),before=await balance(rescue),assetBefore=await assetBalance(rescue);
 if(multiasset){
  await assert.rejects(spend(u1,1,ready,ready+60000,[g1,g2],b=>b.pay.ToAddress(rescue.address,{lovelace:locked.lovelace,[unit]:2n})).complete({localUPLCEval:true}));
  await assert.rejects(spend(u1,1,ready,ready+60000,[g1,g2],b=>b.pay.ToAddress(rescue.address,{lovelace:locked.lovelace})).complete({localUPLCEval:true}));
 }
-key(g1);await submit('recover',client.action({spec:scope,utxo:u1,actorAddresses:[g1.address,g2.address],kind:'recover',lastActiveMs:until,validFrom:ready,validTo:ready+60000}),[g1,g2]);
+assert.equal((await active.status()).ready,true);
+key(g1);await submit('recover',await active.action({actorAddresses:[g1.address,g2.address],kind:'recover',validFrom:ready,validTo:ready+60000}),[g1,g2]);
+await assert.rejects(active.status(),/spent or absent/);
 assert.equal(await balance(rescue)-before,locked.lovelace);assert.equal((await l.utxosAt(addr)).length,0);if(multiasset)assert.equal(await assetBalance(rescue)-assetBefore,3n);
 await assert.rejects(async()=>emu.submitTx(signedTxs.recover),/input|spent|utxo|UTxO/i);assert.equal(await balance(rescue)-before,locked.lovelace);
 key(owner);const cancelStart=time();await submit('enrollmentCancel',client.enrollment(scope,locked,cancelStart),[owner]);
 const u2=await current();await assert.rejects(spend(u2,2,time(),time()+5000,[g1],transfer(owner)).complete({localUPLCEval:true}));
 const assetBeforeCancel=await assetBalance(owner);
-key(owner);await submit('cancel',client.action({spec:scope,utxo:u2,actorAddresses:[owner.address],kind:'cancel',lastActiveMs:cancelStart,validFrom:time(),validTo:time()+5000}),[owner]);assert.equal((await l.utxosAt(addr)).length,0);
+const cancelRoot=entry('enrollmentCancel',u2,cancelStart);
+await assert.rejects(open([root,cancelRoot]),/lineage/);
+const cancellable=await open([cancelRoot]);
+key(owner);await submit('cancel',await cancellable.action({actorAddresses:[owner.address],kind:'cancel',validFrom:time(),validTo:time()+5000}),[owner]);
+await assert.rejects(cancellable.status(),/spent or absent/);assert.equal((await l.utxosAt(addr)).length,0);
 if(multiasset){assert.equal(await assetBalance(owner)-assetBeforeCancel,3n);assert.equal(await assetBalance(rescue)-assetBefore,3n);}
-console.log('OMEGAVAULT_CARDANO_EMULATOR '+JSON.stringify({receipts,evaluated,signedReplayRejected:true,receivedLovelace:String(locked.lovelace),...(multiasset?{nativeAsset:unit,minted:'7',receivedNativeAsset:'3',canceledNativeAsset:'3',partialPayoutRejected:true,omittedAssetRejected:true}:{}),earlyRejected:true,quorumRejected:true,wrongDestinationRejected:true,heartbeatReset:true,guardianCancelRejected:true,validatorHash:spec.validators[0].hash}));
+// Direct deposits are physically possible but cannot impersonate enrollment.
+key(other);const donationTime=time(),donated={lovelace:locked.lovelace};
+await submit('unverifiedDeposit',l.newTx().pay.ToContract(addr,{kind:'inline',value:datum(donationTime)},donated),[other]);
+const donation=await current();
+await assert.rejects(openVerifiedCardanoVault({lucid:l,script,spec:scope,assets:donated,history:[entry('unverifiedDeposit',donation,donationTime)]}),/Missing owner required signer/);
+console.log('OMEGAVAULT_CARDANO_EMULATOR '+JSON.stringify({receipts,evaluated,ownerWitnessVerified:true,forgedWitnessRejected:true,unverifiedDepositRejectedByClient:true,heartbeatLineageVerified:true,spentTipRejected:true,wrongExpectedPolicyRejected:true,signedReplayRejected:true,receivedLovelace:String(locked.lovelace),...(multiasset?{nativeAsset:unit,minted:'7',receivedNativeAsset:'3',canceledNativeAsset:'3',partialPayoutRejected:true,omittedAssetRejected:true}:{}),earlyRejected:true,quorumRejected:true,wrongDestinationRejected:true,heartbeatReset:true,guardianCancelRejected:true,validatorHash:spec.validators[0].hash}));
