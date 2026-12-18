@@ -1,0 +1,43 @@
+# XRPL native recovery authorization (reduced semantics)
+
+Reconciles the original reviewed XRPL standalone candidate (2026-12-14)
+into the shared multichain SDK workspace without overwriting either history.
+Uses [rippled 3.1.3](https://github.com/XRPLF/rippled/tree/3.1.3), ISC
+(see pinned LICENSE.md), and existing exact xrpl 6.0.0 lock, ISC. Official
+Linux x86_64 .deb from
+https://repos.ripple.com/repos/rippled-deb/pool/stable/rippled_3.1.3-1_amd64.deb
+has SHA-256 2d7bcca6c8148c395d827681870a5e033521719c2d2c34b64d2cf923af3aa07c,
+as published in the official noble/jammy stable binary-amd64 package indexes.
+No upstream source or binaries redistributed. This tested package is not
+a statement that this is the newest release or a production security review.
+
+Install existing shared lock, then from repository root:
+```sh
+bash integrations/multichain/xrpl-policy/run-disposable.sh /path/to/rippled_3.1.3-1_amd64.deb
+```
+The wrapper verifies package integrity, rejects external network interfaces
+and routes, extracts rather than installs the package, starts standalone on
+loopback only, uses a temporary home and fresh ledger, and tears down the node.
+Known public standalone genesis key is used only to fund random test accounts.
+The SDK generates keys, builds, signs, combines signatures and hashes transactions.
+For the recovered regular key, the pinned SDK's documented Wallet masterAddress
+option identifies the original account while the regular key signs.
+
+Actual 2026-12-18 run: 11 validated successful transactions and 5 native
+admission denials; transaction and validated ledger hashes retained in
+evidence-20261218.json. Owner enrolled three guardians (two required), nominated
+an initial regular key and disabled the master key. Owner then cancelled the
+signer list, and the previously signed rotation was rejected. After reenrollment,
+one guardian and an outsider quorum failed, true quorum rotated the regular key,
+exact signed replay and old-key payment failed, and the new regular key actually
+transferred 1,000,000 drops to the nominated replacement address. The recipient
+balance increased by exactly that amount. The native quorum subsequently rotated
+to an arbitrary key outside the policy, which proves the boundary.
+
+Native signer-list authorization does **not** enforce resettable owner inactivity,
+heartbeat resets, or an immutable payout/recovery key. The adapter nominates a
+replacement; this is not a native guarantee. Owner cancellation removes the
+signer list through a regular-key-signed account transaction; it is not a
+time-bound inactivity veto. The test is real standalone XRPL, not a mainnet
+transaction or a claim that Hooks are available on XRPL mainnet. A chain-native
+mechanism with canonical OmegaVault guarantees remains necessary.
