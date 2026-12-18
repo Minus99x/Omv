@@ -156,3 +156,28 @@ not counted as chain transactions. The retained native receipts are
 emulator execution (not validator consensus), and the shared API deliberately
 does not pretend to verify arbitrary public RPC, TON Connect wallet
 transport, storage rent, or asynchronous network delivery.
+
+### Detached Wallet V4 authorization (2026-12-18)
+
+`prepareTonWalletReview`, exported by the multichain TON entry, uses the
+pinned MIT-licensed TON SDK 16.3.0, Core 0.63.1 and Crypto 3.3.0. It binds
+the native wallet address, public key, deployed V4 code and empty plugin
+dictionary to the verified vault, current wallet seqno, exact round,
+expiry, attached value, and fixed destination. The SDK supplies the actual
+signing cell; the caller receives its BOC and returns a detached signature
+without providing a secret key. The native SDK verifies the signature and
+assembles the same transfer. The helper does not submit it. Fresh vault
+state and wallet transaction identity are required again before releasing
+the signed cell. Cancelled and consumed review sessions cannot be reused.
+
+`node --test integrations/ton/vault-ledger.test.mjs` from repository root:
+2 tests passed, including 11 wallet-signed positive TVM operations and 23
+native policy denials; six additional wallet-review denials distinguish
+wrong account key, wrong signer, cancellation, expiration, changed wallet
+seqno and a heartbeat invalidating outstanding consent. All successful
+operations reject reuse of the detached signing session. Fixed delivery was
+1,000,000,000 nanotons (999,979,384 net after fees), and owner cancellation
+returned the full principal. Exact native results are retained in
+`vault-wallet-review-evidence-20261218.json`; the native program is unchanged.
+This is V4 sandbox-only, not TON Connect integration, validator consensus
+or a production release. The existing SDK audit blocker remains.

@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import {randomBytes} from 'node:crypto';
 import {Blockchain,createShardAccount} from '@ton/sandbox';
 import {WalletContractV4} from '@ton/ton';
-import {keyPairFromSeed} from '@ton/crypto';
-import {beginCell,Dictionary,internal,toNano,SendMode,contractAddress} from '@ton/core';
+import {keyPairFromSeed,sign} from '@ton/crypto';
+import {Cell,beginCell,Dictionary,internal,toNano,SendMode,contractAddress} from '@ton/core';
 import {reviewVault} from './vault-intent.mjs';
-import {openVerifiedTonSandboxVault} from '../multichain/ton-policy.mjs';
+import {openVerifiedTonSandboxVault,prepareTonWalletReview} from '../multichain/ton-policy.mjs';
 import {OmegaVault,compileVault,initialData,storeEnroll,storeHeartbeat,storeApprove,storeRecover,storeCancel} from './tolk-vault.mjs';
 
 const value=toNano('1'), gas=toNano('0.05'), delay=100n;
@@ -46,7 +46,9 @@ test('TON native vault: signed enrollment, inactivity and quorum reset, fixed pa
   const build=async({destination=recipient.address,guardians=keys,threshold=2n,inactivity=delay}={})=>OmegaVault.fromInit(owner.address,destination,guardians,threshold,inactivity,value,BigInt('0x'+randomBytes(32).toString('hex')));
   const balance=async addr=>(await chain.getContract(addr)).balance;
   const initial=await balance(recipient.address);
-  const evidence={denials:{},receipts:{}};
+  const evidence={denials:{},receipts:{},walletReviewDenials:[]};
+  const session=(vault,actor,kind)=>prepareTonWalletReview({chain,vault,actor:actor.address,publicKey:actor.keys.publicKey,kind});
+  const detachedSignature=(review,actor)=>sign(Cell.fromBoc(Buffer.from(review.payloadBoc,'base64'))[0].hash(),actor.keys.secretKey);
   async function submit(vault,actor,kind,round,deploy=false,attached,rawBody,reviewed){
     const msg={$$type:kind,...(kind==='Enroll'?{}:{round})};
     const body=rawBody??beginCell().store(bodies[kind](msg)).endCell();
@@ -60,9 +62,15 @@ test('TON native vault: signed enrollment, inactivity and quorum reset, fixed pa
     return r;
   }
   async function accept(label,vault,actor,kind,round,deploy=false){
-    const verified=await openVerifiedTonSandboxVault({chain,vault});
-    const reviewed=await verified.prepare({actor:actor.address,kind});
-    const result=await submit(vault,actor,kind,round,deploy,undefined,undefined,reviewed);
+    const pending=await session(vault,actor,kind);
+    assert.equal(pending.review.round,round);
+    assert.equal(pending.review.attachedNano,kind==='Enroll'?value+toNano('0.25'):gas);
+    const signed=await pending.accept(detachedSignature(pending.review,actor));
+    await assert.rejects(pending.accept(detachedSignature(pending.review,actor)),/already consumed/);
+    const seqno=await actor.wallet.getSeqno();
+    const result=await actor.wallet.send(signed);
+    assert.equal(await actor.wallet.getSeqno(),seqno+1);
+    assert(success(at(result,actor.address)),'native wallet accepted detached signature');
     const tx=at(result,vault.address);assert(success(tx),label+' failed');
     evidence.receipts[label]=hash(tx);
     return result;
@@ -96,6 +104,24 @@ test('TON native vault: signed enrollment, inactivity and quorum reset, fixed pa
   await assert.rejects(reviewVault(new OmegaVault(outsider.address,contract.init)),/Canonical/);
   await deny('non-owner enrollment',contract,outsider,'Enroll',0n,true);
   await deny('insufficient enrollment',contract,owner,'Enroll',0n,true,value);
+  await assert.rejects(prepareTonWalletReview({chain,vault:contract,actor:owner.address,publicKey:g1.keys.publicKey,kind:'Enroll'}),/does not match/);
+  evidence.walletReviewDenials.push('wrong account key');
+  const wrongSigner=await session(contract,owner,'Enroll');
+  await assert.rejects(wrongSigner.accept(detachedSignature(wrongSigner.review,g1)),/Wrong wallet signature/);
+  evidence.walletReviewDenials.push('wrong signer');
+  const cancelledReview=await session(contract,owner,'Enroll');
+  cancelledReview.cancel();
+  await assert.rejects(cancelledReview.accept(detachedSignature(cancelledReview.review,owner)),/cancelled/);
+  evidence.walletReviewDenials.push('cancelled review');
+  const expires=await session(contract,owner,'Enroll');
+  chain.now+=60;
+  await assert.rejects(expires.accept(detachedSignature(expires.review,owner)),/Stale/);
+  evidence.walletReviewDenials.push('expired consent');
+  const staleSeqno=await session(contract,owner,'Enroll');
+  await owner.wallet.sendTransfer({seqno:await owner.wallet.getSeqno(),secretKey:owner.keys.secretKey,timeout:chain.now+60,
+    sendMode:SendMode.PAY_GAS_SEPARATELY,messages:[internal({to:funding.address,value:gas,bounce:true})]});
+  await assert.rejects(staleSeqno.accept(detachedSignature(staleSeqno.review,owner)),/Stale/);
+  evidence.walletReviewDenials.push('wallet seqno changed');
   await accept('enroll',contract,owner,'Enroll',0n,true);
   let verified=await openVerifiedTonSandboxVault({chain,vault:contract});
   assert.equal((await verified.snapshot()).phase,1n);
@@ -119,7 +145,10 @@ test('TON native vault: signed enrollment, inactivity and quorum reset, fixed pa
   await deny('premature recovery with quorum',contract,g1,'Recover',1n);
   chain.now+=90;
   await deny('non-owner heartbeat',contract,g1,'Heartbeat',1n);
+  const beforeHeartbeat=await session(contract,g3,'Approve');
   await accept('heartbeat',contract,owner,'Heartbeat',1n);
+  await assert.rejects(beforeHeartbeat.accept(detachedSignature(beforeHeartbeat.review,g3)),/Stale/);
+  evidence.walletReviewDenials.push('heartbeat invalidates review');
   state=await vault.getStatus();
   assert.equal(state.round,2n);assert.deepEqual((await verified.snapshot()).approvals,[]);assert.equal(state.approvals,0n);assert.equal(state.eligibleAt,BigInt(chain.now)+delay);
   chain.now+=100;
@@ -158,7 +187,7 @@ test('TON native vault: signed enrollment, inactivity and quorum reset, fixed pa
   await deny('cancel replay',other,owner,'Cancel',1n);
   await deny('cancelled recovery',other,g1,'Recover',1n);
   assert.equal(await balance(recipient.address),initial+delta);
-  console.log('OMEGAVAULT_TON '+JSON.stringify({engine:'TVM sandbox',verifiedNativeSnapshot:true,compiler:'Tolk '+version,codeHash,vault:contract.address.toRawString(),
+  console.log('OMEGAVAULT_TON '+JSON.stringify({engine:'TVM sandbox',verifiedNativeSnapshot:true,detachedWalletV4Signatures:true,compiler:'Tolk '+version,codeHash,vault:contract.address.toRawString(),
     cancelledVault:other.address.toRawString(),recipient:recipient.address.toRawString(),principalNano:value.toString(),
     recipientDeltaNano:delta.toString(),deliveryHash:hash(delivered),returnHash:hash(returned),...evidence}));
 });
