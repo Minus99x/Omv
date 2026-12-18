@@ -79,7 +79,11 @@ async function checkClosed(label,state,initialSharedVersion,key,kind,round=0n) {
     assert.equal(confirmed.$kind,'FailedTransaction');
     assert.equal(confirmed.FailedTransaction.effects.transactionDigest,digest);
     const error=confirmed.FailedTransaction.status.error;
-    assert.equal(error?.ObjectIdError?.name,'InputObjectDeleted',JSON.stringify(error));
+    // gRPC 3.1.1 emits the validator enum as an Unknown description when
+    // the protobuf error has no objectId details. Require the exact enum.
+    assert.equal(confirmed.FailedTransaction.effects.status.success,false);
+    assert(error?.ObjectIdError?.name==='InputObjectDeleted' ||
+      (error?.$kind==='Unknown' && error.message==='InputObjectDeleted'),JSON.stringify(error));
     rejection='confirmed-input-deleted';
   }
   const current=await read();
