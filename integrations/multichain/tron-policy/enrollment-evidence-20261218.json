@@ -1,0 +1,34 @@
+{
+  "genesisId": "000000000000000035b273dd0ba9aa68a8b6f659bb9d6905b43c1f3c7bda8cb5",
+  "policyHash": "cf81427794bc5107714e3ddb64e170d0c936ab0d0c80fa9ea11e2d1bcdceef94",
+  "policy": {
+    "version": 1,
+    "chain": "tron",
+    "network": "tron-local:000000000000000035b273dd0ba9aa68a8b6f659bb9d6905b43c1f3c7bda8cb5",
+    "owner": "TY1LgNfCnoXMhmCjwRnihMsdk7qtLCv5rx",
+    "destination": "TRiB8Jbo2uGGhZKXRfnFcksUiSCV2xy9k5",
+    "guardians": [
+      "TGv8mi92Pm6mhefFhSmo1xsaBNvigjrqEc",
+      "TRZushvNBcYBUKxE9f2wnmrBBUsHfgjNgF",
+      "TSDiSerZLfLCeBYTEUGv8nsuR8VZzjfMYQ"
+    ],
+    "threshold": 2,
+    "delayMs": "12000",
+    "scope": {
+      "amountSun": "1000000",
+      "bytecodeSha": "f2e6d358945350bc27ee2270ad367c33a1c4686c2245d3a5dd8b7cc77dc3e5db",
+      "abiSha": "7b28fa79375fa3fc700cf34994036e7c55f3ae59a54d46024ab3188e4936f7b7"
+    }
+  },
+  "vault": "TGRcXciVyoritk7WKeM2hgMrcswRe5jnBz",
+  "txID": "abc1f562afe270ac93c95bcd082d9fe21c0026f1a7b3ffeeeeedcda3660d1f01",
+  "blockID": "0000000000000004d0433b715527248f11d05b364c328d98bf859980ce2e08a0",
+  "blockNumber": 4,
+  "solidified": true,
+  "amountSun": "1000000",
+  "guardianProofs": 3,
+  "ownerProof": true,
+  "wrongSignerRejected": true,
+  "scopeChangesRejected": true,
+  "consumedOnce": true
+}

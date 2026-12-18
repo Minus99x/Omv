@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 umask 077
-[[ $# == 1 ]] || { echo "usage: $0 VERIFIED_RELEASE_DIRECTORY" >&2; exit 2; }
+[[ $# == 1 || ($# == 2 && "$2" == proof) ]] || { echo "usage: $0 VERIFIED_RELEASE_DIRECTORY [proof]" >&2; exit 2; }
+test_file=local-ledger.mjs
+if [[ "${2:-}" == proof ]];then test_file=proof-ledger.mjs;fi
 release="$(realpath "$1")";here="$(cd "$(dirname "$0")" && pwd)"
 (cd "$release"; sha256sum -c <<'SUM'
 709423e8d14ccba391daeef7aa78bb5f41a1b69559cc867346beacbd6aae39c9  FullNode-x64.jar
@@ -26,7 +28,7 @@ pid=$!
 for i in {1..90};do
  kill -0 "$pid" || { tail -35 "$tmp/node.log" | sed -E 's/[0-9a-fA-F]{64}/[redacted]/g';exit 1; }
  if curl --noproxy '*' -fsS -X POST -H 'content-type:application/json' -d '{}' http://127.0.0.1:8090/wallet/getnowblock 2>/dev/null | node -e 'let b="";process.stdin.on("data",x=>b+=x);process.stdin.on("end",()=>{try{if(JSON.parse(b).block_header.raw_data.number>=2)process.exit(0)}catch{}process.exit(1)})';then
-  "${clean[@]}" node "$here/local-ledger.mjs" "$tmp/accounts.json" "$release/tron-soljson.cjs";exit
+  "${clean[@]}" node "$here/$test_file" "$tmp/accounts.json" "$release/tron-soljson.cjs";exit
  fi
  sleep 1
 done

@@ -56,3 +56,28 @@ that bypass a contract receive function (e.g. forced funds after closure)
 are outside the tested payout lifecycle and may be stranded; do not use a
 closed vault as a deposit address. No production deployment, live assets,
 external wallet UI qualification or independent security review.
+
+## Shared application enrollment
+
+The consent adapter in enrollment.mjs uses the existing shared
+prepareEnrollment participant proof service and TronWeb signed-message
+verification. The signed policy binds exact isolated genesis, normalized owner,
+three guardians, fixed rescue, quorum, delay, funding SUN, compiler bytecode and
+ABI SHA-256. The session is consumed once for *unsigned* deployment preparation;
+wallet transaction signing and submission remain separate. The contract itself
+continues to require owner-authorized deployment and native guardian quorum;
+participant key proofs are application consent, not an additional TVM rule.
+Direct native owner enrollment remains possible.
+
+Run the focused variant:
+```sh
+bash integrations/multichain/tron-policy/run-disposable.sh /path/to/verified/artifacts proof
+```
+Actual fresh private TVM ledger: wrong signer, incomplete proof, changed amount,
+changed genesis, changed bytecode and consumed session were rejected; three
+distinct guardian proofs plus owner proof enabled exact owner-signed deployment.
+Independently confirmed solidified receipt, native balance, owner, immutable
+destination, threshold, delay and all three guardian entries match the signed
+policy. See enrollment-evidence-20261218.json; this is a separate fresh ledger,
+not a rerun of the unchanged lifecycle suite. Third-party wallet UI integration
+remains unverified.
