@@ -41,3 +41,10 @@ cancellation returned 1,000,000 stroops to the owner. See
 evidence-20261218.log for actual outputs. Authorization hashes are XDR
 authorization preimage hashes, NOT validator transaction hashes; full
 stellar-core validator-level execution and transaction receipts remain pending.
+
+The unsigned application client uses the shared pinned @stellar/stellar-sdk
+17.5.0 (Apache-2.0) to generate exact Soroban invocations. Run
+`node --test integrations/multichain/stellar-policy/client.test.mjs` from
+the repository root (2/2 passed). These are operation serialization and input
+validation tests, not another validator or VM proof. Wallet signing, RPC
+simulation, submission and confirmation still require integration.
