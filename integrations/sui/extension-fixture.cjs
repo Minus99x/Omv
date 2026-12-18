@@ -20,8 +20,8 @@ exports.createExtensionFixture=function(origin){
 import {Ed25519Keypair} from '@mysten/sui/keypairs/ed25519';
 import {Transaction} from '@mysten/sui/transactions';
 import {fromBase64,toBase64} from '@mysten/sui/utils';
-const keys=Array.from({length:3},()=>new Ed25519Keypair());
-const names=['Owner wallet','Guardian one','Guardian two'];
+const keys=Array.from({length:4},()=>new Ed25519Keypair());
+const names=['Owner wallet','Guardian one','Guardian two','Guardian three'];
 const accounts=keys.map((key,i)=>({name:names[i],address:key.toSuiAddress(),publicKey:toBase64(key.getPublicKey().toRawBytes())}));
 const stats={proof:0,sign:0,declined:0};
 globalThis.fixturePublic={accounts,stats};

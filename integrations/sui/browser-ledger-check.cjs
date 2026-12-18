@@ -42,8 +42,8 @@ const {setTimeout:sleep}=require('node:timers/promises');
     const worker=browser.serviceWorkers()[0]??await browser.waitForEvent('serviceworker',{timeout:15000});
     assert(worker.url().startsWith('chrome-extension://'));
     const accounts=await worker.evaluate(()=>globalThis.fixturePublic.accounts);
-    const [owner,g1,g2]=accounts.map(a=>a.address);
-  for(const recipient of [owner,g1,g2]){
+    const [owner,g1,g2,g3]=accounts.map(a=>a.address);
+  for(const recipient of [owner,g1,g2,g3]){
     await requestSuiFromFaucetV2({host:getFaucetHost('localnet'),recipient});
     for(let i=0;i<45&&await balance(recipient)<100000000n;i++)await sleep(500);
     assert(await balance(recipient)>=100000000n,'Faucet funding not confirmed');
@@ -94,29 +94,41 @@ const {setTimeout:sleep}=require('node:timers/promises');
       await select('Owner wallet',owner);
       await p.getByLabel('Amount in MIST',{exact:true}).fill('1000000');
       await p.getByLabel('Fixed rescue address').fill(destination);
-      await p.getByLabel('Guardian addresses, one per line').fill(g1+'\n'+g2);
+      await p.getByLabel('Guardian addresses, one per line').fill(g1+'\n'+g2+'\n'+g3);
       await p.getByLabel('Required approvals').fill('2');
       await p.locator('#policy').getByLabel('Inactivity period',{exact:true}).fill(value);
       await p.locator('#policy select[name=delayUnit]').selectOption(unit);
       await p.getByRole('button',{name:'Start owner and guardian proofs'}).click();
       const proof=p.getByRole('button',{name:'Sign enrollment key proof'});
       if(label==='enroll'){await consent(proof,false);await p.getByText('Proof not accepted. Check the wallet and enrollment session.').waitFor();}
-      await consent(proof);await p.getByText('Owner: verified · Guardians: 0/2 · Active').waitFor();
-      await select('Guardian one',g1);await consent(proof);await p.getByText('Owner: verified · Guardians: 1/2 · Active').waitFor();
-      await select('Guardian two',g2);await consent(proof);await p.getByText('Owner: verified · Guardians: 2/2 · Active').waitFor();
+      await consent(proof);await p.getByText('Owner: verified · Guardians: 0/3 · Active').waitFor();
+      await select('Guardian one',g1);await consent(proof);await p.getByText('Owner: verified · Guardians: 1/3 · Active').waitFor();
+      await select('Guardian two',g2);await consent(proof);await p.getByText('Owner: verified · Guardians: 2/3 · Active').waitFor();
+      await select('Guardian three',g3);await consent(proof);await p.getByText('Owner: verified · Guardians: 3/3 · Active').waitFor();
       await select('Owner wallet',owner);
       await p.getByRole('button',{name:'Prepare verified enrollment'}).click();
       const id=shared(await reviewAndSend(label));
       const state=await readVault(client,packageId,id);
       assert.equal(state.owner,owner);assert.equal(state.destination,destination);
-      assert.deepEqual([...state.guardians].sort(),[g1,g2].sort());
+      assert.deepEqual([...state.guardians].sort(),[g1,g2,g3].sort());
       assert.equal(state.threshold,'2');assert.equal(state.funds.balance,'1000000');
       assert.equal(state.delay_ms,unit==='days'?'86400000':'5000');
       return id;
     }
+    async function statusSnapshot(expected){
+      const before=rpcCalls.filter(v=>v.endsWith('/ExecuteTransaction')).length;
+      await panel.getByRole('button',{name:'Read current vault status'}).click();
+      const status=panel.locator('#snapshot');
+      await status.waitFor();
+      for(let i=0;i<40&&!(await status.textContent()).includes(expected[0]);i++)await sleep(250);
+      for(const line of expected)assert((await status.textContent()).includes(line),line);
+      assert.equal(await p.getByRole('button',{name:'Request signature'}).count(),0);
+      assert.equal(rpcCalls.filter(v=>v.endsWith('/ExecuteTransaction')).length,before);
+    }
     const enrolled=await enroll('enroll','1','days');
     const cancelled=await readVault(client,packageId,enrolled);
     await existing('cancel',enrolled);
+    await statusSnapshot(['Inactivity not yet met','Approvals 0/2 required (3 enrolled)','Recovery conditions not met at read','Selected wallet: Owner']);
     const executed=()=>rpcCalls.filter(v=>v.endsWith('/ExecuteTransaction')).length;
     const beforeCancel=executed();
     await panel.getByRole('button',{name:'Prepare unsigned transaction'}).click();
@@ -154,14 +166,17 @@ const {setTimeout:sleep}=require('node:timers/promises');
     const first=await readVault(client,packageId,recovery);assert.deepEqual(first.approvals,[g1]);assert.equal(await balance(destination),0n);
     await select('Guardian two',g2);await existing('approve',recovery);await reviewAndSend('approve2');
     const quorum=await readVault(client,packageId,recovery);assert.deepEqual([...quorum.approvals].sort(),[g1,g2].sort());
-    await existing('recover',recovery);await reviewAndSend('recover');
+    await select('Guardian three',g3);await existing('recover',recovery);
+    await statusSnapshot(['Inactivity met','Approvals 2/2 required (3 enrolled)','Recovery conditions met at read','Selected wallet: Guardian (not approved)']);
+    assert(!quorum.approvals.includes(g3));
+    await select('Guardian two',g2);await existing('recover',recovery);await reviewAndSend('recover');
     await p.getByText('Recovery confirmed',{exact:true}).waitFor();
     const closure=await readClosure(client,chainIdentifier,receipts.recover,quorum,'recover');
     assert.equal(closure.recipient,destination);assert.equal(await balance(destination),1000000n);
-    assert.deepEqual(await worker.evaluate(()=>globalThis.fixturePublic.stats),{proof:6,sign:9,declined:2});
+    assert.deepEqual(await worker.evaluate(()=>globalThis.fixturePublic.stats),{proof:8,sign:9,declined:2});
     assert.equal(new Set(Object.values(receipts)).size,8);
     await p.close();
     console.log('OMEGAVAULT_BROWSER_LEDGER '+JSON.stringify({sha:process.env.GITHUB_SHA,chainIdentifier,packageId,
-      enrolled,recovery,heartbeatReset:true,recoveryEnrolledByBrowser:true,receivedMist:'1000000',receipts,provider:'installed-disposable-wallet-standard-extension',extensionConsent:true,declinedProof:true,declinedTransaction:true,disconnectInvalidatedSignature:true,standaloneHost:true,crossOriginDenied:true,rpcCalls:rpcCalls.length}));
+      enrolled,recovery,heartbeatReset:true,recoveryEnrolledByBrowser:true,receivedMist:'1000000',readOnlyStatus:true,guardianCount:3,threshold:2,nonApprovingGuardian:g3,receipts,provider:'installed-disposable-wallet-standard-extension',extensionConsent:true,declinedProof:true,declinedTransaction:true,disconnectInvalidatedSignature:true,standaloneHost:true,crossOriginDenied:true,rpcCalls:rpcCalls.length}));
   }finally{await browser?.close();extension?.dispose();await host.close()}
 })().catch(error=>{console.error(error.stack);process.exitCode=1});

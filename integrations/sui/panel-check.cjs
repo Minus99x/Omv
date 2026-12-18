@@ -24,7 +24,7 @@ const assert=require('node:assert/strict');
     });
     const addr=n=>'0x'+String(n).repeat(64);
     const field=n=>p.locator('[name="'+n+'"]');
-    const go=()=>p.locator('button').click();
+    const go=()=>p.getByRole('button',{name:'Prepare unsigned transaction'}).click();
     for(const [key,value] of Object.entries({amountMist:'10000',guardians:addr(3)+'\n'+addr(4),destination:addr(5),threshold:'2',days:'30'}))
       await field(key).fill(value);
     await go();

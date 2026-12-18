@@ -139,3 +139,13 @@ a separate cancellation by disconnecting before submission. It checks no
 execution RPC was made, the exact vault object is unchanged, and a fresh
 connection and signature are required before cancellation. The extension
 remains a test fixture, not an independent third-party wallet.
+
+The read-only status button for an existing vault reads the deployment-scoped
+vault and native shared Sui Clock, verifies the exact local genesis before and
+after the reads, and displays the current round, distinct approval count,
+threshold, role, eligibility, fixed destination and amount. The snapshot does
+not request a signature or submit a transaction. It is not a guarantee that
+the state is unchanged at execution. The ledger acceptance path enrolls three
+distinct guardians, requires two approvals and actually recovers without the
+third guardian approving. The disposable fixture is still not a third-party
+wallet qualification.

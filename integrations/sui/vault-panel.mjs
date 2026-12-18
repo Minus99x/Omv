@@ -1,7 +1,7 @@
 import {parseLocalDelay,formatLocalDelay} from './delay.mjs';
 import {prepareLocalReview} from './wallet-review.mjs';
 import {vaultAction} from './vault-actions.mjs';
-import {readVault} from './vault-state.mjs';
+import {readVault,readVaultStatus} from './vault-state.mjs';
 
 // Mount once per wallet session. The host supplies trusted deployment details,
 // a read-only client and a review callback. No signing or submission here.
@@ -35,16 +35,18 @@ export function mountVaultPanel(host,{packageId,account,client,review,chainIdent
     <label>Inactivity period<input name="days" required pattern="[0-9]+"></label>
     <label>Inactivity unit<select name="delayUnit"><option value="days">Days</option><option value="seconds">Seconds (localnet)</option><option value="milliseconds">Milliseconds (localnet)</option></select></label></fieldset>
     <label hidden>Vault ID<input name="vault" disabled required></label>
-    <pre></pre><button>Prepare unsigned transaction</button>
+    <button type="button" id="inspect" hidden>Read current vault status</button><output id="snapshot" aria-live="polite"></output>
+    <pre></pre><button type="submit">Prepare unsigned transaction</button>
     <output role="status"></output></form></section>`;
   const form=root.querySelector('form'), fields=form.elements;
   const status=root.querySelector('[role=status]'), summary=root.querySelector('pre');
   root.getElementById('account').textContent='Wallet '+account;
+  const inspect=root.getElementById('inspect'), snapshot=root.getElementById('snapshot');
   let revision=0, pending;
   function invalidate() {
     revision++;
     pending?.cancel();
-    pending=undefined;
+    pending=undefined;snapshot.textContent='';
     onInvalidate?.();
   }
   function updateForm(){
@@ -53,6 +55,7 @@ export function mountVaultPanel(host,{packageId,account,client,review,chainIdent
     const group=root.querySelector('fieldset');
     group.hidden=group.disabled=!enroll;
     fields.vault.parentElement.hidden=fields.vault.disabled=enroll;
+    inspect.hidden=enroll;
     summary.textContent=status.textContent='';
   }
   form.oninput=updateForm;
@@ -65,13 +68,35 @@ export function mountVaultPanel(host,{packageId,account,client,review,chainIdent
     fields.days.value=delay.value;fields.delayUnit.value=delay.unit;fields.delayUnit.disabled=true;
     for(const name of ['amountMist','destination','guardians','threshold','days'])fields[name].readOnly=true;
   }
+  inspect.onclick=async event=>{
+    if(!event.isTrusted||fields.kind.value==='enroll')return;
+    invalidate();const current=revision;
+    summary.textContent=status.textContent='';snapshot.textContent='Reading local vault…';
+    inspect.disabled=true;
+    try{
+      const v=await readVaultStatus(client,packageId,fields.vault.value.trim(),account,chainIdentifier);
+      if(current!==revision)return;
+      const {state}=v;
+      snapshot.textContent=[
+        'Vault '+state.id,'Ledger clock '+v.clockMs+' ms','Recovery round '+state.round,
+        'Approvals '+state.approvals.length+'/'+state.threshold+' required ('+state.guardians.length+' enrolled)',
+        v.eligible?'Inactivity met':'Inactivity not yet met',
+        v.quorum?'Guardian quorum met':'Guardian quorum not yet met',
+        v.recoverable?'Recovery conditions met at read':'Recovery conditions not met at read',
+        'Selected wallet: '+v.role+(v.role==='Guardian'?(v.approved?' (already approved)':' (not approved)'):''),
+        'Fixed destination '+state.destination,'Amount '+state.funds.balance+' MIST',
+        'Snapshot only. The chain rechecks all conditions at execution.'
+      ].join('\n');
+    }catch{if(current===revision)snapshot.textContent='Could not read the exact local vault and Clock.';}
+    finally{inspect.disabled=false;}
+  };
   form.onsubmit=async event=>{
     event.preventDefault();
     invalidate();
     const current=revision;
     if(!allowEnrollment&&fields.kind.value==='enroll')return;
     const f=Object.fromEntries(new FormData(form));
-    const button=root.querySelector('button');
+    const button=root.querySelector('button[type=submit]');
     button.disabled=true;
     summary.textContent='';
     status.textContent='Preparing review…';
