@@ -16,6 +16,22 @@ function run(command, args, timeout) {
   return spawnSync(command, args, {cwd, timeout, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024});
 }
 function check() {
+  if (process.argv[2] === '--browser-ledger') {
+    const result=run(process.execPath,['browser-ledger-check.cjs',process.argv[3]],150000);
+    console.log(result.stdout);
+    if(result.stderr||result.error)console.error(result.stderr||result.error);
+    const receipt=result.stdout?.split('\n').find(line=>line.startsWith('OMEGAVAULT_BROWSER_LEDGER '));
+    if(result.status!==0||!receipt)return decide('repair-browser-ledger',false,'Browser ledger proof missing');
+    const proof=JSON.parse(receipt.slice('OMEGAVAULT_BROWSER_LEDGER '.length));
+    const labels=['enroll','heartbeat','cancel','seed','approve1','approve2','recover'];
+    if(proof.sha!==(process.env.GITHUB_SHA||'local')||proof.receivedMist!=='1000000'||
+      !proof.chainIdentifier||!proof.packageId||proof.enrolled===proof.recovery||
+      proof.provider!=='disposable-wallet-standard'||!(proof.rpcCalls>0)||
+      !labels.every(label=>typeof proof.receipts?.[label]==='string'&&proof.receipts[label].length>30)||
+      new Set(labels.map(label=>proof.receipts[label])).size!==labels.length)
+      return decide('repair-browser-ledger',false,'Browser evidence missing or mismatched');
+    return decide('verify-installed-wallet-provider',true,'Browser enrollment, heartbeat, cancellation, quorum and recovery confirmed on disposable ledger; installed wallet provider remains unverified');
+  }
   if (process.argv[2] === '--browser') {
     const result=run(process.execPath,['recovery-app-check.cjs'],120000);
     console.log(result.stdout);
