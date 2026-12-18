@@ -12,7 +12,7 @@ const spec={origin:'https://example.org',chainIdentifier:'freshGenesis',packageI
 const args=s=>({account:spec.owner,chainIdentifier:spec.chainIdentifier,packageId:spec.packageId,
   amountMist:spec.amountMist,policyHash:s.policyHash});
 function selection(key,change){
-  const account={address:key.toSuiAddress(),chains:['sui:localnet'],features:['sui:signPersonalMessage']};
+  const account={address:key.toSuiAddress(),publicKey:key.getPublicKey().toRawBytes(),chains:['sui:localnet'],features:['sui:signPersonalMessage']};
   const wallet={accounts:[account],chains:account.chains,features:{
     'sui:signPersonalMessage':{async signPersonalMessage({message,account:requested,chain}){
       assert.equal(chain,'sui:localnet');assert.equal(requested,account);
@@ -61,4 +61,29 @@ test('explicit Sui localnet loopback host binds its exact origin without relaxin
     assert.throws(()=>createLocalSuiEnrollment({...spec,origin:bad}));
   const {requestProofCore}=await import('./enrollment-core.mjs');
   assert.throws(()=>requestProofCore({origin,chain:'sui',network:'localnet',canonical:spec.owner,policyHash:'a'.repeat(64)},()=>true));
+});
+
+test('disposed proof request cannot commit even if wallet keeps reporting the same account',async()=>{
+  const s=createLocalSuiEnrollment(spec);
+  let active=true;
+  const p=selection(owner,r=>{active=false;return r});
+  await assert.rejects(approveEnrollmentProof(p,s,()=>active),/changed/);
+  assert.equal(s.status().ownerVerified,false);
+  active=true;
+  await approveEnrollmentProof(selection(owner),s,()=>active);
+  assert.equal(s.status().ownerVerified,true);
+});
+
+test('proof invalidation during async verifier does not consume the original challenge',async()=>{
+  const {requestProofCore}=await import('./enrollment-core.mjs');
+  let release,active=true,verifications=0;
+  const challenge=requestProofCore({origin:'https://example.org',chain:'sui',network:'localnet',canonical:spec.owner,policyHash:'a'.repeat(64)},async()=>{
+    if(++verifications===1)await new Promise(r=>{release=r});
+    return true;
+  });
+  const pending=challenge.consume('test-signature',()=>active);
+  active=false;release();
+  assert.equal(await pending,false);
+  active=true;
+  assert.equal(await challenge.consume('test-signature',()=>active),true);
 });

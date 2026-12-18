@@ -1,8 +1,10 @@
 import {approveLocalReview} from './local-wallet.mjs';
+import {snapshotSelection} from './wallet-account.mjs';
 
 // Render separately from the editable form. Signing never submits to the network.
 export function mountWalletConsent(host,selection,{request,details},onSigned) {
-  if(!request || typeof onSigned!=='function' || request.account!==selection.account.address)
+  selection=snapshotSelection(selection);
+  if(!request || typeof onSigned!=='function' || request.account!==selection.identity.address)
     throw Error('Missing matching review');
   const root=host.shadowRoot ?? host.attachShadow({mode:'open'});
   root.querySelector('[data-cancel]')?.click();

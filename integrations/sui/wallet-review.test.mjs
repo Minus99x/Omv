@@ -45,7 +45,7 @@ test('decline and ledger changes invalidate a signing attempt',async()=>{
 import {localAccounts,approveLocalReview} from './local-wallet.mjs';
 test('Wallet Standard forwards only connected localnet reviews and rejects session changes',async()=>{
   let calls=0;
-  const selected={address:account,chains:['sui:localnet'],features:['sui:signTransaction']};
+  const selected={address:account,publicKey:owner.getPublicKey().toRawBytes(),chains:['sui:localnet'],features:['sui:signTransaction']};
   const wallet={chains:['sui:localnet'],accounts:[selected],features:{
     'sui:signTransaction':{signTransaction:async input=>{
       calls++;
@@ -70,4 +70,31 @@ test('Wallet Standard forwards only connected localnet reviews and rejects sessi
   wallet.accounts=[selected];
   wallet.chains=['sui:mainnet'];
   assert.deepEqual(localAccounts([wallet]),[]);
+});
+
+test('equivalent freshly allocated Wallet Standard records work; changed public identity fails closed',async()=>{
+  const fresh=()=>({address:account,publicKey:owner.getPublicKey().toRawBytes().slice(),chains:['sui:localnet'],features:['sui:signTransaction']});
+  let mode='fresh',calls=0;
+  const wallet={chains:['sui:localnet'],get accounts(){
+    if(mode==='changed')return [{...fresh(),publicKey:other.getPublicKey().toRawBytes()}];
+    if(mode==='ambiguous')return [fresh(),fresh()];
+    return [fresh()];
+  },features:{'sui:signTransaction':{signTransaction:async input=>{
+    calls++;assert.equal(input.account.address,account);
+    const tx=Transaction.from(await input.transaction.toJSON());
+    return owner.signTransaction(await tx.build());
+  }}}};
+  const [row]=localAccounts([wallet]);
+  assert.notEqual(row.account,wallet.accounts[0]);
+  await approveLocalReview(row,await prepareLocalReview(setup()));
+  mode='changed';
+  await assert.rejects(approveLocalReview(row,await prepareLocalReview(setup())),/Connect/);
+  mode='ambiguous';assert.deepEqual(localAccounts([wallet]),[]);
+  assert.equal(calls,1);
+  mode='fresh';
+  const original=wallet.features['sui:signTransaction'].signTransaction;
+  wallet.features['sui:signTransaction'].signTransaction=async input=>{
+    const signed=await original(input);mode='changed';return signed;
+  };
+  await assert.rejects(approveLocalReview(row,await prepareLocalReview(setup())),/changed/);
 });

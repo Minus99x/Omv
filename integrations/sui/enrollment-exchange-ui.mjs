@@ -20,7 +20,7 @@ export function mountEnrollmentExchange(host,{scope,getSession,getSelection,onVe
   let reviewed,revision=0,closed=false,busy=false,importing=false;
   const ownerSession=()=>{
     const s=getSession(),selected=getSelection();
-    return s?.status().active&&selected?.account.address===s.policy.owner?s:null;
+    return s?.status().active&&selected?.identity.address===s.policy.owner?s:null;
   };
   function refresh(){
     const owner=!!ownerSession();
@@ -53,7 +53,7 @@ export function mountEnrollmentExchange(host,{scope,getSession,getSelection,onVe
     const s=ownerSession();if(!s)return;
     importing=true;refresh();
     const current=revision;
-    const ok=await importEnrollmentProof(s,$('import').value);
+    const ok=await importEnrollmentProof(s,$('import').value,()=>!closed&&current===revision&&s===ownerSession());
     importing=false;
     if(closed)return;
     if(current===revision&&s===ownerSession()){
@@ -68,7 +68,7 @@ export function mountEnrollmentExchange(host,{scope,getSession,getSelection,onVe
     resetReview();
     try{
       const selected=getSelection();
-      reviewed=reviewEnrollmentChallenge($('received').value,{...scope,account:selected?.account.address});
+      reviewed=reviewEnrollmentChallenge($('received').value,{...scope,account:selected?.identity.address});
       $('details').textContent=reviewed.message;
       $('wallet-status').textContent='Review the full policy and signing role before requesting the wallet proof.';
     }catch{$('wallet-status').textContent='Challenge rejected. Check scope, policy, account and expiration.';}

@@ -106,17 +106,18 @@ async function register(){
   for(const info of accounts){
     const account={address:info.address,chains:[chain],features:['sui:signTransaction','sui:signPersonalMessage'],publicKey:fromBase64(info.publicKey)};
     const call=(kind,extra)=>invoke({kind,address:info.address,chain,...extra});
-    const listeners=new Set();
+    const listeners=new Set();let connected=false;
+    const matches=a=>a.address===account.address&&toBase64(a.publicKey)===toBase64(account.publicKey);
     const emit=()=>{for(const listener of listeners)listener({accounts:wallet.accounts})};
-    const wallet={name:info.name,version:'1.0.0',icon:'data:image/svg+xml,<svg/>',chains:[chain],accounts:[],
-      features:{'standard:connect':{version:'1.0.0',async connect(){await call('connect');wallet.accounts=[account];emit();return {accounts:wallet.accounts}}},
-        'standard:disconnect':{version:'1.0.0',async disconnect(){await call('disconnect');wallet.accounts=[];emit()}},
+    const wallet={name:info.name,version:'1.0.0',icon:'data:image/svg+xml,<svg/>',chains:[chain],get accounts(){return connected?[{...account,chains:[...account.chains],features:[...account.features],publicKey:account.publicKey.slice()}]:[]},
+      features:{'standard:connect':{version:'1.0.0',async connect(){await call('connect');connected=true;emit();return {accounts:wallet.accounts}}},
+        'standard:disconnect':{version:'1.0.0',async disconnect(){await call('disconnect');connected=false;emit()}},
         'standard:events':{version:'1.0.0',on(event,listener){if(event!=='change')throw Error('Unsupported event');listeners.add(listener);return ()=>listeners.delete(listener)}},
         'sui:signPersonalMessage':{version:'1.0.0',async signPersonalMessage({message,account:a,chain:c}){
-          if(a!==account||c!==chain)throw Error('Wrong identity');return call('proof',{bytes:toBase64(message)});
+          if(!matches(a)||c!==chain)throw Error('Wrong identity');return call('proof',{bytes:toBase64(message)});
         }},
         'sui:signTransaction':{version:'2.0.0',async signTransaction({transaction,account:a,chain:c}){
-          if(a!==account||c!==chain)throw Error('Wrong identity');
+          if(!matches(a)||c!==chain)throw Error('Wrong identity');
           return call('sign',{bytes:toBase64(await Transaction.from(await transaction.toJSON()).build())});
         }}}};
     registerWallet(wallet);

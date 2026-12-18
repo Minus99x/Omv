@@ -3,6 +3,7 @@ import {mountWalletConsent} from './wallet-consent.mjs';
 import {localSubmission,mountLocalSubmission} from './local-submission.mjs';
 import {showClosure} from './recovery-receipt.mjs';
 import {prepareSuiEnrollment} from './sui-enrollment-transaction.mjs';
+import {snapshotSelection} from './wallet-account.mjs';
 
 // Mount one panel for the explicitly connected disposable wallet account.
 // No auto-connect, auto-sign, auto-submit or RPC selection.
@@ -10,6 +11,7 @@ export function mountLocalVaultWorkflow({panelHost,consentHost,submitHost,receip
   if(new Set([panelHost,consentHost,submitHost,receiptHost]).size!==4||!chainIdentifier||client.network!=='localnet')
     throw Error('Separate hosts and disposable ledger required');
   if(allowEnrollment&&!enrollmentSession)throw Error('Verified enrollment session required');
+  selection=snapshotSelection(selection);
   let closeConsent,closeSubmission,revision=0;
   const clear=()=>{
     revision++;
@@ -17,7 +19,7 @@ export function mountLocalVaultWorkflow({panelHost,consentHost,submitHost,receip
     closeConsent=closeSubmission=undefined;
     receiptHost.replaceChildren();
   };
-  const dispose=mountVaultPanel(panelHost,{packageId,account:selection.account.address,client,chainIdentifier,
+  const dispose=mountVaultPanel(panelHost,{packageId,account:selection.identity.address,client,chainIdentifier,
     onInvalidate:clear,allowEnrollment,
     ...(enrollmentSession?{enrollmentPolicy:enrollmentSession.policy}:{}),
     ...(enrollmentSession?{prepareEnrollment(action){
@@ -25,7 +27,7 @@ export function mountLocalVaultWorkflow({panelHost,consentHost,submitHost,receip
       if(action.destination!==p.destination||action.threshold!==BigInt(p.threshold)||
         action.delayMs!==BigInt(p.delayMs)||selected.length!==p.guardians.length||
         selected.some((key,i)=>key!==p.guardians[i]))throw Error('Form differs from verified enrollment');
-      const transaction=prepareSuiEnrollment(enrollmentSession,{account:selection.account.address,chainIdentifier,
+      const transaction=prepareSuiEnrollment(enrollmentSession,{account:selection.identity.address,chainIdentifier,
         packageId,amountMist:action.amountMist,policyHash:enrollmentSession.policyHash});
       onEnrollmentConsumed?.();
       return transaction;

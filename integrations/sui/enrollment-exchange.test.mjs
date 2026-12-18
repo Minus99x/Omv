@@ -7,7 +7,7 @@ const [owner,g1,g2,dest]=Array.from({length:4},()=>new Ed25519Keypair());
 const scope={origin:'http://127.0.0.1:4173',chainIdentifier:'localGenesis',packageId:'0x'+'a'.repeat(64)};
 const input={...scope,owner:owner.toSuiAddress(),destination:dest.toSuiAddress(),guardians:[g1.toSuiAddress(),g2.toSuiAddress()],threshold:2,delayMs:86400000n,amountMist:1000000n};
 function selection(key,callback){
-  const account={address:key.toSuiAddress(),chains:['sui:localnet'],features:['sui:signPersonalMessage']};
+  const account={address:key.toSuiAddress(),publicKey:key.getPublicKey().toRawBytes(),chains:['sui:localnet'],features:['sui:signPersonalMessage']};
   const wallet={accounts:[account],chains:account.chains,features:{'sui:signPersonalMessage':{async signPersonalMessage({message}){
     const r=await key.signPersonalMessage(message);return callback?callback(r,wallet):r;
   }}}};return {wallet,account};

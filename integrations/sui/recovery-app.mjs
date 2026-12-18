@@ -4,6 +4,7 @@ import {createLocalSuiEnrollment} from './sui-enrollment-session.mjs';
 import {mountEnrollmentProof} from './enrollment-wallet.mjs';
 import {mountLocalVaultWorkflow} from './local-workflow.mjs';
 import {localAccounts} from './local-wallet.mjs';
+import {currentWalletAccount} from './wallet-account.mjs';
 import {readHistoricalClosure,renderClosure} from './recovery-receipt.mjs';
 import {mountEnrollmentExchange} from './enrollment-exchange-ui.mjs';
 
@@ -11,8 +12,7 @@ const connect='standard:connect',events='standard:events';
 const capable=wallet=>wallet.chains.includes(chain)&&
   typeof wallet.features[connect]?.connect==='function'&&typeof wallet.features[events]?.on==='function'&&
   typeof wallet.features[SuiSignTransaction]?.signTransaction==='function';
-const proofCapable=({wallet,account})=>account.features.includes(SuiSignPersonalMessage)&&
-  typeof wallet.features[SuiSignPersonalMessage]?.signPersonalMessage==='function';
+const proofCapable=selection=>!!currentWalletAccount(selection,SuiSignPersonalMessage,'signPersonalMessage');
 
 // Actual Wallet Standard discovery/connection; network and deployment originate
 // only from a trusted host. There is no automatic signer, RPC or provider choice.
@@ -66,17 +66,17 @@ export async function mountRecoveryApp(host,{client,packageId,chainIdentifier,re
   const clearWorkflow=()=>{disposeWorkflow?.();disposeWorkflow=undefined;$('workflow-status').textContent='';};
   const clearProof=()=>{disposeProof?.();disposeProof=undefined;};
   const clearSelection=()=>{revision++;clearWorkflow();clearProof();selected=undefined;exchange.reset();$('selected').textContent='No account selected.';$('disconnect').hidden=true;};
-  function connected(){return selected&&localAccounts([selected.wallet]).some(row=>row.account===selected.account);}
+  function connected(){return selected&&currentWalletAccount(selected,SuiSignTransaction,'signTransaction');}
   function showProgress(){
     const p=session?.status();
     $('progress').textContent=p?`Owner: ${p.ownerVerified?'verified':'pending'} · Guardians: ${p.guardiansVerified}/${session.policy.guardians.length} · ${p.active?'Active':'Closed or expired'}`:'No enrollment session.';
-    $('enroll').disabled=!p?.allKeysVerified||!connected()||selected.account.address!==session.policy.owner;
+    $('enroll').disabled=!p?.allKeysVerified||!connected()||selected.identity.address!==session.policy.owner;
     exchange.refresh();
   }
   function updateProof(){
     clearProof();showProgress();
     if(!session?.status().active||!connected()||!proofCapable(selected))return;
-    if(![session.policy.owner,...session.policy.guardians].includes(selected.account.address))return;
+    if(![session.policy.owner,...session.policy.guardians].includes(selected.identity.address))return;
     disposeProof=mountEnrollmentProof($('proof'),selected,session,showProgress);
   }
   function button(host,label,action){
@@ -98,8 +98,8 @@ export async function mountRecoveryApp(host,{client,packageId,chainIdentifier,re
       catch{if(!disposed&&current===revision)$('selected').textContent='Connection not approved.';}
       finally{if(!disposed)b.disabled=false;}
     });
-    for(const row of localAccounts(wallets))button($('accounts'),row.wallet.name+' · '+row.account.address,()=>{
-      clearSelection();selected=row;$('selected').textContent='Selected '+row.account.address;$('disconnect').hidden=false;$('disconnect').textContent=typeof row.wallet.features['standard:disconnect']?.disconnect==='function'?'Disconnect selected wallet':'Clear selected account';updateProof();
+    for(const row of localAccounts(wallets))button($('accounts'),row.wallet.name+' · '+row.identity.address,()=>{
+      clearSelection();selected=row;$('selected').textContent='Selected '+row.identity.address;$('disconnect').hidden=false;$('disconnect').textContent=typeof row.wallet.features['standard:disconnect']?.disconnect==='function'?'Disconnect selected wallet':'Clear selected account';updateProof();
     });
     if(!wallets.length)$('providers').textContent='No eligible localnet Wallet Standard provider detected.';
     showProgress();
@@ -126,14 +126,14 @@ export async function mountRecoveryApp(host,{client,packageId,chainIdentifier,re
     discard();
     try{
       const f=new FormData(e.currentTarget),threshold=Number(f.get('threshold'));
-      session=createLocalSuiEnrollment({origin:location.origin,chainIdentifier,packageId,owner:selected.account.address,
+      session=createLocalSuiEnrollment({origin:location.origin,chainIdentifier,packageId,owner:selected.identity.address,
         destination:String(f.get('destination')).trim(),guardians:String(f.get('guardians')).trim().split(/\s+/),
         threshold,delayMs:parseLocalDelay(f.get('days'),f.get('delayUnit')),amountMist:BigInt(f.get('amount'))});
       updateProof();
     }catch{$('progress').textContent='Invalid enrollment policy. Check addresses, amounts and quorum.';}
   };
   const openWorkflow=withEnrollment=>{
-    if(!connected()||withEnrollment&&(!session?.status().allKeysVerified||session.policy.owner!==selected.account.address))return;
+    if(!connected()||withEnrollment&&(!session?.status().allKeysVerified||session.policy.owner!==selected.identity.address))return;
     clearWorkflow();clearProof();
     disposeWorkflow=mountLocalVaultWorkflow({panelHost:$('panel'),consentHost:$('consent'),submitHost:$('submit'),
       receiptHost:$('receipt'),selection:selected,packageId,client,chainIdentifier,

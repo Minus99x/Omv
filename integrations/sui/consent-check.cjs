@@ -18,7 +18,7 @@ const assert=require('node:assert/strict');
     await p.evaluate(()=>{
       const {Transaction,Ed25519Keypair,prepareLocalReview,mountWalletConsent}=Omega;
       const key=new Ed25519Keypair();
-      const account={address:key.toSuiAddress(),chains:['sui:localnet'],features:['sui:signTransaction']};
+      const account={address:key.toSuiAddress(),publicKey:key.getPublicKey().toRawBytes(),chains:['sui:localnet'],features:['sui:signTransaction']};
       window.calls=window.delivered=0;
       const wallet={accounts:[account],chains:account.chains,features:{'sui:signTransaction':{
         async signTransaction({transaction}){

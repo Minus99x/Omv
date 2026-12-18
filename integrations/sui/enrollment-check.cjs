@@ -33,7 +33,7 @@ const assert=require('node:assert/strict');
       window.calls=window.delivered=0;
       window.mount=(index,mode)=>{
         const key=keys[index],wrong=keys[1];
-        const account={address:key.toSuiAddress(),chains:['sui:localnet'],features:['sui:signPersonalMessage']};
+        const account={address:key.toSuiAddress(),publicKey:key.getPublicKey().toRawBytes(),chains:['sui:localnet'],features:['sui:signPersonalMessage']};
         const wallet={accounts:[account],chains:account.chains,features:{'sui:signPersonalMessage':{
           async signPersonalMessage({message}){
             window.calls++;

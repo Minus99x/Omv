@@ -25,13 +25,13 @@ export function requestProofCore({origin,chain,network,canonical,policyHash,poli
     origin, chain, network, canonical, ...review, policyHash, bytesToHex(globalThis.crypto.getRandomValues(new Uint8Array(32))), String(expires)].join('\n');
   const bytes = utf8.encode(message);
   let consumed = false;
-  return Object.freeze({message,expires,async consume(signature) {
-    if (consumed || Date.now() >= expires) return false;
+  return Object.freeze({message,expires,async consume(signature,isCurrent=()=>true) {
+    if (!isCurrent() || consumed || Date.now() >= expires) return false;
     let valid = false;
     try {
       valid = await verify({canonical,message,bytes,signature});
     } catch { return false; }
-    if (!valid || consumed || Date.now() >= expires) return false;
+    if (!valid || !isCurrent() || consumed || Date.now() >= expires) return false;
     consumed = true;
     return true;
   }});
@@ -74,9 +74,9 @@ export function prepareEnrollmentCore(input,{normalize,requestProof,validatePart
       if(!active() || !challenges.has(address)) throw Error('Unknown account or inactive session');
       return challenges.get(address).message;
     },
-    async submit(address,signature){
-      if(!active() || !challenges.has(address)) return false;
-      if(!await challenges.get(address).consume(signature) || !active()) return false;
+    async submit(address,signature,isCurrent=()=>true){
+      if(!isCurrent() || !active() || !challenges.has(address)) return false;
+      if(!await challenges.get(address).consume(signature,isCurrent) || !isCurrent() || !active()) return false;
       verified.add(address);
       return true;
     },

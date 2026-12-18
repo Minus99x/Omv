@@ -184,3 +184,26 @@ guardian proof, reject tampering and a repeat import, and then actually
 enroll and recover using the already-tested native policy. This verifies
 the isolated loopback context only; cross-device/public deployment,
 independent wallet compatibility and durable remote messaging are not claimed.
+
+### Wallet Standard account records and asynchronous permission boundaries
+
+A provider may return newly allocated WalletAccount records on each read.
+The application now captures the selected provider's canonical address and
+public-key bytes as immutable identity, then resolves a single current
+account with the required localnet chain and capability at each signing
+boundary. It does not depend on JavaScript object reference equality. A changed
+key, ambiguous duplicate address, removed account or revoked capability fails
+closed. The provider still supplies all signatures; existing SDK signature
+verification and exact transaction digest checks remain authoritative.
+
+Direct enrollment and imported proof submission additionally check the
+current application selection/operation through asynchronous signature
+verification. Disposing a proof view or changing the selection cannot commit
+a late proof even when the wallet still exposes the same account. The
+installed disposable extension fixture intentionally recreates its account
+records on every read; the browser ledger check exercises the complete
+lifecycle with that behavior. Targeted real SDK signature tests include
+equivalent fresh records, wrong public key, duplicate account, mid-sign
+identity changes and discarded proof. This improves interoperability
+without claiming any independent commercial wallet or public deployment.
+No upstream dependencies changed.
