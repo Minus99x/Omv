@@ -70,3 +70,5 @@ export async function assembleReviewedPolicyTransaction({simulation,maximumFee,.
   throw Error('Unexpected assembled transaction');
  return tx;
 }
+
+export {prepareStellarFeePayerReview} from './core-signing.mjs';

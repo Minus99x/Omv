@@ -1,0 +1,51 @@
+core.deb: OK
+utils.deb: OK
+libc++1-19.deb: OK
+libc++abi1-19.deb: OK
+libunwind-19.deb: OK
+stellar-core 23.0.2 (ae0667f051cca4ec9f8512a1e56c77ed462075e6)
+ledger protocol version: 23
+rust version: rustc 1.88.0 (6b00bc388 2025-06-23)
+soroban-env-host versions: 
+    host[0]:
+        package version: 21.2.2
+        git version: 7eeddd897cfb0f700f938b0c8d6f0541150d1fcb
+        ledger protocol version: 21
+        pre-release version: 0
+        rs-stellar-xdr:
+            package version: 21.2.0
+            git version: 9bea881f2057e412fdbb98875841626bf77b4b88
+            base XDR git version: 70180d5e8d9caee9e8645ed8a38c36a8cf403cd9
+    host[1]:
+        package version: 22.0.0
+        git version: 1cd8b8dca9aeeca9ce45b129cd923992b32dc258
+        ledger protocol version: 22
+        pre-release version: 0
+        rs-stellar-xdr:
+            package version: 22.0.0
+            git version: 715003372ea6380044b5a4a02907ff73e56ae9e7
+            base XDR git version: 529d5176f24c73eeccfa5eba481d4e89c19b1181
+    host[2]:
+        package version: 23.0.0
+        git version: 688bc34e6cd15c71742139e625268c7f30f55a92
+        ledger protocol version: 23
+        pre-release version: 0
+        rs-stellar-xdr:
+            package version: 23.0.0
+            git version: e83a6337204ecfdb0ac0d44ffb857130c1249b1b
+            base XDR git version: 4b7a2ef7931ab2ca2499be68d849f38190b443ca
+Debian trixie InRelease cleartext verified with installed Debian archive keyring using sqv.
+Confirmed archive signing fingerprints: 04B54C3CDCA79751B16BC6B5225629DF75B188BD 41587F7DB8C774BCCF131416762F67A0B2C39DE4 B8B80B5B623EAB6AD8775C45B7C5D7D6350947F8
+Authenticated Packages.xz SHA256: be3d7d96a040eda0505c1808cccc67f183bbc05dff0842c50f88e6c396557412
+Stellar packages verified against exact SHA256 from official apt.stellar.org noble package index; independent archive signature not checked.
+OMEGAVAULT_STELLAR_CORE {"runtime":"stellar-core 23.0.2 ae0667f051cca4ec9f8512a1e56c77ed462075e6","protocol":23,"offlineOnly":true,"simulationFixture":true,"nativeCoreSignatures":[{"kind":"enroll","transactionHash":"211a781930a143f5bb81587489f64a2c11af5c564cea4bd14c082b857a14814e","fee":"600","sequence":"14"},{"kind":"heartbeat","transactionHash":"a64b76ee85ec95cdde8193b5c62980bd2957140e6363fc0c94a24550105fc2e7","fee":"600","sequence":"14"},{"kind":"approve","transactionHash":"f505d4523646a26f2eb4ad01349cae212959ee5d1fb3577f7b0dbaf969112e6b","fee":"600","sequence":"14"},{"kind":"recover","transactionHash":"6feedbfaf0e643e9255b466f26595d5a6f2b0676aa6649ae9c8d09e2a7adfef6","fee":"600","sequence":"14"},{"kind":"cancel","transactionHash":"a3a7b45fee2bd77bfb4d87cd380cb998c2e3342d24918a1a245df5f81a799c2f","fee":"600","sequence":"14"}],"ledgerExecuted":false}
+✔ official Core parses and signs every reviewed Soroban operation; SDK verifies exact fee payer XDR (363.233135ms)
+✔ native Core signatures under wrong key/network and stale or cancelled reviews rejected (125.603723ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1451.43352

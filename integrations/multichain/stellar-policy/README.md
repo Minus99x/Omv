@@ -81,3 +81,52 @@ restricted to disposable standalone; the caller must independently establish
 ledger/deployment identity and source account authorization. No installed
 wallet, full validator execution, live RPC simulation/submission or native
 confirmation of these newly assembled transactions has been verified.
+
+### Official native Core offline signing (2026-12-18)
+
+Acquired the full Stellar Core 23.0.2 package
+`23.0.2-2778.ae0667f05.noble` and Core utilities `0.2-10`
+from the official SDF apt repository (Apache-2.0 per package copyright
+files). Core's version command reports protocol 23 and source commit
+`ae0667f051cca4ec9f8512a1e56c77ed462075e6`; it prints a non-release
+version warning for this packaged build. The missing LLVM runtime was
+resolved using the complete Debian trixie amd64 libc++1-19, libc++abi1-19,
+libunwind-19 packages `1:19.1.7-3+b1` (Apache-2.0 with LLVM exceptions,
+with additional BSD, MIT, Python and public-domain notices in the
+Debian copyright files). All five package SHA-256 checksums match the
+official indexes. The Debian package index digest was additionally checked
+against its signed InRelease using the installed Debian archive keyring
+and sqv; independent SDF archive signature verification remains open.
+The precise package URLs and hashes are in `core-runtime.sh`. It extracts
+the packages together with all original notices into a fresh directory,
+without installing globally or starting a node.
+
+From repository root, use:
+```sh
+bash integrations/multichain/stellar-policy/core-runtime.sh /path/to/packages --fetch
+# Use the exact STELLAR_CORE_RUNTIME printed by the verified extraction.
+OMEGA_STELLAR_CORE_RUNTIME=/path/to/extracted-runtime node --test integrations/multichain/stellar-policy/core-signing.test.mjs
+```
+
+The new `prepareStellarFeePayerReview` export accepts the
+already-reviewed SDK 17.5.0 (Apache-2.0) Soroban transaction envelope
+and separately verifies detached classic fee-payer signatures. It
+requires exact XDR, one correct signature, ledger bounds, fee,
+sequence and the caller's fresh trusted ledger identity; cancelling or
+consuming the review prevents reuse. No keys, broadcast or automatic
+submission are present in this application adapter. The native Core
+`sign-transaction` command actually parsed and signed five separate
+XDR envelopes (enroll, heartbeat, approve, recover, cancel), with all
+SDK actor authorization entries unchanged. Tests also invoked Core
+with wrong disposable key and wrong network and rejected those
+signatures, altered XDR, stale sequence/expiry/genesis and cancellation.
+Both tests passed. The package versions, integrity output, exact
+transaction **hashes** and test output are retained in
+`core-signing-evidence-20261218.log`.
+
+The simulation and ledger state in this test are offline fixtures, not
+responses from a validator. These are actual upstream Core signatures
+on SDK-reviewed XDR, **not submitted transaction receipts**.
+The earlier unchanged Soroban native-host proof remains separate.
+Core and its dependencies now execute offline; protocol-compatible RPC
+acquisition and isolated validator execution remain unverified.
