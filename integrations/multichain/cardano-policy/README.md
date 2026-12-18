@@ -30,3 +30,17 @@ transaction or introduce an owner-authorized identity token. Persisted guardian
 approvals are not implemented; the quorum co-signs the exact recovery
 transaction. Native devnet execution, full multiasset regression,
 wallet integration and independent security qualification remain unverified.
+
+Native runtime attempt: official IntersectMBO Cardano node v11.2.4 Linux amd64
+release archive (SHA256 fb69ec27ecf7ccaa9b44cdc0d4b3cc1e1a97898947b649a451faa9cd48ed5540),
+bundled CLI 11.7.0.0, revision 206291115de9cc2c6661827e60748468062f421b.
+Using the pinned binaries, `cardano-testnet cardano --num-pool-nodes 1
+--testnet-magic 42 --slot-length 0.2 --active-slots-coeff 0.1` generated
+genesis but failed to start: `Network.Socket.socket: permission denied
+(Operation not permitted)`. Independently, `cardano-testnet create-env`
+succeeded; manual node startup with that generated genesis, a topology with
+empty local/public access points and disabled ledger peers, and host
+127.0.0.1 likewise failed at `DiffusionErrored` with the same socket error.
+No external node, external asset or hosted job was used. The native node
+ledger execution remains unverified; local UPLC and signed emulator results
+above are distinct evidence.
