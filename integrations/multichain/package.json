@@ -42,8 +42,11 @@
   "devDependencies": {
     "@bitcoinerlab/secp256k1": "1.2.0",
     "@polkadot/types-support": "17.0.2",
+    "@solana-program/system": "0.14.0",
+    "@solana-program/token": "0.16.0",
     "@ton/ton": "16.3.0",
     "ecpair": "3.0.2",
+    "litesvm": "1.6.4",
     "ripple-keypairs": "4.0.0",
     "typescript": "6.0.3",
     "zod": "4.6.6"

@@ -1,0 +1,109 @@
+import {getWallets,SUI_LOCALNET_CHAIN as chain,SuiSignTransaction,SuiSignPersonalMessage} from '@mysten/wallet-standard';
+import {createLocalSuiEnrollment} from './sui-enrollment-session.mjs';
+import {mountEnrollmentProof} from './enrollment-wallet.mjs';
+import {mountLocalVaultWorkflow} from './local-workflow.mjs';
+import {localAccounts} from './local-wallet.mjs';
+
+const connect='standard:connect',events='standard:events';
+const capable=wallet=>wallet.chains.includes(chain)&&
+  typeof wallet.features[connect]?.connect==='function'&&typeof wallet.features[events]?.on==='function'&&
+  typeof wallet.features[SuiSignTransaction]?.signTransaction==='function';
+const proofCapable=({wallet,account})=>account.features.includes(SuiSignPersonalMessage)&&
+  typeof wallet.features[SuiSignPersonalMessage]?.signPersonalMessage==='function';
+
+// Actual Wallet Standard discovery/connection; network and deployment originate
+// only from a trusted host. There is no automatic signer, RPC or provider choice.
+export async function mountRecoveryApp(host,{client,packageId,chainIdentifier,registry=getWallets()}){
+  if(client.network!=='localnet'||(await client.getChainIdentifier()).chainIdentifier!==chainIdentifier)
+    throw Error('Expected exact disposable localnet');
+  const root=host.shadowRoot??host.attachShadow({mode:'open'});
+  root.innerHTML=`<style>
+    :host{font:15px/1.5 system-ui;color:#152f3a}section{max-width:680px;margin:12px 0;padding:16px;border:1px solid #cdded9;border-radius:14px;overflow-wrap:anywhere}
+    label{display:block;margin-top:8px}input,textarea,button{font:inherit;padding:8px;max-width:100%;box-sizing:border-box}input,textarea{width:100%}
+    button{margin:5px;border:1px solid #075e53;border-radius:8px;color:#075e53;background:#fff;cursor:pointer}button:disabled{opacity:.5}
+    output{display:block;white-space:pre-wrap}h2,h3{margin:0 0 8px}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+  </style>
+  <header><h2>OmegaVault recovery</h2><small>Disposable Sui localnet only</small></header>
+  <section><h3>Connect and select a wallet</h3><div id="providers"></div><div id="accounts"></div><output id="selected">No account selected.</output></section>
+  <section><h3>New recovery enrollment</h3><form id="policy">
+    <label>Amount in MIST<input name="amount" required pattern="[0-9]+"></label>
+    <label>Fixed rescue address<input name="destination" required></label>
+    <label>Guardian addresses, one per line<textarea name="guardians" required></textarea></label>
+    <label>Required approvals<input name="threshold" required pattern="[0-9]+"></label>
+    <label>Inactivity in days<input name="days" required pattern="[0-9]+"></label>
+    <button type="submit">Start owner and guardian proofs</button></form>
+    <button type="button" id="reset">Discard enrollment</button><output id="progress" role="status"></output><div id="proof"></div>
+  </section><section><h3>Vault transaction</h3><button type="button" id="existing">Open existing vault actions</button>
+    <button type="button" id="enroll">Prepare verified enrollment</button><output id="workflow-status"></output>
+    <div id="panel"></div><div id="consent"></div><div id="submit"></div><div id="receipt"></div></section>`;
+  const $=id=>root.getElementById(id),listeners=new Map(),unsubscribers=[];
+  let selected,session,disposeProof,disposeWorkflow,disposed=false,revision=0;
+  const clearWorkflow=()=>{disposeWorkflow?.();disposeWorkflow=undefined;$('workflow-status').textContent='';};
+  const clearProof=()=>{disposeProof?.();disposeProof=undefined;};
+  const clearSelection=()=>{revision++;clearWorkflow();clearProof();selected=undefined;$('selected').textContent='No account selected.';};
+  const connected=()=>selected&&localAccounts([selected.wallet]).some(row=>row.account===selected.account);
+  function showProgress(){
+    const p=session?.status();
+    $('progress').textContent=p?`Owner: ${p.ownerVerified?'verified':'pending'} · Guardians: ${p.guardiansVerified}/${session.policy.guardians.length} · ${p.active?'Active':'Closed or expired'}`:'No enrollment session.';
+    $('enroll').disabled=!p?.allKeysVerified||!connected()||selected.account.address!==session.policy.owner;
+  }
+  function updateProof(){
+    clearProof();showProgress();
+    if(!session?.status().active||!connected()||!proofCapable(selected))return;
+    if(![session.policy.owner,...session.policy.guardians].includes(selected.account.address))return;
+    disposeProof=mountEnrollmentProof($('proof'),selected,session,showProgress);
+  }
+  function button(host,label,action){
+    const b=document.createElement('button');b.type='button';b.textContent=label;
+    b.onclick=e=>{if(e.isTrusted&&!disposed)action(b);};host.append(b);return b;
+  }
+  function refresh(){
+    if(disposed)return;
+    const wallets=registry.get().filter(capable);
+    for(const [wallet,off] of listeners)if(!wallets.includes(wallet)){off();listeners.delete(wallet);}
+    for(const wallet of wallets)if(!listeners.has(wallet))listeners.set(wallet,wallet.features[events].on('change',()=>{
+      if(selected?.wallet===wallet)clearSelection();refresh();
+    }));
+    if(selected&&(!wallets.includes(selected.wallet)||!connected()))clearSelection();
+    $('providers').replaceChildren();$('accounts').replaceChildren();
+    for(const wallet of wallets)button($('providers'),'Connect '+wallet.name,async b=>{
+      b.disabled=true;const current=revision;
+      try{await wallet.features[connect].connect();if(!disposed&&current===revision)refresh();}
+      catch{if(!disposed&&current===revision)$('selected').textContent='Connection not approved.';}
+      finally{if(!disposed)b.disabled=false;}
+    });
+    for(const row of localAccounts(wallets))button($('accounts'),row.wallet.name+' · '+row.account.address,()=>{
+      clearSelection();selected=row;$('selected').textContent='Selected '+row.account.address;updateProof();
+    });
+    if(!wallets.length)$('providers').textContent='No eligible localnet Wallet Standard provider detected.';
+    showProgress();
+  }
+  function discard(){clearWorkflow();clearProof();session?.cancel();session=undefined;showProgress();}
+  $('reset').onclick=e=>{if(e.isTrusted)discard();};
+  $('policy').oninput=()=>{if(session)discard();};
+  $('policy').onsubmit=e=>{
+    e.preventDefault();if(!e.isTrusted||!connected()||!proofCapable(selected))return;
+    discard();
+    try{
+      const f=new FormData(e.currentTarget),threshold=Number(f.get('threshold'));
+      session=createLocalSuiEnrollment({origin:location.origin,chainIdentifier,packageId,owner:selected.account.address,
+        destination:String(f.get('destination')).trim(),guardians:String(f.get('guardians')).trim().split(/\s+/),
+        threshold,delayMs:BigInt(f.get('days'))*86400000n,amountMist:BigInt(f.get('amount'))});
+      updateProof();
+    }catch{$('progress').textContent='Invalid enrollment policy. Check addresses, amounts and quorum.';}
+  };
+  const openWorkflow=withEnrollment=>{
+    if(!connected()||withEnrollment&&(!session?.status().allKeysVerified||session.policy.owner!==selected.account.address))return;
+    clearWorkflow();clearProof();
+    disposeWorkflow=mountLocalVaultWorkflow({panelHost:$('panel'),consentHost:$('consent'),submitHost:$('submit'),
+      receiptHost:$('receipt'),selection:selected,packageId,client,chainIdentifier,
+      allowEnrollment:withEnrollment,onEnrollmentConsumed:showProgress,...(withEnrollment?{enrollmentSession:session}:{})});
+    $('workflow-status').textContent=withEnrollment?'Verified policy loaded. Review and sign the exact transaction.':'Select an existing vault and action.';
+  };
+  $('existing').onclick=e=>{if(e.isTrusted)openWorkflow(false);};
+  $('enroll').onclick=e=>{if(e.isTrusted)openWorkflow(true);};
+  for(const event of ['register','unregister'])unsubscribers.push(registry.on(event,refresh));
+  refresh();
+  const expiryTimer=setInterval(()=>{if(session&&!session.status().active){clearProof();showProgress();}},1000);
+  return ()=>{disposed=true;clearInterval(expiryTimer);discard();clearSelection();for(const off of listeners.values())off();for(const off of unsubscribers)off();root.replaceChildren();};
+}

@@ -16,6 +16,14 @@ function run(command, args, timeout) {
   return spawnSync(command, args, {cwd, timeout, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024});
 }
 function check() {
+  if (process.argv[2] === '--browser') {
+    const result=run(process.execPath,['recovery-app-check.cjs'],120000);
+    console.log(result.stdout);
+    if(result.stderr||result.error)console.error(result.stderr||result.error);
+    if(result.status!==0||!result.stdout?.includes('PASS: Wallet Standard registry,'))
+      return decide('repair-browser-host',false,'Browser application integration failed or tooling unavailable');
+    return decide('verify-installed-wallet-provider',true,'Browser application host and SDK signatures verified with simulated wallet and RPC; installed wallet against isolated ledger still required');
+  }
   if (process.argv[2] === '--ledger') {
     const result = run('timeout', ['180',process.execPath,'vault-ledger.mjs'], 190000);
     console.log(result.stdout);

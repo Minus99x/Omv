@@ -6,3 +6,4 @@ export * as bcs from '@mysten/sui/bcs';
 export * as grpc from '@mysten/sui/grpc';
 export * as graphql from '@mysten/sui/graphql';
 export { executeSignedSuiTransaction } from './native-transaction.mjs';
+export { mountRecoveryApp } from './recovery-app.mjs';

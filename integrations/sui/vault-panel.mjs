@@ -4,7 +4,7 @@ import {readVault} from './vault-state.mjs';
 
 // Mount once per wallet session. The host supplies trusted deployment details,
 // a read-only client and a review callback. No signing or submission here.
-export function mountVaultPanel(host,{packageId,account,client,review,chainIdentifier,onInvalidate,prepareEnrollment}) {
+export function mountVaultPanel(host,{packageId,account,client,review,chainIdentifier,onInvalidate,prepareEnrollment,enrollmentPolicy,allowEnrollment=true}) {
   if (client.network !== 'localnet' || typeof review !== 'function')
     throw Error('Requires a disposable localnet wallet session');
   const root=host.shadowRoot ?? host.attachShadow({mode:'open'});
@@ -45,18 +45,28 @@ export function mountVaultPanel(host,{packageId,account,client,review,chainIdent
     pending=undefined;
     onInvalidate?.();
   }
-  form.oninput=()=>{
+  function updateForm(){
     invalidate();
     const enroll=fields.kind.value==='enroll';
     const group=root.querySelector('fieldset');
     group.hidden=group.disabled=!enroll;
     fields.vault.parentElement.hidden=fields.vault.disabled=enroll;
     summary.textContent=status.textContent='';
-  };
+  }
+  form.oninput=updateForm;
+  if(!allowEnrollment){fields.kind.querySelector('[value=enroll]').remove();fields.kind.value='heartbeat';updateForm();}
+  if(enrollmentPolicy){
+    const p=enrollmentPolicy;
+    fields.amountMist.value=p.scope.amountMist;fields.destination.value=p.destination;
+    fields.guardians.value=p.guardians.join('\n');fields.threshold.value=String(p.threshold);
+    fields.days.value=String(BigInt(p.delayMs)/86400000n);
+    for(const name of ['amountMist','destination','guardians','threshold','days'])fields[name].readOnly=true;
+  }
   form.onsubmit=async event=>{
     event.preventDefault();
     invalidate();
     const current=revision;
+    if(!allowEnrollment&&fields.kind.value==='enroll')return;
     const f=Object.fromEntries(new FormData(form));
     const button=root.querySelector('button');
     button.disabled=true;

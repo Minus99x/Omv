@@ -6,9 +6,10 @@ import {prepareSuiEnrollment} from './sui-enrollment-transaction.mjs';
 
 // Mount one panel for the explicitly connected disposable wallet account.
 // No auto-connect, auto-sign, auto-submit or RPC selection.
-export function mountLocalVaultWorkflow({panelHost,consentHost,submitHost,receiptHost,selection,packageId,client,chainIdentifier,enrollmentSession}){
+export function mountLocalVaultWorkflow({panelHost,consentHost,submitHost,receiptHost,selection,packageId,client,chainIdentifier,enrollmentSession,allowEnrollment=Boolean(enrollmentSession),onEnrollmentConsumed}){
   if(new Set([panelHost,consentHost,submitHost,receiptHost]).size!==4||!chainIdentifier||client.network!=='localnet')
     throw Error('Separate hosts and disposable ledger required');
+  if(allowEnrollment&&!enrollmentSession)throw Error('Verified enrollment session required');
   let closeConsent,closeSubmission,revision=0;
   const clear=()=>{
     revision++;
@@ -17,14 +18,17 @@ export function mountLocalVaultWorkflow({panelHost,consentHost,submitHost,receip
     receiptHost.replaceChildren();
   };
   const dispose=mountVaultPanel(panelHost,{packageId,account:selection.account.address,client,chainIdentifier,
-    onInvalidate:clear,
+    onInvalidate:clear,allowEnrollment,
+    ...(enrollmentSession?{enrollmentPolicy:enrollmentSession.policy}:{}),
     ...(enrollmentSession?{prepareEnrollment(action){
       const p=enrollmentSession.policy, selected=[...action.guardians].sort();
       if(action.destination!==p.destination||action.threshold!==BigInt(p.threshold)||
         action.delayMs!==BigInt(p.delayMs)||selected.length!==p.guardians.length||
         selected.some((key,i)=>key!==p.guardians[i]))throw Error('Form differs from verified enrollment');
-      return prepareSuiEnrollment(enrollmentSession,{account:selection.account.address,chainIdentifier,
+      const transaction=prepareSuiEnrollment(enrollmentSession,{account:selection.account.address,chainIdentifier,
         packageId,amountMist:action.amountMist,policyHash:enrollmentSession.policyHash});
+      onEnrollmentConsumed?.();
+      return transaction;
     }}:{}),
     review(review){
       const current=revision;

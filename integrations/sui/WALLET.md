@@ -58,3 +58,30 @@ SDK-generated keys. The browser verifies owner and both guardians, rejects
 scope tampering and prepares the exact unsigned enrollment transaction once.
 This is not an installed-wallet or production-network test. Browser memory
 is ephemeral; never treat this session as on-chain authority.
+
+
+### Connected recovery application host
+
+`mountRecoveryApp(host,{client,packageId,chainIdentifier})` (also exported by
+`index.mjs`) mounts the browser recovery flow using the upstream Wallet
+Standard provider registry. Only explicitly connected, selected localnet
+wallet accounts with signing capability are offered. It verifies the trusted
+host's localnet genesis before mounting. Policy edits discard consent;
+each owner and guardian proof is collected for the same scoped policy.
+Only the owner can open the verified enrollment review; form fields are
+read-only and rechecked against the proof session. Existing vault actions
+cannot create enrollment without a verified session. Account changes,
+disconnection or provider unregistration invalidate pending review and
+submission. There is no automatic connection, signature or transmission.
+
+Browser reproduction (Playwright 1.58.2, esbuild 0.27.4, Chromium 143):
+`NODE_PATH=/path/to/browser-tools/node_modules CHROMIUM_PATH=/path/to/chromium node integrations/sui/engineering.mjs --browser`.
+The actual Wallet Standard registry registers disposable-key simulated
+providers and uses the SDK to sign exact enrollment message bytes and the
+prepared BCS transaction. RPC gas references are fixtures, not native ledger
+results. The browser test covers programmatic connection denial, policy
+edit invalidation, three participant signatures, owner-only exact review,
+account disconnect and provider removal, no automatic broadcast, and
+375-pixel viewport. The independently executed Sui localnet lifecycle run
+is the native ledger evidence; an installed wallet extension against that
+isolated ledger and browser-to-ledger confirmation remain unverified.

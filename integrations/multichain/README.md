@@ -156,3 +156,56 @@ dependency range; the shared Safe/abitype optional peer accepts either major,
 so pin the compatible patched zod 4.6.6 (MIT) at the workspace root to avoid
 downgrading that peer. TON's incompatible zod 3 range remains isolated to
 the test-only SDK, not a production approval.
+
+## Solana SPL Token authorization — native SVM experiment
+
+This is the next executable step after the preserved GitLab token-authority
+candidate b2b4b285e7a8a597d235adc37df31aa6dabf31d1. It uses pinned Solana Kit
+8.6.0 and upstream legacy SPL Token and System Program builders instead of
+duplicating account codecs or signing primitives. The new development-only
+dependencies are `@solana-program/token@0.16.0`,
+`@solana-program/system@0.14.0` and `litesvm@1.6.4`, with integrity hashes
+(including the native platform binary) in the lockfile. No existing dependency
+resolution was replaced. The token and system npm provenance records identify
+source commits 0bf90b7ca4891c99772015bb871eede29f978e0d and
+8162fbe741d97a484ddb94f383e99ee3fd6636a5, respectively. LICENSE at each exact
+source commit is Apache-2.0:
+- https://github.com/solana-program/token/blob/0bf90b7ca4891c99772015bb871eede29f978e0d/LICENSE
+- https://github.com/solana-program/system/blob/8162fbe741d97a484ddb94f383e99ee3fd6636a5/LICENSE
+- LiteSVM npm package and platform binary declare MIT, while the exact
+  source revision (npm gitHead a5b96c6d5ddee07e414b4588e5b91ed198e728a6,
+  tag node-v1.6.4) root LICENSE and Rust workspace declare Apache-2.0:
+  https://github.com/LiteSVM/litesvm/blob/a5b96c6d5ddee07e414b4588e5b91ed198e728a6/LICENSE .
+  Preserve both declared notices; clarify the package/source metadata
+  difference before distributing the native runtime. The runtime is
+  development-only, not part of a distributed OmegaVault application.
+
+`solana-quorum-experiment.mjs` binds the existing one-time scoped participant
+proof to the explicit disposable token account, mint and multisig account.
+It constructs native owner enrollment and quorum authority rotation
+instructions with upstream codecs. It has no custody or network access.
+The application helper restricts the intended recipient but **this is not a
+native security boundary**.
+
+Run `node --test solana-token-quorum.test.mjs` in this workspace after
+installing both the Sui and multichain locks. The actual native SPL Token
+program runs inside LiteSVM with signature and blockhash checks enabled;
+all accounts are created by signed System/Token instructions (no state
+injection). The receipt JSON retains 8 successful transactions and 8
+denials, including incorrect owner, one signer, outsider, duplicate signer,
+stale authority, immediate duplicate transaction and expired-blockhash replay. The separately read
+token account owner becomes the selected rescue key; a subsequent signed
+transfer takes the source from 100 to 0 and recipient from 0 to 100.
+
+Critically, the same native quorum immediately rotates a separate token
+account to an arbitrary third-party address. The native clock has not
+advanced. Native SPL Token multisig therefore does **not** enforce
+inactivity, resettable heartbeat, owner veto, or fixed destination.
+This proves a native authorization building block and its limitation,
+not a completed OmegaVault Solana recovery. A constrained native program,
+its deployment and validator execution are still required. LiteSVM is a
+native program emulator, not consensus evidence or a production receipt.
+No live network, live assets or customer keys were used.
+The changed-lock audit reports the existing two high TON/zod findings,
+with no new findings attributed to the Solana packages. Do not treat this
+as independent security qualification.
