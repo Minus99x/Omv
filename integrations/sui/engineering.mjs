@@ -36,7 +36,7 @@ function check() {
       !labels.every(label=>typeof proof.receipts?.[label]==='string'&&proof.receipts[label].length>30)||
       new Set(labels.map(label=>proof.receipts[label])).size!==labels.length)
       return decide('repair-browser-ledger',false,'Browser evidence missing or mismatched');
-    return decide('verify-third-party-wallet-provider',true,'Installed disposable Wallet Standard extension, independent application-session guardian proof exchange, native 2-of-3 recovery and historical receipts confirmed; independent third-party wallet remains unverified');
+    return decide('verify-third-party-wallet-provider',true,'Installed disposable Wallet Standard extension, independent application-session guardian proof exchange, native 2-of-3 recovery, official CLI detached signing and historical receipts confirmed; independent third-party wallet remains unverified');
   }
   if (process.argv[2] === '--browser') {
     const result=run(process.execPath,['recovery-app-check.cjs'],120000);
@@ -78,6 +78,8 @@ function check() {
     const signedLabels=['publish','publishMutable','enroll','first','heartbeat','second','fresh','recover','reenroll','cancel'];
     if(!signedLabels.every(label=>proof.signedSubmissionReceipts?.[label]===proof.receipts[label]))
       return decide('repair-wallet-submission',false,'Missing verified local submission receipts');
+    if(proof.wrongCliSignerRejected!==true||!['first','heartbeat','second','fresh','recover','cancel'].every(label=>proof.cliSignedSubmissionReceipts?.[label]===proof.receipts[label]))
+      return decide('repair-cli-signing',false,'Missing independent Sui CLI signing receipts or wrong-signer denial');
     for(const [label,vault] of [['enroll',proof.consumed],['reenroll',proof.cancelled]]){
       const enrollment=proof.enrollmentProofs?.[label];
       if(!enrollment || !/^[a-f0-9]{64}$/.test(enrollment.policyHash) || enrollment.verifiedGuardians!==2 ||
@@ -86,7 +88,7 @@ function check() {
         enrollment.digest!==proof.receipts[label] || enrollment.vaultId!==vault)
         return decide('repair-enrollment-proof-ledger',false,'Missing genesis-bound enrollment proof and vault receipt');
     }
-    return decide('verify-enrollment-ui-and-wallet-provider',true,'Immutable native deployment, scoped enrollment proofs, recovery, cancellation, replay denial and signed submission confirmed');
+    return decide('verify-enrollment-ui-and-wallet-provider',true,'Immutable native deployment, scoped enrollment proofs, recovery, cancellation, replay denial, Wallet Standard and native CLI signed submissions confirmed');
   }
   const install = run('npm', ['ci','--ignore-scripts','--no-audit','--no-fund'], 180000);
   if (install.status !== 0) {

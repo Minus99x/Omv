@@ -1,3 +1,5 @@
+import {acceptSuiCliReview} from './cli-review.mjs';
+import {disposableCliSigner} from './disposable-cli-signer.mjs';
 import {immutablePublication,verifyImmutableDeployment} from './immutable-deployment.mjs';
 import {readClosure} from './recovery-receipt.mjs';
 import {createLocalSuiEnrollment} from './sui-enrollment-session.mjs';
@@ -35,6 +37,10 @@ for (const key of [owner,alice,bob]) {
 const {chainIdentifier}=await client.getChainIdentifier();
 const receipts = {};
 const signedSubmissionReceipts = {};
+const cliSignedSubmissionReceipts = {};
+const cliLabels=new Set(['first','heartbeat','second','fresh','recover','cancel']);
+const cli=disposableCliSigner([owner,alice,bob]);
+let wrongCliSignerRejected=false;
 const enrollmentProofs = {};
 const finalPayloads = new Map();
 const replayChecks = {};
@@ -142,9 +148,21 @@ async function send(label, key, tx, abortCode) {
         return key.signTransaction(await restored.build());
       }}
     }};
-    const signed=await approveLocalReview({wallet,account},request);
+    let signed;
+    if(cliLabels.has(label)){
+      const output=cli.sign(account.address,request.bytes);
+      if(!wrongCliSignerRejected){
+        const wrong=cli.sign(owner.toSuiAddress(),request.bytes);
+        assert.notEqual(account.address,owner.toSuiAddress());
+        await assert.rejects(acceptSuiCliReview(request,wrong),/signer/);
+        await assert.rejects(acceptSuiCliReview(request,JSON.stringify({...JSON.parse(wrong),suiAddress:account.address})));
+        wrongCliSignerRejected=true;
+      }
+      signed=await acceptSuiCliReview(request,output);
+    }else signed=await approveLocalReview({wallet,account},request);
     if(label==='recover'||label==='cancel') finalPayloads.set(label,signed);
     signedSubmissionReceipts[label]=(await localSubmission({client,request,payload:signed}).submit()).digest;
+    if(cliLabels.has(label))cliSignedSubmissionReceipts[label]=signedSubmissionReceipts[label];
   }
   await client.waitForTransaction({digest});
   const result=await client.getTransaction({digest,include:{effects:true}});
@@ -258,5 +276,6 @@ assert.equal(await balance(destination),policy.amountMist);
 await checkReplay('cancel',active);
 await checkClosed('cancel',active,cancellationSharedVersion,owner,'cancel');
 assert.equal(await balance(destination),policy.amountMist);
+cli.dispose();
 console.log('OMEGAVAULT_VAULT',JSON.stringify({chainIdentifier,pkg,consumed,cancelled:vault,destination,
-  receivedMist:String(policy.amountMist),deployment,mutablePublicationRejected:true,wrongModuleRejected:true,replayChecks,closedChecks,signedSubmissionReceipts,enrollmentProofs,receipts}));
+  receivedMist:String(policy.amountMist),deployment,mutablePublicationRejected:true,wrongModuleRejected:true,replayChecks,closedChecks,signedSubmissionReceipts,cliSignedSubmissionReceipts,wrongCliSignerRejected,enrollmentProofs,receipts}));

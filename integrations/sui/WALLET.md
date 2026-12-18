@@ -224,3 +224,24 @@ trust in arbitrary user-supplied hashes. The isolated native test publishes
 a deliberately mutable second copy and proves both the verifier and host
 refuse it. Upstream Sui framework 1.86.1 and SDK 3.1.1 (Apache-2.0) are
 unchanged; no new dependencies or public deployment.
+
+### Independent official CLI signer
+
+For a reviewed transaction, the application may hand off the exact BCS and
+sender to the user's own Sui 1.86.1 CLI:
+`sui keytool --json sign --address ADDRESS --data REVIEWED_BASE64_BCS`.
+The JSON result is accepted as public input by `acceptSuiCliReview` only
+when it matches the reviewed sender and bytes and passes the existing SDK
+transaction-intent signature verification and genesis/session checks.
+Submission remains a separate action. The application does not receive
+a key, seed phrase, keystore path or signing authority. This is an
+independent native transaction signing path, not a commercial-wallet
+integration or a replacement for personal-message enrollment proofs.
+
+The isolated ledger harness uses a disposable CLI-only keystore (created
+in a private temporary HOME and deleted afterward) to sign six native
+transactions: first guardian approval, owner heartbeat, two new-round
+approvals, recovery and cancellation. It also attempts a wrong signer,
+including a forged response address. The prior browser path through the
+installed disposable Wallet Standard extension remains independent.
+The pinned Apache-2.0 SDK, CLI, framework and Move source are unchanged.
