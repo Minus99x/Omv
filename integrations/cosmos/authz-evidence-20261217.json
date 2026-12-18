@@ -1,0 +1,157 @@
+{
+  "evidence": "Actual local Gaia validator; not a public chain or canonical recovery proof",
+  "gaiaVersion": "v29.2.1",
+  "binarySha256": "ba91427613508982fd1360b83f35192f68c9656669a5c1693ee5a540bba8a461",
+  "license": "Apache-2.0",
+  "source": "https://github.com/cosmos/gaia/releases/tag/v29.2.1",
+  "chainId": "ov-cosmos-local-1",
+  "denom": "stake",
+  "owner": "cosmos15wkgg9nsrqr950fgc5lshdkt420gfmwjua2hmw",
+  "delegate": "cosmos1s5u9cm3zc23sjauxr05utrmpcy46pttselgudw",
+  "destination": "cosmos1aylz3qk28y88auxh95pphjafd760lpvdypg607",
+  "outsider": "cosmos1hvwawj4729azqeuvu2x625gelwkzzvtmmckma8",
+  "recipientDelta": "1000000",
+  "receipts": {
+    "fundDelegate": {
+      "transactionHash": "1CF34B5EC56EF2873A4BD23C71DEB7CD69B9BDFD544063A2315811DD4967428F",
+      "height": 17,
+      "recipientDelta": "20000000"
+    },
+    "fundOutsider": {
+      "hash": "431A78C770282B6871EB34276F5BEEC10F5D96A21010A5803324603645109EDD",
+      "height": 18
+    },
+    "grant": {
+      "hash": "A79CCDA6B50BA479D869AFE9FAC3D7200CCBD2E370AB7F16EF14D2B0B6917038",
+      "height": 19
+    },
+    "fixedDestination": {
+      "hash": "BC2DDB2744D2857B4B10EE4D6840D9681A346550CFDDCB3BF835A9144EED331D",
+      "height": 23
+    },
+    "grantAgain": {
+      "hash": "03407589FD885CBEEB3B17209D06CC4C1E1B970B78FA645DCFF84254CC9AB7BE",
+      "height": 25
+    },
+    "ownerRevoke": {
+      "hash": "547C731E884194F0A22F89C10DD991A221537EDF8DA05D44EDDA2E0D2FD65E14",
+      "height": 26
+    }
+  },
+  "denials": {
+    "wrongDestination": {
+      "hash": "B6E1EE7D26AC735034E03F92F1384D31AE82359DC93BB2CAC668A0078ABEDC4E",
+      "height": 20,
+      "code": 4,
+      "rawLog": "failed to execute message; message index: 0: cannot send to cosmos1hvwawj4729azqeuvu2x625gelwkzzvtmmckma8 address: unauthorized"
+    },
+    "overLimit": {
+      "hash": "4AB0CBAFC6E646C6C91EA1A5102274361D2ABA2CC0F5A9AD0FDB0DC1ACAF0254",
+      "height": 21,
+      "code": 5,
+      "rawLog": "failed to execute message; message index: 0: requested amount is more than spend limit: insufficient funds"
+    },
+    "ungrantedSigner": {
+      "hash": "BD522F704F093A6EE18A0823836EB6E676FDC9033B1C499E9871A76C5E854F7D",
+      "height": 22,
+      "code": 2,
+      "rawLog": "failed to execute message; message index: 0: failed to get grant with given granter: cosmos15wkgg9nsrqr950fgc5lshdkt420gfmwjua2hmw, grantee: cosmos1hvwawj4729azqeuvu2x625gelwkzzvtmmckma8 & msgType: /cosmos.bank.v1beta1.MsgSend : authorization not found"
+    },
+    "replay": {
+      "detail": "{\"code\":-32603,\"message\":\"Internal error\",\"data\":\"tx already exists in cache\"}"
+    },
+    "spentGrant": {
+      "hash": "A3EF8B20C5FCE30C33F85FC52095D3C8807983F85E913FF6C1F03134488B5C94",
+      "height": 24,
+      "code": 2,
+      "rawLog": "failed to execute message; message index: 0: failed to get grant with given granter: cosmos15wkgg9nsrqr950fgc5lshdkt420gfmwjua2hmw, grantee: cosmos1s5u9cm3zc23sjauxr05utrmpcy46pttselgudw & msgType: /cosmos.bank.v1beta1.MsgSend : authorization not found"
+    },
+    "revokedGrant": {
+      "hash": "5F35C89FA31ACF8D6BEE145D481EA80379C652D4AEF73B3DA2258783576C884A",
+      "height": 27,
+      "code": 2,
+      "rawLog": "failed to execute message; message index: 0: failed to get grant with given granter: cosmos15wkgg9nsrqr950fgc5lshdkt420gfmwjua2hmw, grantee: cosmos1s5u9cm3zc23sjauxr05utrmpcy46pttselgudw & msgType: /cosmos.bank.v1beta1.MsgSend : authorization not found"
+    }
+  },
+  "limitations": [
+    "single delegate; no guardian threshold",
+    "grant immediately active; no inactivity or heartbeat",
+    "owner retains normal spending authority"
+  ],
+  "freshReproduction": {
+    "chainId": "ov-cosmos-local-1",
+    "denom": "stake",
+    "owner": "cosmos1tmt5n5m30fxvyrjpsqwf5l2un92zw8qzvn0dhq",
+    "delegate": "cosmos1gg7pu6dfl643x3lyj6nl5r8y0x0t5mkmawqqyl",
+    "destination": "cosmos12msj83ez2thzarvt8vdx432jmyq92s0v2k5mz8",
+    "outsider": "cosmos1uc9hagwcm6ugt5kd94u7upea875jevhhmpjyvx",
+    "recipientDelta": "1000000",
+    "receipts": {
+      "fundDelegate": {
+        "transactionHash": "1B3A60D94A00B2E969503119B9B470E39D48583C9893DDE666EF2A0E30AD2A9A",
+        "height": 3,
+        "recipientDelta": "20000000"
+      },
+      "fundOutsider": {
+        "hash": "373E3F3986A06958BF30F87A534E84A83779DCEDE2F2E33195396026A042FF40",
+        "height": 4
+      },
+      "grant": {
+        "hash": "E475DCFC1C8D1A308AC01319E8F0A08E6CE0B02DBD2D303D607310643C2FED64",
+        "height": 5
+      },
+      "fixedDestination": {
+        "hash": "D81E89018145E9A5D511411F597551045F767CCC9C78BDEED7F3C3E0912A3D99",
+        "height": 9
+      },
+      "grantAgain": {
+        "hash": "9D591929867FB2C5851244F2E3DB9B4D0A0B65483E66C49B4B69DA26A221B07A",
+        "height": 11
+      },
+      "ownerRevoke": {
+        "hash": "B2627946226A5FC5DE3D6B7BA8EF74FB0735D579B063D827EE906602510A4349",
+        "height": 12
+      }
+    },
+    "denials": {
+      "wrongDestination": {
+        "hash": "3E8BB7CF2CF215E93400FE4499487EC43BFD77FD60DF2FC90FE7DBD683E0AF6D",
+        "height": 6,
+        "code": 4,
+        "rawLog": "failed to execute message; message index: 0: cannot send to cosmos1uc9hagwcm6ugt5kd94u7upea875jevhhmpjyvx address: unauthorized"
+      },
+      "overLimit": {
+        "hash": "3D9A3C42031003939BE53E2F2252A23F9A1F4A2CCE7A63E13FFD4AB878301270",
+        "height": 7,
+        "code": 5,
+        "rawLog": "failed to execute message; message index: 0: requested amount is more than spend limit: insufficient funds"
+      },
+      "ungrantedSigner": {
+        "hash": "33EA92665F7E41C304D626474C55347D097E2661519DFCC8B69A25EE65AE9E52",
+        "height": 8,
+        "code": 2,
+        "rawLog": "failed to execute message; message index: 0: failed to get grant with given granter: cosmos1tmt5n5m30fxvyrjpsqwf5l2un92zw8qzvn0dhq, grantee: cosmos1uc9hagwcm6ugt5kd94u7upea875jevhhmpjyvx & msgType: /cosmos.bank.v1beta1.MsgSend : authorization not found"
+      },
+      "replay": {
+        "detail": "{\"code\":-32603,\"message\":\"Internal error\",\"data\":\"tx already exists in cache\"}"
+      },
+      "spentGrant": {
+        "hash": "8D9B82612D56735816289D14DD7614B42125AB58883DCAC11411F5D8E4D94A8F",
+        "height": 10,
+        "code": 2,
+        "rawLog": "failed to execute message; message index: 0: failed to get grant with given granter: cosmos1tmt5n5m30fxvyrjpsqwf5l2un92zw8qzvn0dhq, grantee: cosmos1gg7pu6dfl643x3lyj6nl5r8y0x0t5mkmawqqyl & msgType: /cosmos.bank.v1beta1.MsgSend : authorization not found"
+      },
+      "revokedGrant": {
+        "hash": "8222375495CDD344DA639BA21DC7A41C58340F1D4BC1D368FA0591649FEF68B0",
+        "height": 13,
+        "code": 2,
+        "rawLog": "failed to execute message; message index: 0: failed to get grant with given granter: cosmos1tmt5n5m30fxvyrjpsqwf5l2un92zw8qzvn0dhq, grantee: cosmos1gg7pu6dfl643x3lyj6nl5r8y0x0t5mkmawqqyl & msgType: /cosmos.bank.v1beta1.MsgSend : authorization not found"
+      }
+    },
+    "limitations": [
+      "single delegate; no guardian threshold",
+      "grant immediately active; no inactivity or heartbeat",
+      "owner retains normal spending authority"
+    ]
+  }
+}
