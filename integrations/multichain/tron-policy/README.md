@@ -1,0 +1,58 @@
+# Native TRX policy on isolated Java-Tron
+
+Reconciles the reviewed OmegaVault TRON candidate (2026-12-15) into the
+shared multichain workspace. The original policy contract remains separate
+from upstream. This delivery funds at enrollment, distinguishes owner
+heartbeat (reset/clear approvals) from permanent owner cancellation (return
+native balance), and closes both approval and payout paths after terminal
+recovery/cancellation. Uses the TRON-specific OpenZeppelin ReentrancyGuard
+with the exact entire @openzeppelin/tron-contracts 5.6.0 package (MIT,
+integrity in shared package-lock.json); TronWeb 6.5.2 (MIT) is already locked.
+The dependency lock changed only the root manifest and this one package;
+no upstream primitives rewritten or redistributed.
+
+Official runtime artifacts, all SHA-256 checked by run-disposable.sh:
+- [Java-Tron GreatVoyage v4.8.2.4](https://github.com/tronprotocol/java-tron/releases/tag/GreatVoyage-v4.8.2.4),
+  FullNode-x64.jar, LGPL-3.0 (pinned LICENSE).
+- [TRON Solidity compiler 0.8.31+commit.c2812a3d](https://tronprotocol.github.io/solc-bin/wasm/list.json),
+  renamed locally tron-soljson.cjs; GPL-3.0 (pinned source LICENSE.txt).
+- [Temurin JRE 8u514-b01](https://github.com/adoptium/temurin8-binaries/releases/tag/jdk8u514-b01),
+  OpenJDK8U-jre_x64_linux_hotspot_8u514b01.tar.gz renamed jre8.tar.gz
+  (OpenJDK GPL-2.0 with Classpath Exception; distribution includes component notices).
+  Java 21 was rejected by the x86_64 node; exact compatible Java 8 was used instead.
+  No artifact binaries are distributed by this repository.
+
+Install the shared lock and, from the repository root:
+```sh
+node integrations/multichain/tron-policy/compile.mjs /path/to/tron-soljson.cjs
+bash integrations/multichain/tron-policy/run-disposable.sh /path/to/verified/artifacts
+```
+The wrapper requires no interface except loopback and no external routes,
+creates new private genesis and disposable random accounts, disables external
+discovery and peers, runs a single local witness with native TVM features
+including the TRC10 opcode gate required by the upstream TVM compiler, and
+deletes keys, data and the temporary extracted JRE. The node never connects
+to mainnet or a testnet. The client creates unsigned transactions for an exact
+local genesis; keys are held only by the isolated test and not sent to RPC.
+The test validates inclusion, transaction status and the corresponding
+solidified receipt separately, as well as on-chain state and balances.
+
+Actual 2026-12-18 execution: eight successful solidified TVM transactions,
+ten solidified REVERT denials, and the exact signed recovery transaction
+rejected as DUP_TRANSACTION_ERROR. Deployment with 1,000,000 SUN and
+immutable destination, two distinct guardian approvals, premature/outsider/
+duplicate/insufficient quorum denials, owner heartbeat with approval reset,
+stale round rejection, fresh quorum, actual fixed recipient payout, terminal
+cancel with same amount returned to owner, unauthorized cancel and fresh
+closed-vault replay denials. See evidence-20261218.json for actual transaction
+IDs, block IDs, fees, native receipts and event logs. This is local single-
+witness solidification, not public network consensus or independent audit.
+
+Scope: native TRX in a dedicated vault, not account takeover or TRC20.
+Ordinary account activity is not a heartbeat; an owner-authorized call is.
+Permissionless execution is safe only because the recipient is immutable and
+both conditions are enforced on-chain. No service custody. Native transfers
+that bypass a contract receive function (e.g. forced funds after closure)
+are outside the tested payout lifecycle and may be stranded; do not use a
+closed vault as a deposit address. No production deployment, live assets,
+external wallet UI qualification or independent security review.

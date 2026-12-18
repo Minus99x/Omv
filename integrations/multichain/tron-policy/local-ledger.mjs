@@ -1,0 +1,94 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {setTimeout as sleep} from 'node:timers/promises';
+import {TronWeb} from 'tronweb';
+import {compile} from './compile.mjs';
+import {localTron,tronPolicyClient} from './client.mjs';
+const keys=JSON.parse(readFileSync(process.argv[2],'utf8'));
+const artifact=compile(process.argv[3]);
+const tron=localTron(),addr=role=>keys[role].address.base58,hex=role=>keys[role].address.hex.toLowerCase();
+const genesis=await tron.trx.getBlockByNumber(0);
+assert.equal(genesis.block_header.raw_data.number??0,0);
+const head=await tron.trx.getCurrentBlock();
+assert.equal(head.block_header.raw_data.witness_address.toLowerCase(),hex('witness'));
+assert.equal(await tron.trx.getUnconfirmedBalance(addr('owner')),500000000000);
+const scope={owner:addr('owner'),rescue:addr('rescue'),guardians:[addr('guardian1'),addr('guardian2')],threshold:2,delaySeconds:12n};
+const client=await tronPolicyClient({tron,genesisId:genesis.blockID,artifact,...scope});
+const evidence={genesisId:genesis.blockID,compiler:artifact.version,compilerSha:artifact.compilerSha,bytecodeSha:createHash('sha256').update(Buffer.from(artifact.bytecode,'hex')).digest('hex'),scope:{...scope,delaySeconds:String(scope.delaySeconds)},receipts:{},denials:{}};
+const wait=async(fn,limit=100)=>{for(let i=0;i<limit;i++){const r=await fn();if(r)return r;await sleep(400)}throw Error('Ledger timeout')};
+const balance=async who=>BigInt(await tron.trx.getUnconfirmedBalance(who));
+async function submit(label,tx,role,success=true){
+ assert.equal(tx.raw_data.contract[0].parameter.value.owner_address.toLowerCase(),hex(role));
+ const signed=await tron.trx.sign(tx,keys[role].privateKey);
+ assert.equal(signed.txID,tx.txID);
+ const sent=await tron.trx.sendRawTransaction(signed);
+ assert.equal(sent.result,true,label+' broadcast '+sent.code+' '+sent.message);
+ const info=await wait(async()=>{const i=await tron.trx.getUnconfirmedTransactionInfo(signed.txID);return i.id?i:null});
+ const observed=await tron.trx.getTransaction(signed.txID);
+ const block=await tron.trx.getBlockByNumber(info.blockNumber);
+ assert(block.transactions.some(t=>t.txID===signed.txID),label+' block inclusion');
+ assert.equal(info.id,signed.txID);
+ const solid=await wait(async()=>{const i=await tron.trx.getTransactionInfo(signed.txID);return i.id?i:null},150);assert.equal(solid.id,info.id);assert.equal(solid.blockNumber,info.blockNumber);
+ const status=observed.ret[0].contractRet;
+ if(success){assert.equal(status,'SUCCESS',label+' '+JSON.stringify(info.receipt));assert.notEqual(info.result,'FAILED')}
+ else{assert.equal(status,'REVERT',label+' '+JSON.stringify(info.receipt));assert.equal(info.result,'FAILED')}
+ const receipt={txID:signed.txID,blockNumber:info.blockNumber,blockID:block.blockID,blockTimeStamp:info.blockTimeStamp,status,solidified:true,fee:info.fee??0,receipt:info.receipt,logs:info.log??[]};
+ (success?evidence.receipts:evidence.denials)[label]=receipt;
+ console.log(success?'TRON_CONFIRMED':'TRON_DENIED',label,signed.txID,info.blockNumber,status);
+ return {signed,info,receipt};
+}
+const epoch=async(vault)=>read(vault,'epoch()');
+async function read(vault,method){
+ const response=await tron.transactionBuilder.triggerConstantContract(vault,method,{},[],addr('owner'));
+ assert.equal(response.result.result,true,method);
+ return BigInt('0x'+response.constant_result[0]);
+}
+const waitEligible=async vault=>{
+ const t=await read(vault,'lastHeartbeat()')+scope.delaySeconds;
+ await wait(async()=>BigInt(Math.floor((await tron.trx.getCurrentBlock()).block_header.raw_data.timestamp/1000))>=t,120);
+};
+const raw=async(vault,role,method,value)=> (await tron.transactionBuilder.triggerSmartContract(vault,method,
+ {feeLimit:500000000,callValue:0,txLocal:true},value===undefined?[]:[{type:'uint256',value:String(value)}],addr(role))).transaction;
+const amount=1_000_000n;
+await assert.rejects(client.enroll(addr('outsider'),amount));
+await assert.rejects(client.approve(addr('outsider'),addr('owner'),1n));
+const enrollment=await submit('enroll',await client.enroll(addr('owner'),amount),'owner');
+const vault=TronWeb.address.fromHex(enrollment.info.contract_address);evidence.vault=vault;
+assert.equal(await balance(vault),amount);assert.equal(await read(vault,'threshold()'),2n);
+assert.equal(await read(vault,'rescue()'),BigInt('0x'+hex('rescue').slice(2)));
+assert.equal(await read(vault,'owner()'),BigInt('0x'+hex('owner').slice(2)));
+await submit('early',await client.approve(addr('guardian1'),vault,1n),'guardian1',false);
+await waitEligible(vault);
+await submit('outsiderApprove',await raw(vault,'outsider','approve(uint256)',1),'outsider',false);
+await submit('oneApproval',await client.approve(addr('guardian1'),vault,1n),'guardian1');
+assert.equal(await read(vault,'approvals()'),1n);
+await submit('underQuorum',await client.recover(addr('guardian1'),vault,1n),'guardian1',false);
+await submit('duplicate',await client.approve(addr('guardian1'),vault,1n),'guardian1',false);
+await submit('heartbeat',await client.heartbeat(addr('owner'),vault),'owner');
+assert.equal(await epoch(vault),2n);assert.equal(await read(vault,'approvals()'),0n);
+await submit('stale',await client.approve(addr('guardian2'),vault,1n),'guardian2',false);
+await waitEligible(vault);
+await submit('freshOne',await client.approve(addr('guardian2'),vault,2n),'guardian2');
+await submit('resetQuorum',await client.recover(addr('guardian2'),vault,2n),'guardian2',false);
+await submit('freshTwo',await client.approve(addr('guardian1'),vault,2n),'guardian1');
+const before=await balance(addr('rescue'));
+const recovered=await submit('recover',await client.recover(addr('guardian2'),vault,2n),'guardian2');
+assert.equal(await balance(addr('rescue'))-before,amount);
+assert.equal(await balance(vault),0n);assert.equal(await read(vault,'recovered()'),1n);
+const replay=await tron.trx.sendRawTransaction(recovered.signed);
+assert.notEqual(replay.result,true);assert.equal(replay.code,'DUP_TRANSACTION_ERROR',JSON.stringify({code:replay.code,message:replay.message}));
+evidence.signedReplayCode=replay.code;
+await submit('freshReplay',await client.recover(addr('guardian1'),vault,2n),'guardian1',false);
+assert.equal(await balance(addr('rescue'))-before,amount);
+const second=await submit('reenroll',await client.enroll(addr('owner'),amount),'owner');
+const cancelVault=TronWeb.address.fromHex(second.info.contract_address);assert.notEqual(cancelVault,vault);evidence.cancelVault=cancelVault;
+await submit('unauthorizedCancel',await raw(cancelVault,'outsider','cancel()'),'outsider',false);
+const beforeOwner=await balance(addr('owner'));
+const canceled=await submit('cancel',await client.cancel(addr('owner'),cancelVault),'owner');
+assert.equal(await balance(addr('owner'))-beforeOwner+BigInt(canceled.info.fee??0),amount);
+assert.equal(await read(cancelVault,'cancelled()'),1n);assert.equal(await balance(cancelVault),0n);
+await submit('cancelReplay',await client.cancel(addr('owner'),cancelVault),'owner',false);
+await submit('cancelRecover',await client.recover(addr('guardian1'),cancelVault,1n),'guardian1',false);
+evidence.receivedSun=String(amount);evidence.cancelReturnedSun=String(amount);
+console.log('OMEGAVAULT_TRON_RECOVERY '+JSON.stringify(evidence));

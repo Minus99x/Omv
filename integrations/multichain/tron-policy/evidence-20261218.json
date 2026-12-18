@@ -1,0 +1,364 @@
+{
+  "genesisId": "0000000000000000b1f56feea29cd3fb9bad4538334c8f5db60294eb0130d4ee",
+  "compiler": "0.8.31+commit.c2812a3d.Emscripten.clang",
+  "compilerSha": "d0f2092759c99c3e983cf3dce38f75eb32377bf4cfc904cf34c2a6f8b04356b8",
+  "bytecodeSha": "f2e6d358945350bc27ee2270ad367c33a1c4686c2245d3a5dd8b7cc77dc3e5db",
+  "scope": {
+    "owner": "TBZ53bMA2vNQ8xumZHYQzRJfZLbvNX2fKd",
+    "rescue": "TDgvhBNw8DN7cRj2tghiBZpkCxXtFsgNQA",
+    "guardians": [
+      "TVL84USKmkYw8sGKWaswHYom3bfsGmgzJP",
+      "TJg1PD28brFWVYR4fde4ZiecsRdqDpsbEn"
+    ],
+    "threshold": 2,
+    "delaySeconds": "12"
+  },
+  "receipts": {
+    "enroll": {
+      "txID": "b05ea814bac8639ba2ab8828a2ac894f46defd862941b5ad8085f5a36079f718",
+      "blockNumber": 3,
+      "blockID": "0000000000000003fcdb7d75e8e140bc1d60ae6d001915ec493b0f20009c1062",
+      "blockTimeStamp": 1797610842000,
+      "status": "SUCCESS",
+      "solidified": true,
+      "fee": 80980500,
+      "receipt": {
+        "energy_fee": 80921400,
+        "energy_usage_total": 809214,
+        "net_fee": 59100,
+        "result": "SUCCESS"
+      },
+      "logs": []
+    },
+    "oneApproval": {
+      "txID": "af3db38d9f09e575960a961b6015b34b4b0a1e850ba6047effee8226964a4c38",
+      "blockNumber": 12,
+      "blockID": "000000000000000ca33550fa3ac8f3b19e310c7e96c12b7bf7e0e758ab39281d",
+      "blockTimeStamp": 1797610869000,
+      "status": "SUCCESS",
+      "solidified": true,
+      "fee": 4296500,
+      "receipt": {
+        "energy_fee": 4296500,
+        "energy_usage_total": 42965,
+        "net_usage": 314,
+        "result": "SUCCESS"
+      },
+      "logs": [
+        {
+          "address": "be481e1d9c1a854beb1324396211134652f4d33b",
+          "topics": [
+            "f13bfe0b6ec5df39265dccb0a01a09aa4162489c7a083dc6670bde0255d02ca7",
+            "000000000000000000000000d45f001d5456b1c99e717784b014276f565eb524",
+            "0000000000000000000000000000000000000000000000000000000000000001"
+          ]
+        }
+      ]
+    },
+    "heartbeat": {
+      "txID": "ad6a17a983b1a44f7a693466bd61eb650786185da59ae306133193c9fcf75db5",
+      "blockNumber": 21,
+      "blockID": "00000000000000156fcbdbe4a67b0429f9438c0d49a9901cac07e6609282e6e2",
+      "blockTimeStamp": 1797610896000,
+      "status": "SUCCESS",
+      "solidified": true,
+      "fee": 1678000,
+      "receipt": {
+        "energy_fee": 1678000,
+        "energy_usage_total": 16780,
+        "net_usage": 280,
+        "result": "SUCCESS"
+      },
+      "logs": [
+        {
+          "address": "be481e1d9c1a854beb1324396211134652f4d33b",
+          "topics": [
+            "01c3cbb0d62726ab09d163873ebf9aed99dd8dc08e57bc938f458132fd178cf6",
+            "0000000000000000000000000000000000000000000000000000000000000002"
+          ]
+        }
+      ]
+    },
+    "freshOne": {
+      "txID": "0de385cac51e9b1e2411b58fff68f8b54baf8d439d459540d4ab924171e40db0",
+      "blockNumber": 27,
+      "blockID": "000000000000001be708f6b6c7598040b5c93c0c355e1c2a0ba4f0aeaa5a48ba",
+      "blockTimeStamp": 1797610914000,
+      "status": "SUCCESS",
+      "solidified": true,
+      "fee": 4296500,
+      "receipt": {
+        "energy_fee": 4296500,
+        "energy_usage_total": 42965,
+        "net_usage": 314,
+        "result": "SUCCESS"
+      },
+      "logs": [
+        {
+          "address": "be481e1d9c1a854beb1324396211134652f4d33b",
+          "topics": [
+            "f13bfe0b6ec5df39265dccb0a01a09aa4162489c7a083dc6670bde0255d02ca7",
+            "0000000000000000000000005f785cc54cb3f128f9321b4e70a8b865ef98fd56",
+            "0000000000000000000000000000000000000000000000000000000000000002"
+          ]
+        }
+      ]
+    },
+    "freshTwo": {
+      "txID": "053f8e823b5601f5d4e1abe3499cdc27c3ca5d3577af94b9b723a0a147c79f57",
+      "blockNumber": 33,
+      "blockID": "0000000000000021466a6f7c055284da0b437ebd96e0bfc31bbb0df7f6c478e6",
+      "blockTimeStamp": 1797610932000,
+      "status": "SUCCESS",
+      "solidified": true,
+      "fee": 1296500,
+      "receipt": {
+        "energy_fee": 1296500,
+        "energy_usage_total": 12965,
+        "net_usage": 314,
+        "result": "SUCCESS"
+      },
+      "logs": [
+        {
+          "address": "be481e1d9c1a854beb1324396211134652f4d33b",
+          "topics": [
+            "f13bfe0b6ec5df39265dccb0a01a09aa4162489c7a083dc6670bde0255d02ca7",
+            "000000000000000000000000d45f001d5456b1c99e717784b014276f565eb524",
+            "0000000000000000000000000000000000000000000000000000000000000002"
+          ]
+        }
+      ]
+    },
+    "recover": {
+      "txID": "21e90ced9f69c31975550160f67480aae45d157903f7c0a7e720af171b9c99b4",
+      "blockNumber": 36,
+      "blockID": "0000000000000024dcc17d4f12cc48be3fbf15b6efa6430f0d9eec5c37709f4b",
+      "blockTimeStamp": 1797610941000,
+      "status": "SUCCESS",
+      "solidified": true,
+      "fee": 4923700,
+      "receipt": {
+        "energy_fee": 4923700,
+        "energy_usage_total": 49237,
+        "net_usage": 314,
+        "result": "SUCCESS"
+      },
+      "logs": [
+        {
+          "address": "be481e1d9c1a854beb1324396211134652f4d33b",
+          "topics": [
+            "32e95f921f72e9e736ccad1cc1c0ef6e3c3c08204eb74e9ee4ae8f98e195e3f0"
+          ],
+          "data": "00000000000000000000000000000000000000000000000000000000000f4240"
+        }
+      ]
+    },
+    "reenroll": {
+      "txID": "b982d94705faa935671f36b3b1879a7c751bf9ff2d3b997e46405b52fdfb083f",
+      "blockNumber": 42,
+      "blockID": "000000000000002ade92e293628a8de3f93bb837a8cceeb8c1cb97e0d499643c",
+      "blockTimeStamp": 1797610959000,
+      "status": "SUCCESS",
+      "solidified": true,
+      "fee": 80980500,
+      "receipt": {
+        "energy_fee": 80921400,
+        "energy_usage_total": 809214,
+        "net_fee": 59100,
+        "result": "SUCCESS"
+      },
+      "logs": []
+    },
+    "cancel": {
+      "txID": "15811b8e4227fc6c73e291918feb4ba9a4faa47a9416ccc7f60653fec2b30f8d",
+      "blockNumber": 48,
+      "blockID": "00000000000000302716d3254f96ca5b650edea307393f00de890dcd6703f9dc",
+      "blockTimeStamp": 1797610977000,
+      "status": "SUCCESS",
+      "solidified": true,
+      "fee": 4884100,
+      "receipt": {
+        "energy_fee": 4884100,
+        "energy_usage_total": 48841,
+        "net_usage": 280,
+        "result": "SUCCESS"
+      },
+      "logs": [
+        {
+          "address": "dfadcd5f24e80a7e65313cd9ead0e07626c13a68",
+          "topics": [
+            "c41d93b8bfbf9fd7cf5bfe271fd649ab6a6fec0ea101c23b82a2a28eca2533a9"
+          ],
+          "data": "00000000000000000000000000000000000000000000000000000000000f4240"
+        }
+      ]
+    }
+  },
+  "denials": {
+    "early": {
+      "txID": "ef3dd5b048dba0f129a36bebb954df7fed1ae221d0754392db09443b1bd7f7c2",
+      "blockNumber": 6,
+      "blockID": "00000000000000068703916da323b8c364831a53a2cd119092c585f9f95ae10d",
+      "blockTimeStamp": 1797610851000,
+      "status": "REVERT",
+      "solidified": true,
+      "fee": 103600,
+      "receipt": {
+        "energy_fee": 103600,
+        "energy_usage_total": 1036,
+        "net_usage": 314,
+        "result": "REVERT"
+      },
+      "logs": []
+    },
+    "outsiderApprove": {
+      "txID": "17cb8d3e403381d91f3691e8ece6a2b18d3d8a7949ed6a423504ea73e4565099",
+      "blockNumber": 9,
+      "blockID": "0000000000000009525501aaed0257b02fe2b5df085227b02dfeaa71fc1270ae",
+      "blockTimeStamp": 1797610860000,
+      "status": "REVERT",
+      "solidified": true,
+      "fee": 73900,
+      "receipt": {
+        "energy_fee": 73900,
+        "energy_usage_total": 739,
+        "net_usage": 314,
+        "result": "REVERT"
+      },
+      "logs": []
+    },
+    "underQuorum": {
+      "txID": "0479aee85eeaacc941c25b8edae8dadd05da283bd32c79eaa7d44242a00553f1",
+      "blockNumber": 15,
+      "blockID": "000000000000000f2c14500fef54c25b11a758c6913c88a348d0e9a9fb618789",
+      "blockTimeStamp": 1797610878000,
+      "status": "REVERT",
+      "solidified": true,
+      "fee": 589000,
+      "receipt": {
+        "energy_fee": 589000,
+        "energy_usage_total": 5890,
+        "net_usage": 314,
+        "result": "REVERT"
+      },
+      "logs": []
+    },
+    "duplicate": {
+      "txID": "b58789b8884285bb2becdfb662133a80168057a2be968681f9e399dc0e78d3cd",
+      "blockNumber": 18,
+      "blockID": "000000000000001273b3606d1d2239985bfd32f8e88b8e863f9f35ab7b5de4e2",
+      "blockTimeStamp": 1797610887000,
+      "status": "REVERT",
+      "solidified": true,
+      "fee": 122100,
+      "receipt": {
+        "energy_fee": 122100,
+        "energy_usage_total": 1221,
+        "net_usage": 314,
+        "result": "REVERT"
+      },
+      "logs": []
+    },
+    "stale": {
+      "txID": "9deb494c9fc64ec2ca69914f85de6d6815305cfded9dcbfd3c89eb648dee27ba",
+      "blockNumber": 24,
+      "blockID": "0000000000000018c1c8883a1b74f1faafab75c7c5c4527191f4804c7c86146f",
+      "blockTimeStamp": 1797610905000,
+      "status": "REVERT",
+      "solidified": true,
+      "fee": 80000,
+      "receipt": {
+        "energy_fee": 80000,
+        "energy_usage_total": 800,
+        "net_usage": 314,
+        "result": "REVERT"
+      },
+      "logs": []
+    },
+    "resetQuorum": {
+      "txID": "0b91b71153fccacadc0cdca271ce30b02962c303abfb95e4601d70d1493e8948",
+      "blockNumber": 30,
+      "blockID": "000000000000001e92f85737e5b4b99d15ace30b0593823b1abb77e81b2e6b34",
+      "blockTimeStamp": 1797610923000,
+      "status": "REVERT",
+      "solidified": true,
+      "fee": 589000,
+      "receipt": {
+        "energy_fee": 589000,
+        "energy_usage_total": 5890,
+        "net_usage": 314,
+        "result": "REVERT"
+      },
+      "logs": []
+    },
+    "freshReplay": {
+      "txID": "c257792aa171a6e20c806eb5d8291eb4d8a41721e65ada7723c52e8361408508",
+      "blockNumber": 39,
+      "blockID": "00000000000000275c4c57969629a3cbcd6a722b51b0ce49a3500426832d1244",
+      "blockTimeStamp": 1797610950000,
+      "status": "REVERT",
+      "solidified": true,
+      "fee": 569000,
+      "receipt": {
+        "energy_fee": 569000,
+        "energy_usage_total": 5690,
+        "net_usage": 314,
+        "result": "REVERT"
+      },
+      "logs": []
+    },
+    "unauthorizedCancel": {
+      "txID": "2c4019e0a1e7ae77eb636fbea1b94508e658682533f0bfd84615534d5e680249",
+      "blockNumber": 45,
+      "blockID": "000000000000002de23e773314bacf1fa28f63f9d50d3cce76d028fc229f4c3b",
+      "blockTimeStamp": 1797610968000,
+      "status": "REVERT",
+      "solidified": true,
+      "fee": 559900,
+      "receipt": {
+        "energy_fee": 559900,
+        "energy_usage_total": 5599,
+        "net_usage": 280,
+        "result": "REVERT"
+      },
+      "logs": []
+    },
+    "cancelReplay": {
+      "txID": "7f96831067469a9b568ac5dfc0d841b0f5f5d13c05561379027a46e93886f800",
+      "blockNumber": 51,
+      "blockID": "00000000000000336da6613feff5fcdb50282c176dd18a8b2869928a9ef8ccf2",
+      "blockTimeStamp": 1797610986000,
+      "status": "REVERT",
+      "solidified": true,
+      "fee": 573800,
+      "receipt": {
+        "energy_fee": 573800,
+        "energy_usage_total": 5738,
+        "net_usage": 280,
+        "result": "REVERT"
+      },
+      "logs": []
+    },
+    "cancelRecover": {
+      "txID": "b3c53de88bccbd3b93a0056aa2bc88bc75f657fcc690f2ec4512ce52affcca48",
+      "blockNumber": 54,
+      "blockID": "000000000000003681564f026a5701bfbc0aeb8413fa4d72482e8545d10b9043",
+      "blockTimeStamp": 1797610995000,
+      "status": "REVERT",
+      "solidified": true,
+      "fee": 576500,
+      "receipt": {
+        "energy_fee": 576500,
+        "energy_usage_total": 5765,
+        "net_usage": 314,
+        "result": "REVERT"
+      },
+      "logs": []
+    }
+  },
+  "vault": "TTKKnKzLBudXfKaavDRpN8XRz15uhRstCX",
+  "signedReplayCode": "DUP_TRANSACTION_ERROR",
+  "cancelVault": "TWMutpynK6nVy1aAZtHuhgRws1MG7tpwpc",
+  "receivedSun": "1000000",
+  "cancelReturnedSun": "1000000"
+}
