@@ -9,7 +9,7 @@ const {setTimeout:sleep}=require('node:timers/promises');
   assert.equal(process.env.OMEGAVAULT_ISOLATED_LEDGER,'1','Run only in the network-disabled ledger container');
   const line=readFileSync(process.argv[2],'utf8').split('\n').find(l=>l.startsWith('OMEGAVAULT_VAULT '));
   assert(line,'Verified policy ledger output required');
-  const {pkg:packageId,chainIdentifier}=JSON.parse(line.slice('OMEGAVAULT_VAULT '.length));
+  const {pkg:packageId,chainIdentifier,deployment,mutablePublicationRejected,receipts:ledgerReceipts}=JSON.parse(line.slice('OMEGAVAULT_VAULT '.length));
   const {SuiGrpcClient}=await import('@mysten/sui/grpc');
   const {Ed25519Keypair}=await import('@mysten/sui/keypairs/ed25519');
   const {getFaucetHost,requestSuiFromFaucetV2}=await import('@mysten/sui/faucet');
@@ -30,7 +30,11 @@ const {setTimeout:sleep}=require('node:timers/promises');
   const shared=changes=>changes.find(o=>o.outputOwner?.$kind==='Shared'&&o.idOperation==='Created').objectId;
   const {startLocalRecoveryHost}=await import('./recovery-host.mjs');
   const rpcCalls=[];
-  const host=await startLocalRecoveryHost({packageId,chainIdentifier,onRpc:path=>rpcCalls.push(path)});
+  assert.equal(deployment.immutable,true);
+  assert.equal(mutablePublicationRejected,true);
+  const {publishDigest,moduleSha256}=deployment;
+  await assert.rejects(startLocalRecoveryHost({packageId,chainIdentifier,publishDigest:ledgerReceipts.publishMutable,moduleSha256}),/atomic immutable publication/);
+  const host=await startLocalRecoveryHost({packageId,chainIdentifier,publishDigest,moduleSha256,onRpc:path=>rpcCalls.push(path)});
   let browser,extension;
   try{
     const invalid=await fetch(host.origin+'/sui.rpc.v2.TransactionExecutionService/ExecuteTransaction',
@@ -234,7 +238,7 @@ const {setTimeout:sleep}=require('node:timers/promises');
     assert.deepEqual(await worker.evaluate(()=>globalThis.fixturePublic.stats),{proof:8,sign:9,declined:2});
     assert.equal(new Set(Object.values(receipts)).size,8);
     await p.close();
-    console.log('OMEGAVAULT_BROWSER_LEDGER '+JSON.stringify({sha:process.env.GITHUB_SHA,chainIdentifier,packageId,
+    console.log('OMEGAVAULT_BROWSER_LEDGER '+JSON.stringify({sha:process.env.GITHUB_SHA,chainIdentifier,packageId,immutableDeployment:true,publishDigest,moduleSha256,
       enrolled,recovery,heartbeatReset:true,recoveryEnrolledByBrowser:true,recreatedWalletAccountRecords:true,independentGuardianProofExchange:true,exchangeTamperRejected:true,exchangeReplayRejected:true,receivedMist:'1000000',readOnlyStatus:true,historicalReceiptAfterReload:true,historicalWrongVaultRejected:true,historicalNonClosureRejected:true,historicalVaultVersion:historic.vaultVersion,historicalCoinVersion:historic.coinVersion,guardianCount:3,threshold:2,nonApprovingGuardian:g3,receipts,provider:'installed-disposable-wallet-standard-extension',extensionConsent:true,declinedProof:true,declinedTransaction:true,disconnectInvalidatedSignature:true,standaloneHost:true,crossOriginDenied:true,rpcCalls:rpcCalls.length}));
   }finally{await browser?.close();extension?.dispose();await host.close()}
 })().catch(error=>{console.error(error.stack);process.exitCode=1});

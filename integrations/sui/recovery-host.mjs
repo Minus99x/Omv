@@ -2,6 +2,7 @@ import {createServer} from 'node:http';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {build} from 'esbuild';
 import {SuiGrpcClient} from '@mysten/sui/grpc';
+import {verifyImmutableDeployment} from './immutable-deployment.mjs';
 
 const RPC='http://127.0.0.1:9000';
 const paths=new Set([
@@ -34,13 +35,14 @@ async function bodyOf(req){
 
 // The server neither starts a node nor signs. It exposes only a fixed,
 // explicitly authorized localnet endpoint, never arbitrary URLs/proxies.
-export async function startLocalRecoveryHost({packageId,chainIdentifier,port=0,onRpc=()=>{}}){
+export async function startLocalRecoveryHost({packageId,chainIdentifier,publishDigest,moduleSha256,port=0,onRpc=()=>{}}){
   if(process.env.OMEGAVAULT_ISOLATED_LEDGER!=='1')throw Error('Isolated ledger environment required');
   if(typeof packageId!=='string'||!/^0x[0-9a-f]{64}$/.test(packageId)||/^0x0+$/.test(packageId)||
      typeof chainIdentifier!=='string'||!/^[1-9A-HJ-NP-Za-km-z]{30,50}$/.test(chainIdentifier)||
-     !Number.isInteger(port)||port<0||port>65535)throw Error('Invalid deployment scope');
+     typeof publishDigest!=='string'||!/^[1-9A-HJ-NP-Za-km-z]{30,50}$/.test(publishDigest)||
+     typeof moduleSha256!=='string'||!/^[0-9a-f]{64}$/.test(moduleSha256)||!Number.isInteger(port)||port<0||port>65535)throw Error('Invalid deployment scope');
   const client=new SuiGrpcClient({network:'localnet',baseUrl:RPC});
-  if((await client.getChainIdentifier()).chainIdentifier!==chainIdentifier)throw Error('Unexpected ledger');
+  const deployment=await verifyImmutableDeployment(client,{chainIdentifier,packageId,publishDigest,moduleSha256});
   const bundle=await build({entryPoints:[fileURLToPath(new URL('./recovery-host-entry.mjs',import.meta.url))],
     bundle:true,write:false,format:'iife',platform:'browser'});
   const app=bundle.outputFiles[0].contents;
@@ -54,7 +56,7 @@ export async function startLocalRecoveryHost({packageId,chainIdentifier,port=0,o
     if(req.method==='GET'){
       if(req.url==='/')return reply(res,200,html,'text/html; charset=utf-8');
       if(req.url==='/app.js')return reply(res,200,app,'text/javascript; charset=utf-8');
-      if(req.url==='/config.json')return reply(res,200,JSON.stringify({packageId,chainIdentifier}),'application/json');
+      if(req.url==='/config.json')return reply(res,200,JSON.stringify(deployment),'application/json');
       return reply(res,404,'Not found');
     }
     if(!localRpcRequest({method:req.method,url:req.url,host:req.headers.host,
@@ -81,8 +83,8 @@ export async function startLocalRecoveryHost({packageId,chainIdentifier,port=0,o
 }
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
-  const [packageId,chainIdentifier]=process.argv.slice(2);
-  const host=await startLocalRecoveryHost({packageId,chainIdentifier,port:4173});
+  const [packageId,chainIdentifier,publishDigest,moduleSha256]=process.argv.slice(2);
+  const host=await startLocalRecoveryHost({packageId,chainIdentifier,publishDigest,moduleSha256,port:4173});
   console.log('OmegaVault isolated application: '+host.origin);
   for(const signal of ['SIGINT','SIGTERM'])process.once(signal,async()=>{await host.close();});
 }

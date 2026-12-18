@@ -10,7 +10,8 @@ try{
     throw Error('Local application origin required');
   const response=await fetch('/config.json',{cache:'no-store',credentials:'omit'});
   if(!response.ok)throw Error('Local configuration unavailable');
-  const {packageId,chainIdentifier}=await response.json();
+  const {packageId,chainIdentifier,immutable,publishDigest,moduleSha256}=await response.json();
+  if(immutable!==true||!publishDigest||!moduleSha256)throw Error('Immutable deployment required');
   const client=new SuiGrpcClient({network:'localnet',baseUrl:location.origin});
   const dispose=await mountRecoveryApp(host,{client,packageId,chainIdentifier});
   window.addEventListener('pagehide',dispose,{once:true});

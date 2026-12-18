@@ -1,3 +1,4 @@
+import {immutablePublication,verifyImmutableDeployment} from './immutable-deployment.mjs';
 import {readClosure} from './recovery-receipt.mjs';
 import {createLocalSuiEnrollment} from './sui-enrollment-session.mjs';
 import {prepareSuiEnrollment} from './sui-enrollment-transaction.mjs';
@@ -159,10 +160,22 @@ async function send(label, key, tx, abortCode) {
   console.log(label,digest);
   return record.effects.changedObjects;
 }
-const tx=new Transaction();
-const [cap]=tx.publish({modules:[readFileSync('/tmp/policy/build/omega_policy/bytecode_modules/omega_policy.mv','base64')],dependencies:['0x1','0x2']});
-tx.transferObjects([cap],owner.toSuiAddress());
-const pkg=(await send('publish',owner,tx)).find(o=>o.outputState==='PackageWrite').objectId;
+const moduleBytes=readFileSync('/tmp/policy/build/omega_policy/bytecode_modules/omega_policy.mv');
+const {transaction:publication,moduleSha256}=immutablePublication(moduleBytes);
+const pkg=(await send('publish',owner,publication)).find(o=>o.outputState==='PackageWrite').objectId;
+const deployment=await verifyImmutableDeployment(client,{chainIdentifier,packageId:pkg,publishDigest:receipts.publish,moduleSha256});
+
+// Actual negative publication: the same module published with an UpgradeCap
+// retained by a disposable owner must never pass the application's trust gate.
+const mutable=new Transaction();
+const [cap]=mutable.publish({modules:[moduleBytes.toString('base64')],dependencies:['0x1','0x2']});
+mutable.transferObjects([cap],owner.toSuiAddress());
+const mutablePkg=(await send('publishMutable',owner,mutable)).find(o=>o.outputState==='PackageWrite').objectId;
+assert.notEqual(mutablePkg,pkg);
+await assert.rejects(verifyImmutableDeployment(client,{chainIdentifier,packageId:mutablePkg,
+  publishDigest:receipts.publishMutable,moduleSha256}),/atomic immutable publication/);
+await assert.rejects(verifyImmutableDeployment(client,{...deployment,moduleSha256:'0'.repeat(64)}),/atomic immutable publication/);
+console.log('IMMUTABLE_DEPLOYMENT',JSON.stringify({...deployment,mutablePublicationRejected:true,mutablePublishDigest:receipts.publishMutable}));
 const policy={kind:'enroll',destination,guardians:[alice.toSuiAddress(),bob.toSuiAddress()],
   threshold:2n,delayMs:5000n,amountMist:1000000n};
 async function enroll(label){
@@ -246,4 +259,4 @@ await checkReplay('cancel',active);
 await checkClosed('cancel',active,cancellationSharedVersion,owner,'cancel');
 assert.equal(await balance(destination),policy.amountMist);
 console.log('OMEGAVAULT_VAULT',JSON.stringify({chainIdentifier,pkg,consumed,cancelled:vault,destination,
-  receivedMist:String(policy.amountMist),replayChecks,closedChecks,signedSubmissionReceipts,enrollmentProofs,receipts}));
+  receivedMist:String(policy.amountMist),deployment,mutablePublicationRejected:true,wrongModuleRejected:true,replayChecks,closedChecks,signedSubmissionReceipts,enrollmentProofs,receipts}));

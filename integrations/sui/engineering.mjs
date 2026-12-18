@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, existsSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const cwd = fileURLToPath(new URL('.', import.meta.url));
@@ -23,9 +23,15 @@ function check() {
     const receipt=result.stdout?.split('\n').find(line=>line.startsWith('OMEGAVAULT_BROWSER_LEDGER '));
     if(result.status!==0||!receipt)return decide('repair-browser-ledger',false,'Browser ledger proof missing');
     const proof=JSON.parse(receipt.slice('OMEGAVAULT_BROWSER_LEDGER '.length));
+    const ledgerLine=readFileSync(process.argv[3],'utf8').split('\n').find(line=>line.startsWith('OMEGAVAULT_VAULT '));
+    if(!ledgerLine)return decide('repair-browser-ledger',false,'Missing native deployment receipt');
+    const ledger=JSON.parse(ledgerLine.slice('OMEGAVAULT_VAULT '.length));
+    if(ledger.deployment?.immutable!==true||ledger.pkg!==proof.packageId||ledger.chainIdentifier!==proof.chainIdentifier||
+      ledger.deployment.publishDigest!==proof.publishDigest||ledger.deployment.moduleSha256!==proof.moduleSha256)
+      return decide('repair-browser-ledger',false,'Browser deployment evidence mismatch');
     const labels=['enroll','cancel','recoverEnroll','priorApproval','heartbeat','approve1','approve2','recover'];
     if(proof.sha!==(process.env.GITHUB_SHA||'local')||proof.receivedMist!=='1000000'||
-      !proof.chainIdentifier||!proof.packageId||proof.enrolled===proof.recovery||
+      !proof.chainIdentifier||!proof.packageId||proof.immutableDeployment!==true||!proof.publishDigest||!/^[0-9a-f]{64}$/.test(proof.moduleSha256)||proof.enrolled===proof.recovery||
       proof.provider!=='installed-disposable-wallet-standard-extension'||proof.extensionConsent!==true||proof.declinedProof!==true||proof.declinedTransaction!==true||proof.disconnectInvalidatedSignature!==true||proof.standaloneHost!==true||proof.crossOriginDenied!==true||proof.readOnlyStatus!==true||proof.historicalReceiptAfterReload!==true||proof.historicalWrongVaultRejected!==true||proof.historicalNonClosureRejected!==true||!proof.historicalVaultVersion||!proof.historicalCoinVersion||proof.guardianCount!==3||proof.threshold!==2||!proof.nonApprovingGuardian||proof.heartbeatReset!==true||proof.recoveryEnrolledByBrowser!==true||proof.recreatedWalletAccountRecords!==true||proof.independentGuardianProofExchange!==true||proof.exchangeTamperRejected!==true||proof.exchangeReplayRejected!==true||!(proof.rpcCalls>0)||
       !labels.every(label=>typeof proof.receipts?.[label]==='string'&&proof.receipts[label].length>30)||
       new Set(labels.map(label=>proof.receipts[label])).size!==labels.length)
@@ -47,7 +53,7 @@ function check() {
     const receipt = result.stdout?.split('\n').find(line => line.startsWith('OMEGAVAULT_VAULT '));
     if (result.status !== 0 || !receipt) return decide('repair-vault',false,'Missing native recovery proof');
     const proof = JSON.parse(receipt.slice('OMEGAVAULT_VAULT '.length));
-    const names = ['publish','enroll','early','first','heartbeat','stale','second','duplicate',
+    const names = ['publish','publishMutable','enroll','early','first','heartbeat','stale','second','duplicate',
       'resetQuorum','fresh','recover','reenroll','unauthorizedCancel','cancel'];
     const digests = names.map(name => proof.receipts?.[name]);
     if (!proof.chainIdentifier || proof.receivedMist !== '1000000' || proof.consumed === proof.cancelled ||
@@ -65,7 +71,11 @@ function check() {
     }
     if(proof.closedChecks.recover.digest===proof.closedChecks.cancel.digest)
       return decide('repair-fresh-closed-vault-attempt',false,'Distinct attempts required');
-    const signedLabels=['publish','enroll','first','heartbeat','second','fresh','recover','reenroll','cancel'];
+    if(proof.deployment?.immutable!==true||proof.deployment.packageId!==proof.pkg||
+      proof.deployment.chainIdentifier!==proof.chainIdentifier||proof.deployment.publishDigest!==proof.receipts.publish||
+      !/^[0-9a-f]{64}$/.test(proof.deployment.moduleSha256)||proof.mutablePublicationRejected!==true||proof.wrongModuleRejected!==true)
+      return decide('repair-immutable-deployment',false,'Missing native immutable publication evidence');
+    const signedLabels=['publish','publishMutable','enroll','first','heartbeat','second','fresh','recover','reenroll','cancel'];
     if(!signedLabels.every(label=>proof.signedSubmissionReceipts?.[label]===proof.receipts[label]))
       return decide('repair-wallet-submission',false,'Missing verified local submission receipts');
     for(const [label,vault] of [['enroll',proof.consumed],['reenroll',proof.cancelled]]){
@@ -76,7 +86,7 @@ function check() {
         enrollment.digest!==proof.receipts[label] || enrollment.vaultId!==vault)
         return decide('repair-enrollment-proof-ledger',false,'Missing genesis-bound enrollment proof and vault receipt');
     }
-    return decide('verify-enrollment-ui-and-wallet-provider',true,'Scoped enrollment proofs, recovery, cancellation, replay denial and signed submission confirmed');
+    return decide('verify-enrollment-ui-and-wallet-provider',true,'Immutable native deployment, scoped enrollment proofs, recovery, cancellation, replay denial and signed submission confirmed');
   }
   const install = run('npm', ['ci','--ignore-scripts','--no-audit','--no-fund'], 180000);
   if (install.status !== 0) {

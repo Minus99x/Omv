@@ -99,7 +99,7 @@ requests are rejected. No keys or signing fixtures are included in the served
 bundle. Wallet Standard discovery is the existing upstream registration API.
 
 Run **only within the network-disabled disposable ledger environment**:
-`OMEGAVAULT_ISOLATED_LEDGER=1 node integrations/sui/recovery-host.mjs PACKAGE_ID CHAIN_IDENTIFIER`
+`OMEGAVAULT_ISOLATED_LEDGER=1 node integrations/sui/recovery-host.mjs PACKAGE_ID CHAIN_IDENTIFIER PUBLISH_DIGEST MODULE_SHA256`
 then open http://127.0.0.1:4173 in that same environment. The command does not
 launch a node, import keys, select an account, sign or submit.
 
@@ -207,3 +207,20 @@ equivalent fresh records, wrong public key, duplicate account, mid-sign
 identity changes and discarded proof. This improves interoperability
 without claiming any independent commercial wallet or public deployment.
 No upstream dependencies changed.
+
+### Immutable deployment boundary
+
+Publication now builds one native PTB containing the reviewed Move module's
+publish command followed by Sui framework `0x2::package::make_immutable`
+on the returned UpgradeCap. No operator or publisher retains the upgrade
+capability. The standalone host requires the trusted reviewed module
+SHA-256, package ID, exact local genesis and successful publication digest;
+it independently reads the ledger's BCS transaction and effects, verifies
+the digest and exact two-command structure, and requires the matching
+package write. A mutable publication, mismatched module or extra command
+is refused. The application continues to trust the reviewed module hash
+selected by the host; this is not a general package audit or autonomous
+trust in arbitrary user-supplied hashes. The isolated native test publishes
+a deliberately mutable second copy and proves both the verifier and host
+refuse it. Upstream Sui framework 1.86.1 and SDK 3.1.1 (Apache-2.0) are
+unchanged; no new dependencies or public deployment.
