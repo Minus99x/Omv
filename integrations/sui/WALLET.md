@@ -85,3 +85,28 @@ account disconnect and provider removal, no automatic broadcast, and
 375-pixel viewport. The independently executed Sui localnet lifecycle run
 is the native ledger evidence; an installed wallet extension against that
 isolated ledger and browser-to-ledger confirmation remain unverified.
+
+### Standalone isolated recovery application
+
+The application is no longer restricted to Playwright's synthetic HTML and
+intercepted RPC routes. The loopback host builds the browser entry with the
+existing pinned esbuild and SDK and serves the actual recovery application.
+It accepts only the trusted package ID and genesis identifier, refuses to
+start without the explicit isolated-ledger flag, binds 127.0.0.1, and uses a
+fixed upstream local RPC endpoint. Only listed same-origin gRPC-web requests
+are forwarded; redirects, arbitrary destinations, and cross-origin execution
+requests are rejected. No keys or signing fixtures are included in the served
+bundle. Wallet Standard discovery is the existing upstream registration API.
+
+Run **only within the network-disabled disposable ledger environment**:
+`OMEGAVAULT_ISOLATED_LEDGER=1 node integrations/sui/recovery-host.mjs PACKAGE_ID CHAIN_IDENTIFIER`
+then open http://127.0.0.1:4173 in that same environment. The command does not
+launch a node, import keys, select an account, sign or submit.
+
+The isolated CI browser check now starts this exact server (ephemeral port),
+registers the test-only disposable provider via Wallet Standard's real
+registerWallet event, checks denial of a cross-origin execute request, and
+exercises the existing entire enrollment-to-recovery and cancellation flow.
+Installed third-party wallet extension compatibility is still unverified;
+the fixture is not an installed wallet. The local host is not production
+routing or a public service.
