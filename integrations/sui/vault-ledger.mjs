@@ -133,7 +133,7 @@ async function send(label, key, tx, abortCode) {
     const request=await prepareLocalReview({client,transaction:tx,account:key.toSuiAddress(),chainIdentifier});
     digest=request.digest;
     // A disposable Wallet Standard provider signs the same JSON surfaced to a wallet.
-    const account={address:key.toSuiAddress(),chains:['sui:localnet'],features:['sui:signTransaction']};
+    const account={address:key.toSuiAddress(),publicKey:key.getPublicKey().toRawBytes(),chains:['sui:localnet'],features:['sui:signTransaction']};
     const wallet={accounts:[account],chains:account.chains,features:{
       'sui:signTransaction':{signTransaction:async ({transaction,chain})=>{
         assert.equal(chain,'sui:localnet');
@@ -175,7 +175,7 @@ async function enroll(label){
   const wrong=await alice.signPersonalMessage(new TextEncoder().encode(session.message(account)));
   assert.equal(await session.submit(account,wrong.signature),false);
   for(const key of [owner,alice,bob]){
-    const member={address:key.toSuiAddress(),chains:['sui:localnet'],features:['sui:signPersonalMessage']};
+    const member={address:key.toSuiAddress(),publicKey:key.getPublicKey().toRawBytes(),chains:['sui:localnet'],features:['sui:signPersonalMessage']};
     const wallet={accounts:[member],chains:member.chains,features:{
       'sui:signPersonalMessage':{signPersonalMessage:async({message,account:requested,chain})=>{
         assert.equal(chain,'sui:localnet');assert.equal(requested,member);
