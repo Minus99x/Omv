@@ -1,3 +1,4 @@
+import {parseLocalDelay} from './delay.mjs';
 import {getWallets,SUI_LOCALNET_CHAIN as chain,SuiSignTransaction,SuiSignPersonalMessage} from '@mysten/wallet-standard';
 import {createLocalSuiEnrollment} from './sui-enrollment-session.mjs';
 import {mountEnrollmentProof} from './enrollment-wallet.mjs';
@@ -19,7 +20,7 @@ export async function mountRecoveryApp(host,{client,packageId,chainIdentifier,re
   const root=host.shadowRoot??host.attachShadow({mode:'open'});
   root.innerHTML=`<style>
     :host{font:15px/1.5 system-ui;color:#152f3a}section{max-width:680px;margin:12px 0;padding:16px;border:1px solid #cdded9;border-radius:14px;overflow-wrap:anywhere}
-    label{display:block;margin-top:8px}input,textarea,button{font:inherit;padding:8px;max-width:100%;box-sizing:border-box}input,textarea{width:100%}
+    label{display:block;margin-top:8px}input,textarea,select,button{font:inherit;padding:8px;max-width:100%;box-sizing:border-box}input,textarea{width:100%}
     button{margin:5px;border:1px solid #075e53;border-radius:8px;color:#075e53;background:#fff;cursor:pointer}button:disabled{opacity:.5}
     output{display:block;white-space:pre-wrap}h2,h3{margin:0 0 8px}pre{white-space:pre-wrap;overflow-wrap:anywhere}
   </style>
@@ -30,7 +31,8 @@ export async function mountRecoveryApp(host,{client,packageId,chainIdentifier,re
     <label>Fixed rescue address<input name="destination" required></label>
     <label>Guardian addresses, one per line<textarea name="guardians" required></textarea></label>
     <label>Required approvals<input name="threshold" required pattern="[0-9]+"></label>
-    <label>Inactivity in days<input name="days" required pattern="[0-9]+"></label>
+    <label>Inactivity period<input name="days" required pattern="[0-9]+"></label>
+    <label>Inactivity unit<select name="delayUnit"><option value="days">Days</option><option value="seconds">Seconds (localnet)</option></select></label>
     <button type="submit">Start owner and guardian proofs</button></form>
     <button type="button" id="reset">Discard enrollment</button><output id="progress" role="status"></output><div id="proof"></div>
   </section><section><h3>Vault transaction</h3><button type="button" id="existing">Open existing vault actions</button>
@@ -88,7 +90,7 @@ export async function mountRecoveryApp(host,{client,packageId,chainIdentifier,re
       const f=new FormData(e.currentTarget),threshold=Number(f.get('threshold'));
       session=createLocalSuiEnrollment({origin:location.origin,chainIdentifier,packageId,owner:selected.account.address,
         destination:String(f.get('destination')).trim(),guardians:String(f.get('guardians')).trim().split(/\s+/),
-        threshold,delayMs:BigInt(f.get('days'))*86400000n,amountMist:BigInt(f.get('amount'))});
+        threshold,delayMs:parseLocalDelay(f.get('days'),f.get('delayUnit')),amountMist:BigInt(f.get('amount'))});
       updateProof();
     }catch{$('progress').textContent='Invalid enrollment policy. Check addresses, amounts and quorum.';}
   };

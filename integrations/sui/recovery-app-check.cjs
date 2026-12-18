@@ -72,7 +72,7 @@ const assert=require('node:assert/strict');
     await p.getByLabel('Fixed rescue address').fill(fixture.destination);
     await p.getByLabel('Guardian addresses, one per line',{exact:true}).fill(fixture.g1+'\n'+fixture.g2);
     await p.getByLabel('Required approvals',{exact:true}).fill('2');
-    await p.getByLabel('Inactivity in days').fill('1');
+    await p.getByLabel('Inactivity period').fill('1');
     const start=p.getByRole('button',{name:'Start owner and guardian proofs'});
     const prepare=p.getByRole('button',{name:'Prepare verified enrollment'});
     const proof=p.getByRole('button',{name:'Sign enrollment key proof'});

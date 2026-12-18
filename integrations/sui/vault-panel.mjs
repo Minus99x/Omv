@@ -1,3 +1,4 @@
+import {parseLocalDelay,formatLocalDelay} from './delay.mjs';
 import {prepareLocalReview} from './wallet-review.mjs';
 import {vaultAction} from './vault-actions.mjs';
 import {readVault} from './vault-state.mjs';
@@ -31,7 +32,8 @@ export function mountVaultPanel(host,{packageId,account,client,review,chainIdent
     <label>Fixed recovery destination<input name="destination" required></label>
     <label>Guardian addresses, one per line<textarea rows="3" name="guardians" required></textarea></label>
     <label>Required approvals<input name="threshold" required pattern="[0-9]+"></label>
-    <label>Inactivity in whole days<input name="days" required pattern="[0-9]+"></label></fieldset>
+    <label>Inactivity period<input name="days" required pattern="[0-9]+"></label>
+    <label>Inactivity unit<select name="delayUnit"><option value="days">Days</option><option value="seconds">Seconds (localnet)</option><option value="milliseconds">Milliseconds (localnet)</option></select></label></fieldset>
     <label hidden>Vault ID<input name="vault" disabled required></label>
     <pre></pre><button>Prepare unsigned transaction</button>
     <output role="status"></output></form></section>`;
@@ -59,7 +61,8 @@ export function mountVaultPanel(host,{packageId,account,client,review,chainIdent
     const p=enrollmentPolicy;
     fields.amountMist.value=p.scope.amountMist;fields.destination.value=p.destination;
     fields.guardians.value=p.guardians.join('\n');fields.threshold.value=String(p.threshold);
-    fields.days.value=String(BigInt(p.delayMs)/86400000n);
+    const delay=formatLocalDelay(p.delayMs);
+    fields.days.value=delay.value;fields.delayUnit.value=delay.unit;fields.delayUnit.disabled=true;
     for(const name of ['amountMist','destination','guardians','threshold','days'])fields[name].readOnly=true;
   }
   form.onsubmit=async event=>{
@@ -78,7 +81,7 @@ export function mountVaultPanel(host,{packageId,account,client,review,chainIdent
       const action=state?{kind:f.kind,vault:state.id,round:BigInt(state.round)}:
         {kind:f.kind,amountMist:BigInt(f.amountMist),destination:f.destination.trim(),
          guardians:f.guardians.trim().split(/\s+/),threshold:BigInt(f.threshold),
-         delayMs:BigInt(f.days)*86400000n};
+         delayMs:parseLocalDelay(f.days,fields.delayUnit.value)};
       const tx=f.kind==='enroll'&&prepareEnrollment?prepareEnrollment(action):vaultAction(packageId,account,action);
       const details=[
         'Action    '+f.kind,

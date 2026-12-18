@@ -13,7 +13,6 @@ const {setTimeout:sleep}=require('node:timers/promises');
   const {SuiGrpcClient}=await import('@mysten/sui/grpc');
   const {Ed25519Keypair}=await import('@mysten/sui/keypairs/ed25519');
   const {getFaucetHost,requestSuiFromFaucetV2}=await import('@mysten/sui/faucet');
-  const {vaultAction}=await import('./vault-actions.mjs');
   const {readVault}=await import('./vault-state.mjs');
   const {readClosure}=await import('./recovery-receipt.mjs');
   const client=new SuiGrpcClient({network:'localnet',baseUrl:'http://127.0.0.1:9000'});
@@ -116,37 +115,46 @@ const {setTimeout:sleep}=require('node:timers/promises');
       await panel.locator('[name=kind]').selectOption(kind);
       await panel.getByLabel('Vault ID').fill(vault);
     };
-    await select('Owner wallet',owner);
-    await p.getByLabel('Amount in MIST',{exact:true}).fill('1000000');
-    await p.getByLabel('Fixed rescue address').fill(destination);
-    await p.getByLabel('Guardian addresses, one per line').fill(g1+'\n'+g2);
-    await p.getByLabel('Required approvals').fill('2');
-    await p.getByLabel('Inactivity in days').fill('1');
-    await p.getByRole('button',{name:'Start owner and guardian proofs'}).click();
-    const proof=p.getByRole('button',{name:'Sign enrollment key proof'});
-    await proof.click();await p.getByText('Owner: verified · Guardians: 0/2 · Active').waitFor();
-    await select('Guardian one',g1);await proof.click();await p.getByText('Owner: verified · Guardians: 1/2 · Active').waitFor();
-    await select('Guardian two',g2);await proof.click();await p.getByText('Owner: verified · Guardians: 2/2 · Active').waitFor();
-    await select('Owner wallet',owner);
-    await p.getByRole('button',{name:'Prepare verified enrollment'}).click();
-    const enrolled=shared(await reviewAndSend('enroll'));
-    const initial=await readVault(client,packageId,enrolled);
-    assert.equal(initial.owner,owner);assert.equal(initial.destination,destination);
-    assert.deepEqual([...initial.guardians].sort(),[g1,g2].sort());
-    assert.equal(initial.threshold,'2');assert.equal(initial.delay_ms,'86400000');assert.equal(initial.funds.balance,'1000000');
-    await existing('heartbeat',enrolled);await reviewAndSend('heartbeat');
-    const updated=await readVault(client,packageId,enrolled);assert.equal(updated.round,'1');assert.deepEqual(updated.approvals,[]);
-    assert(BigInt(updated.eligible_ms)>=BigInt(initial.eligible_ms));
+    async function enroll(label,value,unit){
+      await select('Owner wallet',owner);
+      await p.getByLabel('Amount in MIST',{exact:true}).fill('1000000');
+      await p.getByLabel('Fixed rescue address').fill(destination);
+      await p.getByLabel('Guardian addresses, one per line').fill(g1+'\n'+g2);
+      await p.getByLabel('Required approvals').fill('2');
+      await p.locator('#policy').getByLabel('Inactivity period',{exact:true}).fill(value);
+      await p.locator('#policy').getByLabel('Inactivity unit',{exact:true}).selectOption(unit);
+      await p.getByRole('button',{name:'Start owner and guardian proofs'}).click();
+      const proof=p.getByRole('button',{name:'Sign enrollment key proof'});
+      await proof.click();await p.getByText('Owner: verified · Guardians: 0/2 · Active').waitFor();
+      await select('Guardian one',g1);await proof.click();await p.getByText('Owner: verified · Guardians: 1/2 · Active').waitFor();
+      await select('Guardian two',g2);await proof.click();await p.getByText('Owner: verified · Guardians: 2/2 · Active').waitFor();
+      await select('Owner wallet',owner);
+      await p.getByRole('button',{name:'Prepare verified enrollment'}).click();
+      const id=shared(await reviewAndSend(label));
+      const state=await readVault(client,packageId,id);
+      assert.equal(state.owner,owner);assert.equal(state.destination,destination);
+      assert.deepEqual([...state.guardians].sort(),[g1,g2].sort());
+      assert.equal(state.threshold,'2');assert.equal(state.funds.balance,'1000000');
+      assert.equal(state.delay_ms,unit==='days'?'86400000':'5000');
+      return id;
+    }
+    const enrolled=await enroll('enroll','1','days');
+    const cancelled=await readVault(client,packageId,enrolled);
     await existing('cancel',enrolled);await reviewAndSend('cancel');
     await p.getByText('Cancellation confirmed',{exact:true}).waitFor();
-    await readClosure(client,chainIdentifier,receipts.cancel,updated,'cancel');
-    // Separate, explicitly seeded short-delay fixture avoids weakening the UI's
-    // day-based enrollment policy to accommodate a test clock.
-    const seed=await client.signAndExecuteTransaction({signer:keys[0],transaction:vaultAction(packageId,owner,
-      {kind:'enroll',guardians:[g1,g2],destination,threshold:2n,delayMs:5000n,amountMist:1000000n}),include:{effects:true}});
-    assert.equal(seed.$kind,'Transaction');receipts.seed=seed.Transaction.digest;
-    await client.waitForTransaction({digest:receipts.seed});
-    const recovery=shared(await confirmed(receipts.seed));
+    await readClosure(client,chainIdentifier,receipts.cancel,cancelled,'cancel');
+    // No seeded fixture: both enrollment and recovery originate exclusively in
+    // the connected application. Localnet seconds use the same signed policy.
+    const recovery=await enroll('recoverEnroll','5','seconds');
+    await sleep(5500);
+    await select('Guardian one',g1);await existing('approve',recovery);await reviewAndSend('priorApproval');
+    const prior=await readVault(client,packageId,recovery);
+    assert.deepEqual(prior.approvals,[g1]);
+    await select('Owner wallet',owner);await existing('heartbeat',recovery);await reviewAndSend('heartbeat');
+    const reset=await readVault(client,packageId,recovery);
+    assert.equal(reset.round,'1');assert.deepEqual(reset.approvals,[]);
+    assert(BigInt(reset.eligible_ms)>BigInt(prior.eligible_ms));
+    assert.equal(await balance(destination),0n);
     await sleep(5500);
     await select('Guardian one',g1);await existing('approve',recovery);await reviewAndSend('approve1');
     const first=await readVault(client,packageId,recovery);assert.deepEqual(first.approvals,[g1]);assert.equal(await balance(destination),0n);
@@ -156,10 +164,10 @@ const {setTimeout:sleep}=require('node:timers/promises');
     await p.getByText('Recovery confirmed',{exact:true}).waitFor();
     const closure=await readClosure(client,chainIdentifier,receipts.recover,quorum,'recover');
     assert.equal(closure.recipient,destination);assert.equal(await balance(destination),1000000n);
-    assert.deepEqual(await p.evaluate(()=>stats),{proof:3,sign:6});
-    assert.equal(new Set(Object.values(receipts)).size,7);
+    assert.deepEqual(await p.evaluate(()=>stats),{proof:6,sign:8});
+    assert.equal(new Set(Object.values(receipts)).size,8);
     await p.evaluate(()=>dispose());
     console.log('OMEGAVAULT_BROWSER_LEDGER '+JSON.stringify({sha:process.env.GITHUB_SHA,chainIdentifier,packageId,
-      enrolled,recovery,receivedMist:'1000000',receipts,provider:'disposable-wallet-standard',rpcCalls:rpcCalls.length}));
+      enrolled,recovery,heartbeatReset:true,recoveryEnrolledByBrowser:true,receivedMist:'1000000',receipts,provider:'disposable-wallet-standard',rpcCalls:rpcCalls.length}));
   }finally{await browser.close()}
 })().catch(error=>{console.error(error.stack);process.exitCode=1});
