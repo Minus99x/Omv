@@ -1,0 +1,23 @@
+STELLAR_DENIED duplicate_enrollment auth_hash=92c89460540f52ddca38e7763a96f099f66c76742b2c48950acfce4e3dc8875e result=Err(Ok(Invalid))
+STELLAR_DENIED forged_and_missing_owner auth_hash=665f9db072080148be63c4e09fc88575240b63c27da88b1d1c92b772cc04fed7
+STELLAR_CONFIRMED enroll auth_hash=257ccbf49d5e8276c3f2b01dc23e57ac1acd24f03da0aceb9db1e1cb0db2c61e result=Ok(Ok(()))
+STELLAR_DENIED early auth_hash=e248cd2e42963392d96e1b6f2227305dbddfe1eb5e703cf605de64633ff14490 result=Err(Ok(Early))
+STELLAR_DENIED unauthorized_heartbeat auth_hash=5d6d499f76f0d1368241c26e5d6d129f4a99abb78480ffac659a7ad68997b158 result=Err(Ok(Owner))
+STELLAR_DENIED outsider auth_hash=56cea1e7178d27613859fb3edd1e26d68195fd117a2134c34b8e430c7fa4fa02 result=Err(Ok(Guardian))
+STELLAR_CONFIRMED prior_approval auth_hash=f697aa7e2edddf08b9e0e790cee7d1a45347da1b1aefbacfa6b56455837ad311 result=Ok(Ok(()))
+STELLAR_DENIED duplicate auth_hash=48c4ca6231840d3227e9b68ff045f42ca072b41a1eab41d6d5a1faff990ddca0 result=Err(Ok(Duplicate))
+STELLAR_DENIED under_quorum auth_hash=575ef168961290b3d4b19aec3bacd8854483c8b2e7382aa0ed6b780cc4d55b0d result=Err(Ok(Quorum))
+STELLAR_CONFIRMED heartbeat auth_hash=79ba41d81a65068695775a82d8602adf8146cbdad2d34aa80740e43db35e3d38 result=Ok(Ok(()))
+STELLAR_DENIED stale_round auth_hash=f8440f6bc8bf0dadfc2419f2f7ee7f07629ba54e4708596529942648eefdf301 result=Err(Ok(Stale))
+STELLAR_DENIED reset_early auth_hash=5c5e83570054ea60c3ae8710c7758805fd169e39193402bdf0af07e257f102d8 result=Err(Ok(Early))
+STELLAR_CONFIRMED approve_1 auth_hash=fe32e3eff2a3464a952bf263c0becf56623838581905380cf1db2f88ac434ad7 result=Ok(Ok(()))
+STELLAR_CONFIRMED approve_2 auth_hash=5f0b0eb1f930c3110d7428c16f986cafda9c19b04e7950fc5a2fe8e389122faa result=Ok(Ok(()))
+STELLAR_CONFIRMED recover auth_hash=d158c68344002b8b1877ce23c1c3c34dadba3a0ddb00faf77e9af30d0a5d894b result=Ok(Ok(()))
+STELLAR_DENIED fresh_replay auth_hash=a7636ce70050d4943ceb329b0d48213f7325b83e85d4edc1ef08ba5bdc04125b result=Err(Ok(Closed))
+STELLAR_CONFIRMED enroll_cancel auth_hash=14231e915ac49fd0c711d1d39ccc08ea8483e9c04b714eacf011f35c1619568a result=Ok(Ok(()))
+STELLAR_DENIED guardian_cancel auth_hash=4e14477de714b204a6b44ef8315e34f805218e01365b80f1a40824d0ad7cfd3d result=Err(Ok(Owner))
+STELLAR_CONFIRMED cancel auth_hash=fa4d6b1b5945b561b285eef63bc5388a981b617e98536fb7d6980d69b99df18e result=Ok(Ok(()))
+STELLAR_DENIED canceled_recovery auth_hash=9232a0a22adda261e6f2bdb95535b2d38d0ea5f84b6057c184d0b1fe3feda59e result=Err(Ok(Closed))
+OMEGAVAULT_STELLAR_VM wasm_sha256=9ce961c37cfd69681efd1ef64e758abf8a5567e1335de60564baee2ca60b4359 receivedStroops=1000000 signedAuth=true heartbeatReset=true closedReplayRejected=true
+test native_wasm_signed_xlm_lifecycle ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
