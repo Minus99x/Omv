@@ -1,0 +1,105 @@
+{
+  "chainId": 4,
+  "module": "0xd48aa6b7fd5d82663733521fdf43f34febd04aa93f8b0e5aa2b2c22943105ba2::vault",
+  "receivedOctas": "1000000",
+  "heartbeatReset": true,
+  "signedReplayRejected": true,
+  "genesisHash": "0x114600b510dc05d892d9069e3eacce2275710e214aac506f5dc0d239f35e9604",
+  "moduleSha256": "8b9e25e99452f5cc1740051d593c1eb31c83ce8ee58c614c2c4ced52f5ba1575",
+  "verifiedDeployment": true,
+  "wrongGenesisRejected": true,
+  "wrongModuleRejected": true,
+  "wrongPublishRejected": true,
+  "readOnlyResume": true,
+  "verifiedNativeStatus": true,
+  "receipts": {
+    "publish": {
+      "hash": "0xe459b5d115269b88a5a6588704da27062a2aff2ab0438746a12c7eafb52e4e99",
+      "version": "62"
+    },
+    "enroll": {
+      "hash": "0x2b564c694b9bffff167d57040aa329ca0b276ba60b6670ebe18a4730d50003e9",
+      "version": "74"
+    },
+    "priorApproval": {
+      "hash": "0xb07d27b498c7bb2e8a69cf19c34da33b4851cd4926667aa4914a69986eca0af9",
+      "version": "97"
+    },
+    "heartbeat": {
+      "hash": "0x5f6d4b6defc40fa274cfaae2a81b834447596c32c6b9c15a8ebe7632f6069546",
+      "version": "112"
+    },
+    "approve1": {
+      "hash": "0x7f3a16ab66f2698dfc1a6d03872ae92fc35ce55361f76d146c9aaae87b89bb9c",
+      "version": "135"
+    },
+    "approve2": {
+      "hash": "0xfa4c34a33c7656871d8dbb1b946d6e242538306df5f6aa2735e42c158b598d55",
+      "version": "140"
+    },
+    "recover": {
+      "hash": "0xbbac18344c8ac127666a12bb592e001e0527479351244b48ba6757f19a73f9eb",
+      "version": "145"
+    },
+    "enrollCancel": {
+      "hash": "0x93376e8e98a4fabea1973a92d73bab980d59cf89aef9bafe78c72fcf53d608de",
+      "version": "157"
+    },
+    "cancel": {
+      "hash": "0xe783f7fa9d4fbe4818b5c1066c82ceefcab6e0bb4edbe6087659750bd4e10f7b",
+      "version": "169"
+    }
+  },
+  "denied": {
+    "invalidDuplicate": {
+      "hash": "0x6dfa16dfbfa0c660eab22b0de6cb585c44c5ad9d996fb3d834b7db9023261c41",
+      "version": "69",
+      "status": "Move abort in 0xd48aa6b7fd5d82663733521fdf43f34febd04aa93f8b0e5aa2b2c22943105ba2::vault: E_POLICY(0x1): "
+    },
+    "early": {
+      "hash": "0xc584f12dbc8502d2fbf15f16fa04ceab7b6ca02cdf35f2fd5955d1af6c130d17",
+      "version": "83",
+      "status": "Move abort in 0xd48aa6b7fd5d82663733521fdf43f34febd04aa93f8b0e5aa2b2c22943105ba2::vault: E_EARLY(0x7): "
+    },
+    "unauthorizedHeartbeat": {
+      "hash": "0xe1920cc938d47c440c1ffd2ebc345a0bd0898206c72cda15351bc1ca7b60020a",
+      "version": "88",
+      "status": "Move abort in 0xd48aa6b7fd5d82663733521fdf43f34febd04aa93f8b0e5aa2b2c22943105ba2::vault: E_OWNER(0x4): "
+    },
+    "duplicate": {
+      "hash": "0xeea818cfcfe534dc62169736fc93cbcddba171176048f624688674c1ff91c5b2",
+      "version": "102",
+      "status": "Move abort in 0xd48aa6b7fd5d82663733521fdf43f34febd04aa93f8b0e5aa2b2c22943105ba2::vault: E_DUPLICATE(0x8): "
+    },
+    "underQuorum": {
+      "hash": "0x8aa7dfa3e45ac5a57aac805589e7949cab3e28c2b097246201faa3385245333b",
+      "version": "107",
+      "status": "Move abort in 0xd48aa6b7fd5d82663733521fdf43f34febd04aa93f8b0e5aa2b2c22943105ba2::vault: E_QUORUM(0x9): "
+    },
+    "stale": {
+      "hash": "0xcf2121f8e76802e91f780df04c07364c4846c34cb9b27bfa2a00867d9b5cfb74",
+      "version": "117",
+      "status": "Move abort in 0xd48aa6b7fd5d82663733521fdf43f34febd04aa93f8b0e5aa2b2c22943105ba2::vault: E_STALE(0x6): "
+    },
+    "resetEarly": {
+      "hash": "0x284fb765d0bc9f9bfeed166d16a622037286fd9210a255cb36962f91620b1384",
+      "version": "122",
+      "status": "Move abort in 0xd48aa6b7fd5d82663733521fdf43f34febd04aa93f8b0e5aa2b2c22943105ba2::vault: E_EARLY(0x7): "
+    },
+    "closedReplay": {
+      "hash": "0xdabaa9980411dc29f5116813cf56e6b7fb6c517b08a9a2ee17969be19f11d999",
+      "version": "152",
+      "status": "Move abort in 0xd48aa6b7fd5d82663733521fdf43f34febd04aa93f8b0e5aa2b2c22943105ba2::vault: E_CLOSED(0x3): "
+    },
+    "guardianCancel": {
+      "hash": "0x7908e51dc617544f9f0ec555d0541cab3f3a0216f7ee3aa48325a91811750842",
+      "version": "162",
+      "status": "Move abort in 0xd48aa6b7fd5d82663733521fdf43f34febd04aa93f8b0e5aa2b2c22943105ba2::vault: E_OWNER(0x4): "
+    },
+    "canceledRecovery": {
+      "hash": "0x770c12899cea8c908ae189527cfb25beb7be409505b6ba1c496a6c7eadf476a9",
+      "version": "174",
+      "status": "Move abort in 0xd48aa6b7fd5d82663733521fdf43f34febd04aa93f8b0e5aa2b2c22943105ba2::vault: E_CLOSED(0x3): "
+    }
+  }
+}

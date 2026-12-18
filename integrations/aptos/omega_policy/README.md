@@ -48,3 +48,35 @@ and deletes disposable state. CLI telemetry is explicitly disabled using the
 upstream APTOS_DISABLE_TELEMETRY environment switch (verified in
 crates/aptos/src/common/utils.rs and crates/aptos-telemetry/src/service.rs).
 The hardened wrapper ran successfully on a loopback-only kernel with no external routes, an empty inherited environment, a temporary HOME and telemetry disabled. See aptos-hardened-evidence-20261218.json. The reusable unsigned local client (client.mjs) was then exercised by the native integration harness using the standalone lock: nine successful and ten abort receipts, exact signed replay rejected, and 1,000,000 octas received at transaction 0x9a90c97b2a2cbd475a1d89e295220611da9990fa719c7c08bdfea0a3b91b0494 (version 145). See aptos-client-evidence-20261218.json. The client rejects non-local endpoints before RPC; signing/submission stay with the caller. No production wallet integration is claimed.
+
+### Deployment-bound application status and unsigned actions
+
+The shared workspace's `integrations/multichain/aptos-policy.mjs` wraps
+the existing pinned Aptos SDK client. The trusted deployment record includes
+the local genesis transaction hash, exact package account, confirmed
+publish transaction hash and SHA-256 of the reviewed compiled vault module.
+The adapter checks the local endpoint/chain, exact genesis, native
+PackageRegistry immutable upgrade policy, module bytes and original
+successful write_module receipt. A similar address or chain ID alone
+does not authorize building a transaction.
+
+Status reads the native Move view at an explicit ledger version, compares
+its time with that same ledger's timestamp, checks role, distinct approvals,
+round, amount and terminal status. The SDK normalizes chain-returned
+addresses, including abbreviated leading zeros. Preparation derives the
+round from verified state and gates approval/recovery/cancellation on native
+conditions, with actual chain checks remaining authoritative; it never signs
+or submits. No third-party wallet or external network is enabled.
+
+The hardened runner above was executed against the exact CLI/framework archive
+checksums and standalone SDK lock with this shared adapter on all successful
+vault actions. Nine successful and ten denied native transactions; actual
+1,000,000 octas reached fixed rescue, owner cancellation returned the second
+deposit, exact signed replay rejected, and a resumed session independently
+read the closed vault. Wrong genesis, wrong module hash, wrong publication
+receipt, guardian cancellation, and insufficient quorum were rejected before
+unsigned preparation as applicable. See aptos-verified-client-evidence-20261218.json.
+The first integration run exposed abbreviated ledger addresses; the SDK-based
+normalization fix was included in the successful rerun. The pinned SDK 4.0.0
+is deprecated upstream; retain the prior Apache-2.0 pin for evidence and
+verify licensing and compatibility before any production upgrade.

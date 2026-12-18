@@ -5,6 +5,12 @@ const addr=value=>{
   if(typeof value!=='string'||!/^0x[0-9a-f]{64}$/i.test(value)||/^0x0+$/i.test(value))throw Error('Expected full nonzero Aptos address');
   return AccountAddress.fromString(value).toStringLong();
 };
+// REST Move address formatting can omit leading zeroes. The SDK performs
+// canonicalization before comparing these chain-returned values.
+export function parseLedgerAddress(value){
+ if(typeof value!=='string'||!/^0x[0-9a-f]{1,64}$/i.test(value)||/^0x0+$/i.test(value))throw Error('Invalid native address');
+ return AccountAddress.fromString(value,{maxMissingChars:63}).toStringLong();
+}
 const uint=(value,min=0n)=>{if(typeof value!=='bigint'||value<min||value>=2n**64n)throw Error('Expected u64 bigint');return value.toString()};
 export async function localPolicyClient(aptos,moduleAddress){
   const module=addr(moduleAddress)+'::vault';
