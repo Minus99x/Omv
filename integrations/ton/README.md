@@ -36,7 +36,7 @@ The registry reports no compatible fix. A forced incompatible major override
 was not applied. This lock is for isolated disposable testing only; block
 production until a compatible patched dependency is verified.
 
-## Native OmegaVault TON recovery — executed TVM candidate
+## Historical Tact recovery evidence (superseded local toolchain)
 
 `contracts/omega_vault.tact` is original OmegaVault policy glue. It uses native
 internal-message sender authentication, TVM time, a distinct address dictionary
@@ -45,8 +45,9 @@ owner-authorized funding, round-bound approvals, heartbeat reset, owner veto
 and terminal recovery/cancellation. WalletContractV4 supplies upstream signing;
 Tact generates the ABI, message codecs, contract cell and getter wrapper.
 
-Run `npm ci --ignore-scripts --no-audit --no-fund`, then
-`npm run test:vault`. This compiles with pinned Tact 1.6.13 (MIT,
+The historical parent commit 78ea5de1abe8b89b9d960f44abf4b06fffd9b824
+used `npm ci --ignore-scripts --no-audit --no-fund` and
+`npm run test:vault`. That revision compiles with pinned Tact 1.6.13 (MIT,
 https://github.com/tact-lang/tact) and TypeScript 6.0.3 (Apache-2.0,
 https://github.com/microsoft/TypeScript), then runs the upstream sandbox 0.45.0
 (MIT) with fresh disposable Wallet V4 signing keys. All direct package pins
@@ -78,3 +79,32 @@ findings (including the pre-existing zod issue, and compiler-only glob and
 protobufjs paths via ipfs-unixfs). No forced incompatible overrides applied.
 Block release until compatible tooling and runtime dependency remediation
 and security review. The compiler is only used on local trusted source.
+
+
+## Active native OmegaVault TON recovery — Tolk 1.5.0
+
+The original policy has been migrated to the supported TON Tolk compiler
+(`@ton/tolk-js@1.5.0`, MIT, https://github.com/ton-blockchain/tolk-js).
+The package LICENSE was checked directly and integrity is pinned in the lock.
+The deprecated Tact and TypeScript compiler dependencies are removed from the
+active build; historical source and receipts remain intact. The wrapper uses
+TON Core cell, address and dictionary primitives and Wallet V4 SDK signing.
+Contract-specific message and state layouts are the only new serialization glue.
+
+Reproduce: `npm ci --ignore-scripts --no-audit --no-fund`, then
+`npm run test:vault`. Compiled code cell SHA-256 representation hash:
+`ca1a2317a128a4ae3db20e4867a89e5ed45a1d3173bc4f8928a7e0c4b81a90cb`.
+The TVM sandbox test confirms 11 successful signed lifecycle operations and
+23 actual denied operations (including malformed enrollment configuration,
+noncanonical initial state and unknown action), fixed 1 TON principal
+delivery, 999979387 nanotons net recipient increase and exact principal
+returned to owner on cancellation. See `tolk-vault-evidence-20261217.json`.
+Only canonical StateInit generated from reviewed configuration is supported;
+an arbitrary deployed contract/address is not evidence of valid enrollment.
+
+The changed-lock audit reports two high findings (`@ton/ton` via `zod`);
+the previous compiler-only paths are absent. No forced dependency overrides.
+The existing SDK issue remains a production release blocker. The emulator
+is not public validator consensus: wallet UI, asynchronous message ordering,
+storage rent, gas reserve lifecycle, and independent security review remain
+open. No live assets or external deployments were used.

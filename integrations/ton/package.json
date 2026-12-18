@@ -5,8 +5,7 @@
   "scripts": {
     "test": "node --test checks.test.mjs",
     "test:native": "node local-smoke.mjs",
-    "build:vault": "tact --config tact.config.json && tsc --target es2022 --module esnext --moduleResolution bundler --skipLibCheck --outDir build/js build/omega_vault_OmegaVault.ts",
-    "test:vault": "npm run build:vault && node --test vault-ledger.test.mjs"
+    "test:vault": "node --test vault-ledger.test.mjs"
   },
   "dependencies": {
     "@ton/core": "0.63.1",
@@ -15,7 +14,6 @@
     "@ton/ton": "16.3.0"
   },
   "devDependencies": {
-    "@tact-lang/compiler": "1.6.13",
-    "typescript": "6.0.3"
+    "@ton/tolk-js": "1.5.0"
   }
 }

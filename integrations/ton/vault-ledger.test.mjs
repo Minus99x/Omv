@@ -4,8 +4,8 @@ import {randomBytes} from 'node:crypto';
 import {Blockchain} from '@ton/sandbox';
 import {WalletContractV4} from '@ton/ton';
 import {keyPairFromSeed} from '@ton/crypto';
-import {beginCell,Dictionary,internal,toNano,SendMode} from '@ton/core';
-import {OmegaVault,storeEnroll,storeHeartbeat,storeApprove,storeRecover,storeCancel} from './build/js/omega_vault_OmegaVault.js';
+import {beginCell,Dictionary,internal,toNano,SendMode,contractAddress} from '@ton/core';
+import {OmegaVault,compileVault,initialData,storeEnroll,storeHeartbeat,storeApprove,storeRecover,storeCancel} from './tolk-vault.mjs';
 
 const value=toNano('1'), gas=toNano('0.05'), delay=100n;
 const success=tx=>tx?.description.type==='generic'&&!tx.description.aborted&&tx.description.computePhase.type==='vm'&&tx.description.computePhase.success&&(tx.description.actionPhase?.success??true);
@@ -19,7 +19,10 @@ const deniedBy={
   'old round recovery':'inactive or stale round','single guardian after inactivity':'guardian quorum required',
   'unauthorized recovery caller':'guardian only','recovery replay':'inactive or stale round',
   'closed reenrollment':'owner enrollment only','guardian cancellation':'owner only',
-  'cancel replay':'inactive or stale round','cancelled recovery':'inactive or stale round'
+  'cancel replay':'inactive or stale round','cancelled recovery':'inactive or stale round',
+  'invalid destination':'owner and destination must differ','owner as guardian':'invalid guardian',
+  'zero quorum':'invalid threshold','excess quorum':'invalid threshold','invalid delay':'invalid principal or delay',
+  'noncanonical initial state':'noncanonical initial state','unknown opcode':'unknown action'
 };
 const bodies={Enroll:storeEnroll,Heartbeat:storeHeartbeat,Approve:storeApprove,Recover:storeRecover,Cancel:storeCancel};
 
@@ -38,13 +41,13 @@ test('TON native vault: signed enrollment, inactivity and quorum reset, fixed pa
   const [owner,g1,g2,g3,outsider]=await Promise.all([account(),account(),account(),account(),account()]);
   const keys=Dictionary.empty(Dictionary.Keys.Address(),Dictionary.Values.Bool());
   for(const g of [g1,g2,g3])keys.set(g.address,true);
-  const build=async()=>OmegaVault.fromInit(owner.address,recipient.address,keys,2n,delay,value,BigInt('0x'+randomBytes(32).toString('hex')));
+  const build=async({destination=recipient.address,guardians=keys,threshold=2n,inactivity=delay}={})=>OmegaVault.fromInit(owner.address,destination,guardians,threshold,inactivity,value,BigInt('0x'+randomBytes(32).toString('hex')));
   const balance=async addr=>(await chain.getContract(addr)).balance;
   const initial=await balance(recipient.address);
   const evidence={denials:{},receipts:{}};
-  async function submit(vault,actor,kind,round,deploy=false,attached){
+  async function submit(vault,actor,kind,round,deploy=false,attached,rawBody){
     const msg={$$type:kind,...(kind==='Enroll'?{}:{round})};
-    const body=beginCell().store(bodies[kind](msg)).endCell();
+    const body=rawBody??beginCell().store(bodies[kind](msg)).endCell();
     const seqno=await actor.wallet.getSeqno();
     const r=await actor.wallet.sendTransfer({seqno,secretKey:actor.keys.secretKey,timeout:chain.now+60,
       sendMode:SendMode.PAY_GAS_SEPARATELY,messages:[internal({to:vault.address,
@@ -60,9 +63,9 @@ test('TON native vault: signed enrollment, inactivity and quorum reset, fixed pa
     evidence.receipts[label]=hash(tx);
     return result;
   }
-  async function deny(label,vault,actor,kind,round,deploy=false,attached){
+  async function deny(label,vault,actor,kind,round,deploy=false,attached,rawBody){
     const before=await balance(recipient.address);
-    const r=await submit(vault,actor,kind,round,deploy,attached);
+    const r=await submit(vault,actor,kind,round,deploy,attached,rawBody);
     const tx=at(r,vault.address);
     assert(!success(tx),label+' was accepted');
     assert.equal(tx.description.computePhase.type,'vm');
@@ -70,6 +73,18 @@ test('TON native vault: signed enrollment, inactivity and quorum reset, fixed pa
     assert.equal(await balance(recipient.address),before);
     evidence.denials[label]={hash:hash(tx),exitCode:tx.description.computePhase.exitCode};
   }
+  await deny('invalid destination',await build({destination:owner.address}),owner,'Enroll',0n,true);
+  const invalidGuardians=Dictionary.empty(Dictionary.Keys.Address(),Dictionary.Values.Bool());
+  invalidGuardians.set(owner.address,true);invalidGuardians.set(g1.address,true);
+  await deny('owner as guardian',await build({guardians:invalidGuardians}),owner,'Enroll',0n,true);
+  await deny('zero quorum',await build({threshold:0n}),owner,'Enroll',0n,true);
+  await deny('excess quorum',await build({threshold:4n}),owner,'Enroll',0n,true);
+  await deny('invalid delay',await build({inactivity:0n}),owner,'Enroll',0n,true);
+  const {code,codeHash,version}=await compileVault();
+  const invalidData=initialData(owner.address,recipient.address,keys,2n,delay,value,BigInt('0x'+randomBytes(32).toString('hex')));
+  const config=invalidData.beginParse().loadRef();
+  const invalidInit={code,data:beginCell().storeRef(config).storeBit(0).storeUint(1,16).storeUint(0,64).storeUint(0,64).storeUint(0,8).endCell()};
+  await deny('noncanonical initial state',new OmegaVault(contractAddress(0,invalidInit),invalidInit),owner,'Enroll',0n,true);
   const contract=await build(), vault=chain.openContract(contract);
   await deny('non-owner enrollment',contract,outsider,'Enroll',0n,true);
   await deny('insufficient enrollment',contract,owner,'Enroll',0n,true,value);
@@ -78,6 +93,7 @@ test('TON native vault: signed enrollment, inactivity and quorum reset, fixed pa
   assert.equal(state.phase,1n);assert.equal(state.round,1n);assert.equal(state.eligibleAt,BigInt(chain.now)+delay);
   assert(state.owner.equals(owner.address)&&state.destination.equals(recipient.address));
   assert.equal(state.amount,value);assert.equal(state.threshold,2n);
+  await deny('unknown opcode',contract,owner,'Heartbeat',1n,false,undefined,beginCell().storeUint(0x4f5600ff,32).storeUint(1n,64).endCell());
   await deny('non-guardian approval',contract,outsider,'Approve',1n);
   await accept('first approval',contract,g1,'Approve',1n);
   await deny('duplicate guardian',contract,g1,'Approve',1n);
@@ -117,7 +133,7 @@ test('TON native vault: signed enrollment, inactivity and quorum reset, fixed pa
   await deny('cancel replay',other,owner,'Cancel',1n);
   await deny('cancelled recovery',other,g1,'Recover',1n);
   assert.equal(await balance(recipient.address),initial+delta);
-  console.log('OMEGAVAULT_TON '+JSON.stringify({engine:'TVM sandbox',vault:contract.address.toRawString(),
+  console.log('OMEGAVAULT_TON '+JSON.stringify({engine:'TVM sandbox',compiler:'Tolk '+version,codeHash,vault:contract.address.toRawString(),
     cancelledVault:other.address.toRawString(),recipient:recipient.address.toRawString(),principalNano:value.toString(),
     recipientDeltaNano:delta.toString(),deliveryHash:hash(delivered),returnHash:hash(returned),...evidence}));
 });
