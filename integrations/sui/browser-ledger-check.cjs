@@ -14,7 +14,7 @@ const {setTimeout:sleep}=require('node:timers/promises');
   const {Ed25519Keypair}=await import('@mysten/sui/keypairs/ed25519');
   const {getFaucetHost,requestSuiFromFaucetV2}=await import('@mysten/sui/faucet');
   const {readVault}=await import('./vault-state.mjs');
-  const {readClosure}=await import('./recovery-receipt.mjs');
+  const {readClosure,readHistoricalClosure}=await import('./recovery-receipt.mjs');
   const client=new SuiGrpcClient({network:'localnet',baseUrl:'http://127.0.0.1:9000'});
   assert.equal((await client.getChainIdentifier()).chainIdentifier,chainIdentifier);
   const destination=new Ed25519Keypair().toSuiAddress();
@@ -173,10 +173,31 @@ const {setTimeout:sleep}=require('node:timers/promises');
     await p.getByText('Recovery confirmed',{exact:true}).waitFor();
     const closure=await readClosure(client,chainIdentifier,receipts.recover,quorum,'recover');
     assert.equal(closure.recipient,destination);assert.equal(await balance(destination),1000000n);
+    // A read-only result must survive loss of the entire application session.
+    const beforeLookup=executed();
+    await p.reload();
+    await p.getByText('No account selected.',{exact:true}).waitFor();
+    async function lookup(vault,digest,expected){
+      await p.getByLabel('Receipt vault ID').fill(vault);
+      await p.getByLabel('Receipt transaction digest').fill(digest);
+      await p.getByRole('button',{name:'Verify historical receipt'}).click();
+      await p.locator('#historical-result').getByText(expected,{exact:true}).waitFor({timeout:20000});
+    }
+    await lookup(enrolled,receipts.cancel,'Cancellation confirmed');
+    assert((await p.locator('#historical-result').textContent()).includes(owner));
+    await lookup(recovery,receipts.recover,'Recovery confirmed');
+    const historic=await readHistoricalClosure(client,chainIdentifier,packageId,recovery,receipts.recover);
+    assert.equal(historic.recipient,destination);assert.equal(historic.enrolledMist,'1000000');
+    assert.equal(historic.vaultVersion,quorum.version);
+    assert((await p.locator('#historical-result').textContent()).includes(destination));
+    const denial='Historical receipt not confirmed. Check the vault, transaction and ledger history.';
+    await lookup(enrolled,receipts.recover,denial);
+    await lookup(recovery,receipts.approve2,denial);
+    assert.equal(executed(),beforeLookup);
     assert.deepEqual(await worker.evaluate(()=>globalThis.fixturePublic.stats),{proof:8,sign:9,declined:2});
     assert.equal(new Set(Object.values(receipts)).size,8);
     await p.close();
     console.log('OMEGAVAULT_BROWSER_LEDGER '+JSON.stringify({sha:process.env.GITHUB_SHA,chainIdentifier,packageId,
-      enrolled,recovery,heartbeatReset:true,recoveryEnrolledByBrowser:true,receivedMist:'1000000',readOnlyStatus:true,guardianCount:3,threshold:2,nonApprovingGuardian:g3,receipts,provider:'installed-disposable-wallet-standard-extension',extensionConsent:true,declinedProof:true,declinedTransaction:true,disconnectInvalidatedSignature:true,standaloneHost:true,crossOriginDenied:true,rpcCalls:rpcCalls.length}));
+      enrolled,recovery,heartbeatReset:true,recoveryEnrolledByBrowser:true,receivedMist:'1000000',readOnlyStatus:true,historicalReceiptAfterReload:true,historicalWrongVaultRejected:true,historicalNonClosureRejected:true,historicalVaultVersion:historic.vaultVersion,historicalCoinVersion:historic.coinVersion,guardianCount:3,threshold:2,nonApprovingGuardian:g3,receipts,provider:'installed-disposable-wallet-standard-extension',extensionConsent:true,declinedProof:true,declinedTransaction:true,disconnectInvalidatedSignature:true,standaloneHost:true,crossOriginDenied:true,rpcCalls:rpcCalls.length}));
   }finally{await browser?.close();extension?.dispose();await host.close()}
 })().catch(error=>{console.error(error.stack);process.exitCode=1});

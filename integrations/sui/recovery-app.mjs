@@ -4,6 +4,7 @@ import {createLocalSuiEnrollment} from './sui-enrollment-session.mjs';
 import {mountEnrollmentProof} from './enrollment-wallet.mjs';
 import {mountLocalVaultWorkflow} from './local-workflow.mjs';
 import {localAccounts} from './local-wallet.mjs';
+import {readHistoricalClosure,renderClosure} from './recovery-receipt.mjs';
 
 const connect='standard:connect',events='standard:events';
 const capable=wallet=>wallet.chains.includes(chain)&&
@@ -37,9 +38,28 @@ export async function mountRecoveryApp(host,{client,packageId,chainIdentifier,re
     <button type="button" id="reset">Discard enrollment</button><output id="progress" role="status"></output><div id="proof"></div>
   </section><section><h3>Vault transaction</h3><button type="button" id="existing">Open existing vault actions</button>
     <button type="button" id="enroll">Prepare verified enrollment</button><output id="workflow-status"></output>
-    <div id="panel"></div><div id="consent"></div><div id="submit"></div><div id="receipt"></div></section>`;
+    <div id="panel"></div><div id="consent"></div><div id="submit"></div><div id="receipt"></div></section>
+  <section><h3>Verify a completed vault transaction</h3><form id="historical-receipt">
+    <label>Receipt vault ID<input name="vault" required spellcheck="false"></label>
+    <label>Receipt transaction digest<input name="digest" required spellcheck="false"></label>
+    <button type="submit">Verify historical receipt</button>
+  </form><div id="historical-result" role="status"></div></section>`;
   const $=id=>root.getElementById(id),listeners=new Map(),unsubscribers=[];
   let selected,session,disposeProof,disposeWorkflow,disposed=false,revision=0;
+  let historicalRevision=0;
+  $('historical-receipt').oninput=()=>{historicalRevision++;$('historical-result').replaceChildren();};
+  $('historical-receipt').onsubmit=async e=>{
+    e.preventDefault();if(!e.isTrusted||disposed)return;
+    const current=++historicalRevision,form=new FormData(e.currentTarget),view=$('historical-result');
+    view.textContent='Checking exact historical object versions…';
+    try{
+      const result=await readHistoricalClosure(client,chainIdentifier,packageId,
+        String(form.get('vault')).trim(),String(form.get('digest')).trim());
+      if(!disposed&&historicalRevision===current)renderClosure(view,result);
+    }catch{
+      if(!disposed&&historicalRevision===current)view.textContent='Historical receipt not confirmed. Check the vault, transaction and ledger history.';
+    }
+  };
   const clearWorkflow=()=>{disposeWorkflow?.();disposeWorkflow=undefined;$('workflow-status').textContent='';};
   const clearProof=()=>{disposeProof?.();disposeProof=undefined;};
   const clearSelection=()=>{revision++;clearWorkflow();clearProof();selected=undefined;$('selected').textContent='No account selected.';$('disconnect').hidden=true;};

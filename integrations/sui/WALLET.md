@@ -149,3 +149,18 @@ the state is unchanged at execution. The ledger acceptance path enrolls three
 distinct guardians, requires two approvals and actually recovers without the
 third guardian approving. The disposable fixture is still not a third-party
 wallet qualification.
+
+### Receipt verification after restart
+
+The standalone application accepts a vault ID and transaction digest without
+a connected wallet, saved session or pre-execution snapshot. Sui SDK 3.1.1's
+versioned gRPC LedgerService.GetObject retrieves the exact consumed Vault
+and payout Coin<SUI> versions committed in successful transaction effects.
+The verifier checks the expected ledger and policy package, vault deletion,
+object digests, fixed recipient (rescue or owner), exact original amount and
+payout transaction. It fails closed on unavailable historical data or a
+mismatched receipt; it does not substitute a current object or require a new
+signature. A receipt confirms what happened at execution, not the coin's
+present ownership or balance. The browser-ledger test reloads the application,
+verifies both closures, rejects a wrong vault and a non-closure transaction,
+and verifies there are no additional execution calls or wallet signatures.
