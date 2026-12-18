@@ -1,0 +1,144 @@
+{
+  "runtime": "LiteSVM 1.6.4",
+  "program": "CJYDJgTFgb3HqgTqqvWdQ4dhiT9YZavkBX7tb2BPjmA6",
+  "elfSha256": "35406adb96f0623b4909c01147027c2d42c4b0a7e7bdd2226bda14cb2e14d68d",
+  "receipts": {
+    "enroll": "5RSej7Tr1bCsw6kCUjZzTcrcNKEGHzJKUcKhvWoonKWUXwEx2SL3AqcHRFKZ9RfF3gr9Ujux8nJnDuYQB6EUoA7i",
+    "firstApproval": "RjMrTnPCHXxNicTWNKDtdEZZXtQ39XKjUZYaJfsFqPbMfqGmA5gNKHizTYDbHMNxTFmgFZ49AR3sR4vCfUH3VXU",
+    "heartbeat": "2rkcKkDwtn5poMhUoBjKYvbhNK1CxLTjEcN5H2muYQVvnUfgkGohsW1UgVvpyKiJN2vfAaUdxv2paPJ6v7ZVWmW6",
+    "approve1": "2JeL6bcuBbP3MzoXoVHXjY8VqPiAncs37doy9kgrcow9NQXC8eptc24TG3ci96iWuhWnLits4ScARaxyZjkRrVaS",
+    "approve2": "41MWoS4ykY3ytDaVxFLEsiNmu8t6wBErzi6PZqLn2JmNh7GsdRhPNC53a21Df3zf3xdBTBztcVbeiofqBpQ33swp",
+    "recover": "4quAtUzcVHki4mptZnDZwzVGCHBQE6mFv76rh51JuUtYbewvZke1gfd55CpDiw4mpQRH86UNozoJwMRfhZgTLvWC",
+    "enrollCancel": "3sSrgCUix6bC6FUYH4rV4GebKwSf1Qrp4iBUDHt4UmN1GnYg17RGwaStPDJyMgwCbVCcDeGRgX4p2PfGcr8yxrJN",
+    "cancel": "3ti3pM5aNmHT4ZsaQ3UcCr1fE6Qw4xVyRtd7jxJtrdyafJJckEXXAP5jFUZvVPESH7Rwsy67khaJtmgcDSiP2xkd"
+  },
+  "denials": {
+    "badDuplicateEnrollment": {
+      "digest": "3z3Y67RUj2VtC9abRqZjFUjtEbTbJz3FMhKF7xmZYzUEnCBveBJ9t4a4e737dHkUA7h2x1dhuTarmtM1eVzXSV1s",
+      "error": 1,
+      "logs": [
+        "Program 11111111111111111111111111111111 invoke [1]",
+        "Program 11111111111111111111111111111111 success",
+        "Program CJYDJgTFgb3HqgTqqvWdQ4dhiT9YZavkBX7tb2BPjmA6 invoke [1]",
+        "Program CJYDJgTFgb3HqgTqqvWdQ4dhiT9YZavkBX7tb2BPjmA6 consumed 4608 of 202850 compute units",
+        "Program CJYDJgTFgb3HqgTqqvWdQ4dhiT9YZavkBX7tb2BPjmA6 failed: custom program error: 0x1"
+      ]
+    },
+    "early": {
+      "digest": "3PnyBgRxnoLVCxDXBk34u7LWvoET6jqC5QWc8Apm1UAH2pqzgeY4eqXNNwBGrXH7eLVy1dtwndh6GdRCvY6j4WBr",
+      "error": 5,
+      "logs": [
+        "Program CJYDJgTFgb3HqgTqqvWdQ4dhiT9YZavkBX7tb2BPjmA6 invoke [1]",
+        "Program CJYDJgTFgb3HqgTqqvWdQ4dhiT9YZavkBX7tb2BPjmA6 consumed 2168 of 200000 compute units",
+        "Program CJYDJgTFgb3HqgTqqvWdQ4dhiT9YZavkBX7tb2BPjmA6 failed: custom program error: 0x5"
+      ]
+    },
+    "unauthorizedHeartbeat": {
+      "digest": "5cjWiLinZf5RtNgr7m9qJH4JbPY3N36Z3BDWZZqyCLmxd6L4taTGQNfGZxqhgd9V7pGwcf13JC3wrvEjJhU8HYdx",
+      "error": 2,
+      "logs": [
+        "Program CJYDJgTFgb3HqgTqqvWdQ4dhiT9YZavkBX7tb2BPjmA6 invoke [1]",
+        "Program CJYDJgTFgb3HqgTqqvWdQ4dhiT9YZavkBX7tb2BPjmA6 consumed 2192 of 200000 compute units",
+        "Program CJYDJgTFgb3HqgTqqvWdQ4dhiT9YZavkBX7tb2BPjmA6 failed: custom program error: 0x2"
+      ]
+    },
+    "outsider": {
+      "digest": "DcNGWoxmr4tJa3nToQojD5BsxmJob93gB37dm9iRRPnNFPxMK3XJ9oku8qSgCpDTjbsb7dEdfnyJFDLKGj6ZaAB",
+      "error": 3,
+      "logs": [
+        "Program CJYDJgTFgb3HqgTqqvWdQ4dhiT9YZavkBX7tb2BPjmA6 invoke [1]",
+        "Program CJYDJgTFgb3HqgTqqvWdQ4dhiT9YZavkBX7tb2BPjmA6 consumed 2211 of 200000 compute units",
+        "Program CJYDJgTFgb3HqgTqqvWdQ4dhiT9YZavkBX7tb2BPjmA6 failed: custom program error: 0x3"
+      ]
+    },
+    "duplicateApproval": {
+      "digest": "5CDqw8ZUkHZUk86NHSVucJcbv9fmHScEY8Xt3e21J3qkZncGe8fjwVZN62NdzmDk6QHTWZhZwtSywzrYCAN1VYGC",
+      "error": 6,
+      "logs": [
+        "Program CJYDJgTFgb3HqgTqqvWdQ4dhiT9YZavkBX7tb2BPjmA6 invoke [1]",
+        "Program CJYDJgTFgb3HqgTqqvWdQ4dhiT9YZavkBX7tb2BPjmA6 consumed 2177 of 200000 compute units",
+        "Program CJYDJgTFgb3HqgTqqvWdQ4dhiT9YZavkBX7tb2BPjmA6 failed: custom program error: 0x6"
+      ]
+    },
+    "underQuorum": {
+      "digest": "3bW12PQfHGdfaLDcUFiVDakRQT7wu2Qd1ssDWJTJUVDCR6Q1ixebrK4xVTQdqyAGZ76oGLNnigpaiAqHfmqVHmjE",
+      "error": 7,
+      "logs": [
+        "Program CJYDJgTFgb3HqgTqqvWdQ4dhiT9YZavkBX7tb2BPjmA6 invoke [1]",
+        "Program CJYDJgTFgb3HqgTqqvWdQ4dhiT9YZavkBX7tb2BPjmA6 consumed 2452 of 200000 compute units",
+        "Program CJYDJgTFgb3HqgTqqvWdQ4dhiT9YZavkBX7tb2BPjmA6 failed: custom program error: 0x7"
+      ]
+    },
+    "staleRound": {
+      "digest": "63bQ9wCsVwP25Vg2dTDLnqrxc5iFvkPE33MKuhc95yPa8bZZGgWkSyBTTpHeyPax4V3n8PGhP1vHv9FdmBqWsuog",
+      "error": 4,
+      "logs": [
+        "Program CJYDJgTFgb3HqgTqqvWdQ4dhiT9YZavkBX7tb2BPjmA6 invoke [1]",
+        "Program CJYDJgTFgb3HqgTqqvWdQ4dhiT9YZavkBX7tb2BPjmA6 consumed 1920 of 200000 compute units",
+        "Program CJYDJgTFgb3HqgTqqvWdQ4dhiT9YZavkBX7tb2BPjmA6 failed: custom program error: 0x4"
+      ]
+    },
+    "resetEarly": {
+      "digest": "2h8ZmeuSXHM36ioS1DQFK6GDieMjzhV7JGitN9b1BNmpzBeFRVGC3mFfWCf7XsAECxxGDGtqgKnGD6Xjrr8waVBi",
+      "error": 5,
+      "logs": [
+        "Program CJYDJgTFgb3HqgTqqvWdQ4dhiT9YZavkBX7tb2BPjmA6 invoke [1]",
+        "Program CJYDJgTFgb3HqgTqqvWdQ4dhiT9YZavkBX7tb2BPjmA6 consumed 2206 of 200000 compute units",
+        "Program CJYDJgTFgb3HqgTqqvWdQ4dhiT9YZavkBX7tb2BPjmA6 failed: custom program error: 0x5"
+      ]
+    },
+    "wrongDestination": {
+      "digest": "5XVDgt18K1H5GffY5fk6uPZJsNkoYjNCQr4uw26zg6n83RZKBzGJyqFwbxJSaCqSjNvZY6BzjrbpVJJAJQZch8LF",
+      "error": 9,
+      "logs": [
+        "Program CJYDJgTFgb3HqgTqqvWdQ4dhiT9YZavkBX7tb2BPjmA6 invoke [1]",
+        "Program CJYDJgTFgb3HqgTqqvWdQ4dhiT9YZavkBX7tb2BPjmA6 consumed 2504 of 200000 compute units",
+        "Program CJYDJgTFgb3HqgTqqvWdQ4dhiT9YZavkBX7tb2BPjmA6 failed: custom program error: 0x9"
+      ]
+    },
+    "freshReplay": {
+      "digest": "FgFMYFdPFQmGdHAmtfbKeMCHZnZfAcvgHVmRBXBwDwcn5fW95vzo32F8VxJ1aaCrN4RoCGbuEH839mLRJRp3o5p",
+      "error": 8,
+      "logs": [
+        "Program CJYDJgTFgb3HqgTqqvWdQ4dhiT9YZavkBX7tb2BPjmA6 invoke [1]",
+        "Program CJYDJgTFgb3HqgTqqvWdQ4dhiT9YZavkBX7tb2BPjmA6 consumed 2185 of 200000 compute units",
+        "Program CJYDJgTFgb3HqgTqqvWdQ4dhiT9YZavkBX7tb2BPjmA6 failed: custom program error: 0x8"
+      ]
+    },
+    "guardianCancel": {
+      "digest": "P6jNiuDAWKWvDqQ7xymx1fXZWWwGHR9A1ipZjprSRuWQPc5eJY1Go23J14y4SFZQ7rqHoQue2Qfn4f6vFnXSyQF",
+      "error": 2,
+      "logs": [
+        "Program CJYDJgTFgb3HqgTqqvWdQ4dhiT9YZavkBX7tb2BPjmA6 invoke [1]",
+        "Program CJYDJgTFgb3HqgTqqvWdQ4dhiT9YZavkBX7tb2BPjmA6 consumed 2459 of 200000 compute units",
+        "Program CJYDJgTFgb3HqgTqqvWdQ4dhiT9YZavkBX7tb2BPjmA6 failed: custom program error: 0x2"
+      ]
+    },
+    "canceledRecovery": {
+      "digest": "3ScjGGgioYMqT1tH5vcARi4xv7RfAN1diW3SHvc3adt2rxqzeqsG8Wnc1nZ3X45drTXqFEzQjMKbhnBj9a6JTpq9",
+      "error": 8,
+      "logs": [
+        "Program CJYDJgTFgb3HqgTqqvWdQ4dhiT9YZavkBX7tb2BPjmA6 invoke [1]",
+        "Program CJYDJgTFgb3HqgTqqvWdQ4dhiT9YZavkBX7tb2BPjmA6 consumed 2185 of 200000 compute units",
+        "Program CJYDJgTFgb3HqgTqqvWdQ4dhiT9YZavkBX7tb2BPjmA6 failed: custom program error: 0x8"
+      ]
+    }
+  },
+  "detachedReceipts": {
+    "firstApproval": "RjMrTnPCHXxNicTWNKDtdEZZXtQ39XKjUZYaJfsFqPbMfqGmA5gNKHizTYDbHMNxTFmgFZ49AR3sR4vCfUH3VXU",
+    "heartbeat": "2rkcKkDwtn5poMhUoBjKYvbhNK1CxLTjEcN5H2muYQVvnUfgkGohsW1UgVvpyKiJN2vfAaUdxv2paPJ6v7ZVWmW6",
+    "approve1": "2JeL6bcuBbP3MzoXoVHXjY8VqPiAncs37doy9kgrcow9NQXC8eptc24TG3ci96iWuhWnLits4ScARaxyZjkRrVaS",
+    "approve2": "41MWoS4ykY3ytDaVxFLEsiNmu8t6wBErzi6PZqLn2JmNh7GsdRhPNC53a21Df3zf3xdBTBztcVbeiofqBpQ33swp",
+    "recover": "4quAtUzcVHki4mptZnDZwzVGCHBQE6mFv76rh51JuUtYbewvZke1gfd55CpDiw4mpQRH86UNozoJwMRfhZgTLvWC",
+    "cancel": "3ti3pM5aNmHT4ZsaQ3UcCr1fE6Qw4xVyRtd7jxJtrdyafJJckEXXAP5jFUZvVPESH7Rwsy67khaJtmgcDSiP2xkd"
+  },
+  "detachedWrongSignerRejected": true,
+  "detachedExpiredBlockhashRejected": true,
+  "detachedChangedStateRejected": true,
+  "receivedLamports": "1000000",
+  "signedReplayRejected": true,
+  "heartbeatReset": true,
+  "verifiedNativeAccount": true,
+  "immutableProgramHashChecked": true,
+  "wrongPolicyRejected": true
+}

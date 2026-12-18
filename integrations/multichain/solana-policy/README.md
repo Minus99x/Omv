@@ -96,3 +96,28 @@ This adapter is explicitly restricted to the native isolated VM; RPC
 deployment verification, independent wallet and full-validator execution
 of this changed client remain unverified. Prior validator evidence remains
 intact.
+
+### Detached actor and fee-payer signatures in the native sandbox
+
+The verified immutable program reader exposes `review(kind, actor, payer)`
+using public addresses only. Solana Kit compiles the exact v0 transaction
+with the native VM's blockhash and account metas, including the fixed payout
+account. Each detached signer receives an independent copy of the compiled
+message. The adapter checks the exact signer set, unchanged message and
+native Ed25519 signature with Kit, rechecks the native state and blockhash,
+and requires all signatures before returning a single-use signed transaction.
+It does not store a key or broadcast. The VM remains the native authorization
+boundary. No external wallet or validator RPC compatibility is implied.
+
+The ledger test uses independent native SDK actor and payer signatures for
+six lifecycle transactions (first approval, heartbeat, both new-round
+approvals, recovery and cancellation). It refuses under-signed completion,
+a real wrong-key signature, modified bytes, duplicate signature, changed
+eligibility and stale blockhash. Actual SBF execution with signature and
+blockhash validation enabled confirmed 8 transactions and denied 12 program
+negative cases, with a 1,000,000-lamport fixed-destination payout and no
+second transfer. Fresh evidence is in `evidence-detached-20261218.json`.
+Same ELF SHA-256 and unchanged MIT Solana Kit 8.6.0 / MIT LiteSVM
+1.6.4; no new dependency. The changed detached adapter ran in LiteSVM,
+not on the previous standalone Agave validator; that independent proof
+remains unchanged and is not attributed to this modified client.

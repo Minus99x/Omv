@@ -1,3 +1,4 @@
+import {prepareSolanaDetachedReview} from './detached-review.mjs';
 // Local LiteSVM application reader. The validator RPC integration is separate;
 // this module does not treat an in-process VM as a consensus ledger.
 import {createHash} from 'node:crypto';
@@ -53,7 +54,7 @@ export async function openVerifiedSolanaSandboxVault({vm,programAddress,elfSha25
       ledgerTimestamp:timestamp,recoveryConditionsMet:!v.terminal&&eligible&&approvals.length>=threshold});
   }
   verifyProgram();
-  return Object.freeze({status,prepare(kind,actor){
+  const verified=Object.freeze({status,review(kind,actor,payer){return prepareSolanaDetachedReview({vm,vault:verified,kind,actor,payer});},prepare(kind,actor){
     const s=status(actor.address);if(s.closed)throw Error('Vault closed');
     if(kind==='heartbeat'||kind==='cancel'){if(s.role!=='owner')throw Error('Owner required');}
     else if(kind==='approve'){if(s.role!=='guardian'||!s.eligible||s.approved)throw Error('Guardian approval not eligible');}
@@ -62,4 +63,5 @@ export async function openVerifiedSolanaSandboxVault({vm,programAddress,elfSha25
     return policyInstruction({programAddress,vault,actor,data:encodeAction({heartbeat:1,approve:2,recover:3,cancel:4}[kind],s.round),
       destination:kind==='recover'?s.destination:kind==='cancel'?s.owner:undefined});
   }});
+  return verified;
 }

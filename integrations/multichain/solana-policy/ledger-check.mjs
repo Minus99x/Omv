@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {LiteSVM,FailedTransactionMetadata} from 'litesvm';
 import {appendTransactionMessageInstructions,createTransactionMessage,generateKeyPairSigner,
-  getSignatureFromTransaction,lamports,pipe,setTransactionMessageFeePayerSigner,signTransactionMessageWithSigners} from '@solana/kit';
+  getSignatureFromTransaction,lamports,pipe,signBytes,setTransactionMessageFeePayerSigner,signTransactionMessageWithSigners} from '@solana/kit';
 import {getCreateAccountInstruction} from '@solana-program/system';
 import {VAULT_SIZE,encodeEnrollment,encodeAction,policyInstruction,prepareEnrollment} from './client.mjs';
 import {openVerifiedSolanaSandboxVault} from './verified-vault.mjs';
@@ -23,9 +23,9 @@ const time=t=>{const c=vm.getClock();c.unixTimestamp=BigInt(t);vm.setClock(c)};
 const read=v=>{const a=vm.getAccount(v.address);assert(a.exists);assert.equal(a.programAddress,program.address);return Buffer.from(a.data)};
 const balance=x=>vm.getBalance(x.address);
 const native=async v=>openVerifiedSolanaSandboxVault({vm,programAddress:program.address,elfSha256:evidence.elfSha256,vault:v.address,owner:owner.address,destination:rescue.address,guardians:[g1.address,g2.address],threshold:2,delaySeconds:10n,principal});
-const run=async(label,instructions,error)=>{
+const run=async(label,instructions,error,detached)=>{
   vm.expireBlockhash();
-  const signed=await pipe(createTransactionMessage({version:0}),m=>setTransactionMessageFeePayerSigner(payer,m),m=>vm.setTransactionMessageLifetimeUsingLatestBlockhash(m),m=>appendTransactionMessageInstructions(instructions,m),signTransactionMessageWithSigners);
+  const signed=detached?await detached():await pipe(createTransactionMessage({version:0}),m=>setTransactionMessageFeePayerSigner(payer,m),m=>vm.setTransactionMessageLifetimeUsingLatestBlockhash(m),m=>appendTransactionMessageInstructions(instructions,m),signTransactionMessageWithSigners);
   const digest=getSignatureFromTransaction(signed),r=vm.sendTransaction(signed);
   if(error!==undefined){
     assert(r instanceof FailedTransactionMetadata,label+' unexpectedly succeeded');
@@ -34,7 +34,30 @@ const run=async(label,instructions,error)=>{
   }else{assert(!(r instanceof FailedTransactionMetadata),label+': '+r.toString());evidence.receipts[label]=digest}
   assert(vm.getTransaction(digest),'missing indexed receipt '+label);return signed;
 };
-const call=async(label,v,actor,kind,round,destination,error)=>run(label,[error===undefined?(await native(v)).prepare(['','heartbeat','approve','recover','cancel'][kind],actor):instruction(v,actor,action(kind,round),destination)],error);
+const detachedReceipts={};
+const call=async(label,v,actor,kind,round,destination,error)=>{
+  if(error!==undefined)return run(label,[instruction(v,actor,action(kind,round),destination)],error);
+  const state=await native(v);
+  const tx=await run(label,[],undefined,async()=>{
+    const review=state.review(['','heartbeat','approve','recover','cancel'][kind],actor.address,payer.address);
+    assert.throws(()=>review.finish(),/Missing required signature/);
+    const request=review.transaction();
+    const wrong=await signBytes(outsider.keyPair.privateKey,request.messageBytes);
+    await assert.rejects(review.accept(actor.address,{[actor.address]:wrong},request.messageBytes),/Invalid detached/);
+    const [a]=await actor.signTransactions([request]);
+    const changed=request.messageBytes.slice();changed[0]^=1;
+    await assert.rejects(review.accept(actor.address,a,changed),/Unexpected signer or message/);
+    await review.accept(actor.address,a,request.messageBytes);
+    await assert.rejects(review.accept(actor.address,a,request.messageBytes),/Unexpected signer/);
+    const [p]=await payer.signTransactions([review.transaction()]);
+    await review.accept(payer.address,p,request.messageBytes);
+    const result=review.finish();
+    assert.throws(()=>review.finish(),/closed/);
+    return result;
+  });
+  detachedReceipts[label]=evidence.receipts[label];
+  return tx;
+};
 time(100);
 await run('badDuplicateEnrollment',[create(vault),instruction(vault,owner,enroll([g1,g1]),undefined,true)],1);
 assert.throws(()=>prepareEnrollment({...enrollmentSpec(vault),guardians:[g1.address,g1.address]}));
@@ -48,6 +71,12 @@ await assert.rejects(openVerifiedSolanaSandboxVault({vm,programAddress:program.a
 await call('early',vault,g1,2,0,undefined,5);
 await call('unauthorizedHeartbeat',vault,g1,1,0,undefined,2);
 time(110);
+const changedState=verified.review('approve',g1.address,payer.address);
+time(109);assert.throws(()=>changedState.transaction(),/state or blockhash changed/);changedState.cancel();time(110);
+const staleReview=verified.review('approve',g1.address,payer.address);
+vm.expireBlockhash();
+assert.throws(()=>staleReview.transaction(),/blockhash changed/);
+staleReview.cancel();
 await call('outsider',vault,outsider,2,0,undefined,3);
 await call('firstApproval',vault,g1,2,0);
 assert.deepEqual(verified.status(g1.address).approvals,[g1.address]);assert.throws(()=>verified.prepare('approve',g1),/not eligible/);
@@ -75,5 +104,6 @@ const before=balance(owner);
 await call('cancel',canceled,owner,4,0,owner);
 assert.equal(balance(owner)-before,principal);assert.equal(read(canceled)[1],1);assert((await native(canceled)).status(owner.address).closed);
 await call('canceledRecovery',canceled,g2,3,0,rescue,8);
+evidence.detachedReceipts=detachedReceipts;evidence.detachedWrongSignerRejected=true;evidence.detachedExpiredBlockhashRejected=true;evidence.detachedChangedStateRejected=true;
 evidence.receivedLamports=principal.toString();evidence.signedReplayRejected=true;evidence.heartbeatReset=true;evidence.verifiedNativeAccount=true;evidence.immutableProgramHashChecked=true;evidence.wrongPolicyRejected=true;
 console.log('OMEGAVAULT_SOLANA_POLICY '+JSON.stringify(evidence));
