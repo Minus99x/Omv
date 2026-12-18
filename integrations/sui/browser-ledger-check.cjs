@@ -51,7 +51,7 @@ const {setTimeout:sleep}=require('node:timers/promises');
     browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']});
     const p=await browser.newPage({viewport:{width:375,height:800}});
     p.on('pageerror',error=>console.error('Browser error:',error.message));
-    await p.addInitScript({content:js});
+    await p.addInitScript({content:js+';globalThis.Omega=Omega;'});
     await p.goto(host.origin);
     await p.getByText('No eligible localnet Wallet Standard provider detected.').waitFor();
     await p.evaluate(async({secrets})=>{
