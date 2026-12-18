@@ -1,4 +1,7 @@
 import {readClosure} from './recovery-receipt.mjs';
+import {createLocalSuiEnrollment} from './sui-enrollment-session.mjs';
+import {prepareSuiEnrollment} from './sui-enrollment-transaction.mjs';
+import {approveEnrollmentProof} from './enrollment-wallet.mjs';
 import {localSubmission} from './local-submission.mjs';
 import {approveLocalReview} from './local-wallet.mjs';
 import {prepareLocalReview} from './wallet-review.mjs';
@@ -31,6 +34,7 @@ for (const key of [owner,alice,bob]) {
 const {chainIdentifier}=await client.getChainIdentifier();
 const receipts = {};
 const signedSubmissionReceipts = {};
+const enrollmentProofs = {};
 const finalPayloads = new Map();
 const replayChecks = {};
 const closedChecks = {};
@@ -161,8 +165,44 @@ tx.transferObjects([cap],owner.toSuiAddress());
 const pkg=(await send('publish',owner,tx)).find(o=>o.outputState==='PackageWrite').objectId;
 const policy={kind:'enroll',destination,guardians:[alice.toSuiAddress(),bob.toSuiAddress()],
   threshold:2n,delayMs:5000n,amountMist:1000000n};
-const enroll=async label=>(await send(label,owner,vaultAction(pkg,owner.toSuiAddress(),policy)))
-  .find(o=>o.outputOwner?.$kind==='Shared').objectId;
+async function enroll(label){
+  const account=owner.toSuiAddress();
+  const session=createLocalSuiEnrollment({origin:'https://example.org',chainIdentifier,packageId:pkg,
+    owner:account,destination:policy.destination,guardians:policy.guardians,
+    threshold:Number(policy.threshold),delayMs:policy.delayMs,amountMist:policy.amountMist});
+  const args={account,policyHash:session.policyHash,packageId:pkg,amountMist:policy.amountMist,chainIdentifier};
+  assert.throws(()=>prepareSuiEnrollment(session,args),/incomplete proofs/);
+  const wrong=await alice.signPersonalMessage(new TextEncoder().encode(session.message(account)));
+  assert.equal(await session.submit(account,wrong.signature),false);
+  for(const key of [owner,alice,bob]){
+    const member={address:key.toSuiAddress(),chains:['sui:localnet'],features:['sui:signPersonalMessage']};
+    const wallet={accounts:[member],chains:member.chains,features:{
+      'sui:signPersonalMessage':{signPersonalMessage:async({message,account:requested,chain})=>{
+        assert.equal(chain,'sui:localnet');assert.equal(requested,member);
+        return key.signPersonalMessage(message);
+      }}
+    }};
+    await approveEnrollmentProof({wallet,account:member},session);
+  }
+  const status=session.status();
+  assert.equal(status.allKeysVerified,true);
+  assert.throws(()=>prepareSuiEnrollment(session,{...args,amountMist:policy.amountMist+1n}),/scope mismatch/);
+  assert.throws(()=>prepareSuiEnrollment(session,{...args,chainIdentifier:'wrongGenesis'}),/review mismatch/);
+  const unsigned=prepareSuiEnrollment(session,args);
+  assert.throws(()=>prepareSuiEnrollment(session,args),/incomplete proofs/);
+  const changes=await send(label,owner,unsigned);
+  const vaultId=changes.find(o=>o.outputOwner?.$kind==='Shared').objectId;
+  const state=await readVault(client,pkg,vaultId);
+  assert.equal(state.owner,account);
+  assert.equal(state.destination,policy.destination);
+  assert.deepEqual([...state.guardians].sort(),[...policy.guardians].sort());
+  assert.equal(state.threshold,String(policy.threshold));
+  assert.equal(state.delay_ms,String(policy.delayMs));
+  assert.equal(state.funds.balance,String(policy.amountMist));
+  enrollmentProofs[label]={policyHash:session.policyHash,verifiedGuardians:status.guardiansVerified,ownerVerified:status.ownerVerified,
+    chainIdentifier,packageId:pkg,amountMist:String(policy.amountMist),digest:receipts[label],vaultId};
+  return vaultId;
+}
 let vault=await enroll('enroll');
 const call=(label,key,kind,round=0n,abort)=>send(label,key,
   vaultAction(pkg,key.toSuiAddress(),{kind,vault,round}),abort);
@@ -206,4 +246,4 @@ await checkReplay('cancel',active);
 await checkClosed('cancel',active,cancellationSharedVersion,owner,'cancel');
 assert.equal(await balance(destination),policy.amountMist);
 console.log('OMEGAVAULT_VAULT',JSON.stringify({chainIdentifier,pkg,consumed,cancelled:vault,destination,
-  receivedMist:String(policy.amountMist),replayChecks,closedChecks,signedSubmissionReceipts,receipts}));
+  receivedMist:String(policy.amountMist),replayChecks,closedChecks,signedSubmissionReceipts,enrollmentProofs,receipts}));

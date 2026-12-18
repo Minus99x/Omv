@@ -4,7 +4,7 @@ import {readVault} from './vault-state.mjs';
 
 // Mount once per wallet session. The host supplies trusted deployment details,
 // a read-only client and a review callback. No signing or submission here.
-export function mountVaultPanel(host,{packageId,account,client,review,chainIdentifier,onInvalidate}) {
+export function mountVaultPanel(host,{packageId,account,client,review,chainIdentifier,onInvalidate,prepareEnrollment}) {
   if (client.network !== 'localnet' || typeof review !== 'function')
     throw Error('Requires a disposable localnet wallet session');
   const root=host.shadowRoot ?? host.attachShadow({mode:'open'});
@@ -69,7 +69,7 @@ export function mountVaultPanel(host,{packageId,account,client,review,chainIdent
         {kind:f.kind,amountMist:BigInt(f.amountMist),destination:f.destination.trim(),
          guardians:f.guardians.trim().split(/\s+/),threshold:BigInt(f.threshold),
          delayMs:BigInt(f.days)*86400000n};
-      const tx=vaultAction(packageId,account,action);
+      const tx=f.kind==='enroll'&&prepareEnrollment?prepareEnrollment(action):vaultAction(packageId,account,action);
       const details=[
         'Action    '+f.kind,
         'Amount    '+(state?.funds.balance ?? action.amountMist)+' MIST',

@@ -2,10 +2,11 @@ import {mountVaultPanel} from './vault-panel.mjs';
 import {mountWalletConsent} from './wallet-consent.mjs';
 import {localSubmission,mountLocalSubmission} from './local-submission.mjs';
 import {showClosure} from './recovery-receipt.mjs';
+import {prepareSuiEnrollment} from './sui-enrollment-transaction.mjs';
 
 // Mount one panel for the explicitly connected disposable wallet account.
 // No auto-connect, auto-sign, auto-submit or RPC selection.
-export function mountLocalVaultWorkflow({panelHost,consentHost,submitHost,receiptHost,selection,packageId,client,chainIdentifier}){
+export function mountLocalVaultWorkflow({panelHost,consentHost,submitHost,receiptHost,selection,packageId,client,chainIdentifier,enrollmentSession}){
   if(new Set([panelHost,consentHost,submitHost,receiptHost]).size!==4||!chainIdentifier||client.network!=='localnet')
     throw Error('Separate hosts and disposable ledger required');
   let closeConsent,closeSubmission,revision=0;
@@ -17,6 +18,14 @@ export function mountLocalVaultWorkflow({panelHost,consentHost,submitHost,receip
   };
   const dispose=mountVaultPanel(panelHost,{packageId,account:selection.account.address,client,chainIdentifier,
     onInvalidate:clear,
+    ...(enrollmentSession?{prepareEnrollment(action){
+      const p=enrollmentSession.policy, selected=[...action.guardians].sort();
+      if(action.destination!==p.destination||action.threshold!==BigInt(p.threshold)||
+        action.delayMs!==BigInt(p.delayMs)||selected.length!==p.guardians.length||
+        selected.some((key,i)=>key!==p.guardians[i]))throw Error('Form differs from verified enrollment');
+      return prepareSuiEnrollment(enrollmentSession,{account:selection.account.address,chainIdentifier,
+        packageId,amountMist:action.amountMist,policyHash:enrollmentSession.policyHash});
+    }}:{}),
     review(review){
       const current=revision;
       closeConsent=mountWalletConsent(consentHost,selection,review,payload=>{

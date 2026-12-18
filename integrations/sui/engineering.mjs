@@ -44,7 +44,15 @@ function check() {
     const signedLabels=['publish','enroll','first','heartbeat','second','fresh','recover','reenroll','cancel'];
     if(!signedLabels.every(label=>proof.signedSubmissionReceipts?.[label]===proof.receipts[label]))
       return decide('repair-wallet-submission',false,'Missing verified local submission receipts');
-    return decide('verify-enrollment-to-wallet-ledger',true,'Recovery, cancellation, closed-object denials and explicit signed submission path confirmed');
+    for(const [label,vault] of [['enroll',proof.consumed],['reenroll',proof.cancelled]]){
+      const enrollment=proof.enrollmentProofs?.[label];
+      if(!enrollment || !/^[a-f0-9]{64}$/.test(enrollment.policyHash) || enrollment.verifiedGuardians!==2 ||
+        enrollment.ownerVerified!==true || enrollment.chainIdentifier!==proof.chainIdentifier ||
+        enrollment.packageId!==proof.pkg || enrollment.amountMist!==proof.receivedMist ||
+        enrollment.digest!==proof.receipts[label] || enrollment.vaultId!==vault)
+        return decide('repair-enrollment-proof-ledger',false,'Missing genesis-bound enrollment proof and vault receipt');
+    }
+    return decide('verify-enrollment-ui-and-wallet-provider',true,'Scoped enrollment proofs, recovery, cancellation, replay denial and signed submission confirmed');
   }
   const install = run('npm', ['ci','--ignore-scripts','--no-audit','--no-fund'], 180000);
   if (install.status !== 0) {

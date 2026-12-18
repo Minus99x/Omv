@@ -16,3 +16,19 @@ second trusted user gesture and sends exactly the signed bytes once. If broadcas
 or confirmation fails, check the displayed digest before attempting any new
 transaction. The workflow is only for disposable localnet trials. Actual third-party
 wallet compatibility and production routing remain unverified.
+
+## Genesis-bound enrollment
+
+The host creates a one-time session with createLocalSuiEnrollment in
+sui-enrollment-session.mjs (server/local Node proof service; shared with
+the multichain workspace). Its visible signed challenge binds the exact
+local ledger identifier, package, amount, destination, guardian set,
+quorum and delay. mountEnrollmentProof in enrollment-wallet.mjs renders
+a separate explicit personal-message signature gesture for each nominated
+key. Pass the verified session as enrollmentSession to mountLocalVaultWorkflow;
+the editable enrollment must exactly match the verified policy before preparing
+the transaction. The session is consumed at transaction preparation and a new
+session is required after cancellation or preparation failure. The direct native
+owner enrollment path still exists; participant proofs are application-level
+consent, not a new Move authorization gate. The chain continues to enforce
+guardian quorum, inactivity, destination and cancellation independently.

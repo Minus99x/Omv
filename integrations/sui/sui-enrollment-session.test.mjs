@@ -1,0 +1,45 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Ed25519Keypair} from '@mysten/sui/keypairs/ed25519';
+import {createLocalSuiEnrollment} from './sui-enrollment-session.mjs';
+import {prepareSuiEnrollment} from './sui-enrollment-transaction.mjs';
+import {approveEnrollmentProof} from './enrollment-wallet.mjs';
+
+const [owner,a,b,dest]=Array.from({length:4},()=>new Ed25519Keypair());
+const spec={origin:'https://example.org',chainIdentifier:'freshGenesis',packageId:'0x'+'a'.repeat(64),
+  amountMist:5000n,owner:owner.toSuiAddress(),destination:dest.toSuiAddress(),
+  guardians:[a.toSuiAddress(),b.toSuiAddress()],threshold:2,delayMs:1000n};
+const args=s=>({account:spec.owner,chainIdentifier:spec.chainIdentifier,packageId:spec.packageId,
+  amountMist:spec.amountMist,policyHash:s.policyHash});
+function selection(key,change){
+  const account={address:key.toSuiAddress(),chains:['sui:localnet'],features:['sui:signPersonalMessage']};
+  const wallet={accounts:[account],chains:account.chains,features:{
+    'sui:signPersonalMessage':{async signPersonalMessage({message,account:requested,chain}){
+      assert.equal(chain,'sui:localnet');assert.equal(requested,account);
+      const response=await key.signPersonalMessage(message);
+      return change?change(response,wallet):response;
+    }}
+  }};
+  return {wallet,account};
+}
+test('Sui scope binds genesis, deployment, amount, policy and all distinct keys to one unsigned enrollment',async()=>{
+  const s=createLocalSuiEnrollment(spec);
+  for(const change of [{chainIdentifier:'otherGenesis'},{packageId:'0x'+'b'.repeat(64)},{amountMist:1n},{threshold:1}])
+    assert.notEqual(createLocalSuiEnrollment({...spec,...change}).policyHash,s.policyHash);
+  assert.throws(()=>prepareSuiEnrollment(s,args(s)));
+  await assert.rejects(approveEnrollmentProof(selection(a,r=>({...r,bytes:'AA=='})),s));
+  await assert.rejects(approveEnrollmentProof(selection(a,(r,w)=>{w.accounts=[];return r;}),s));
+  for(const key of [a,b,owner]) await approveEnrollmentProof(selection(key),s);
+  assert.equal(s.status().guardiansVerified,2);
+  for(const change of [{chainIdentifier:'otherGenesis'},{packageId:'0x'+'b'.repeat(64)},{amountMist:1n},{account:a.toSuiAddress()}])
+    assert.throws(()=>prepareSuiEnrollment(s,{...args(s),...change}));
+  assert.equal(s.status().allKeysVerified,true);
+  const tx=prepareSuiEnrollment(s,args(s));
+  assert.equal(tx.getData().commands.at(-1).MoveCall.function,'enroll');
+  assert.throws(()=>prepareSuiEnrollment(s,args(s)));
+});
+test('cancel during wallet signature does not accept the proof',async()=>{
+  const s=createLocalSuiEnrollment(spec);
+  await assert.rejects(approveEnrollmentProof(selection(owner,r=>{s.cancel();return r;}),s),/rejected/);
+  assert.equal(s.status().ownerVerified,false);
+});
