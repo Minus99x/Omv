@@ -4,6 +4,13 @@
 # run in an offline namespace when available. All keys/state destroyed on exit.
 set -euo pipefail
 umask 077
+# Require actual kernel isolation before executing any native node command.
+[[ "$(awk -F: 'NR>2 {gsub(/ /,"",$1);print $1}' /proc/net/dev)" == lo ]]
+[[ "$(wc -l </proc/net/route)" == 1 ]]
+awk '$NF!="lo"{exit 1}' /proc/net/ipv6_route
+if [[ -d /sys/class/net ]];then [[ "$(ls /sys/class/net)" == lo ]];fi
+unset HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy
+export NO_PROXY=127.0.0.1,localhost
 if [[ $# != 2 ]]; then echo 'Usage: run-policy-disposable.sh /path/to/gaiad-v29.2.1-linux-amd64 /path/to/policy.wasm' >&2; exit 2; fi
 GAIAD=$(realpath "$1")
 WASM=$(realpath "$2")

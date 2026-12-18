@@ -47,3 +47,31 @@ This is a local native proof, not permission to deploy or an independent audit.
 Unsolicited external bank transfers to the contract are not included in the
 recorded deposit payout; only enrollment funds are in scope. Multi-denom
 enrollment, installed wallet UI and security qualification remain unimplemented.
+
+### Application-facing verified native client (2026-12-18)
+
+The shared multichain workspace exports the unsigned Cosmos policy adapter in
+`integrations/multichain/cosmos-policy.mjs`. It checks the exact isolated chain
+and first-block hash, original creator, absent migration admin, code checksum
+and downloaded Wasm bytes, complete enrolled policy, and confirmed native
+state and balance. Actions are role-, round-, delay- and quorum-aware; signing
+remains outside the adapter. The existing pinned CosmJS SDK performs Bech32
+validation using an explicit 90-character maximum (the default Infinity
+was rejected by the existing pinned @scure/base 2.5.1 on the first run).
+The direct @cosmjs/encoding 0.37.1 dependency is Apache-2.0, already present
+in the exact lock; @scure/base is MIT. Offline npm CI dry-run passed without
+changing dependency resolutions.
+
+Executed the changed client against isolated Gaia 29.2.1 with the exact
+previously verified Wasm SHA-256
+`10836104e1ac5ad64eac77f15651a797fa93341cc198e32448b560c4ac9e9025`.
+A separate fresh Rust 1.88.0 build produced a different checksum and was
+not executed; byte-for-byte build reproducibility is not established.
+The existing contract was unchanged. The disposable runner requires
+kernel-level loopback-only isolation, with proxy variables removed.
+Retained evidence: `gaia-verified-client-evidence-20261218.json` (12 successful
+native receipts, nine native denials, signed replay rejected, 1,000,000
+stake received by the enrolled destination, separate cancellation, and
+wrong ledger, code and policy rejection). This establishes the isolated
+native stake/client path, not external wallet UI, public deployment,
+or arbitrary Cosmos-chain portability.
