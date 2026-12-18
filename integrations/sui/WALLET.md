@@ -164,3 +164,23 @@ signature. A receipt confirms what happened at execution, not the coin's
 present ownership or balance. The browser-ledger test reloads the application,
 verifies both closures, rejects a wrong vault and a non-closure transaction,
 and verifies there are no additional execution calls or wallet signatures.
+
+### Independent application-session guardian key proof exchange
+
+The local application can export one guardian's exact existing enrollment
+challenge and import that guardian's signed response. A separate application
+tab can review the full canonical policy and request the connected wallet's
+personal-message signature without having the owner's session or keys. The
+review enforces origin, genesis, deployment, account, role, full policy hash,
+and expiration; the initiating session checks the original challenge nonce,
+SDK signature, and one-use consumption. No transaction, recovery approval,
+or service-side custody is introduced. The owner still signs the native
+enrollment transaction and the Move policy remains authoritative.
+
+The new regression tests use the existing Sui SDK 3.1.1 (Apache-2.0) and
+Wallet Standard 0.23.0 (Apache-2.0) with no dependency changes. The browser
+ledger acceptance requires a separate application tab to sign the third
+guardian proof, reject tampering and a repeat import, and then actually
+enroll and recover using the already-tested native policy. This verifies
+the isolated loopback context only; cross-device/public deployment,
+independent wallet compatibility and durable remote messaging are not claimed.

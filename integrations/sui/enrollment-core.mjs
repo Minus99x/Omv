@@ -37,7 +37,7 @@ export function requestProofCore({origin,chain,network,canonical,policyHash,poli
   }});
 }
 
-export function prepareEnrollmentCore({origin,chain,network,owner,destination,guardians,threshold,delayMs,scope}, {normalize,requestProof,validateParticipants}) {
+export function canonicalEnrollmentPolicy({chain,network,owner,destination,guardians,threshold,delayMs,scope},{normalize,validateParticipants}) {
   if (!Array.isArray(guardians) || !Number.isSafeInteger(threshold) ||
       threshold<1 || threshold>guardians.length || typeof delayMs!=='bigint' ||
       delayMs<1n || delayMs>=2n**64n) throw Error('Invalid quorum or inactivity period');
@@ -49,9 +49,15 @@ export function prepareEnrollmentCore({origin,chain,network,owner,destination,gu
   validateParticipants?.({actor,target,members});
   if(scope!==undefined && (scope===null||Array.isArray(scope)||typeof scope!=='object'||
       Object.values(scope).some(v=>typeof v!=='string'))) throw Error('Invalid enrollment scope');
-  const policy=Object.freeze({version:1,chain,network,owner:actor,destination:target,
+  return Object.freeze({version:1,chain,network,owner:actor,destination:target,
     guardians:Object.freeze(members.sort()),threshold,delayMs:delayMs.toString(),
     ...(scope===undefined?{}:{scope:Object.freeze({...scope})})});
+}
+
+export function prepareEnrollmentCore(input,{normalize,requestProof,validateParticipants}) {
+  const {origin,chain,network}=input;
+  const policy=canonicalEnrollmentPolicy(input,{normalize,validateParticipants});
+  const {owner:actor,guardians:members}=policy;
   const policyHash=hashPolicy(JSON.stringify(policy));
   const challenges=new Map([actor,...members].map(address=>[address,requestProof({origin,chain,network,address,policyHash,policy})]));
   const expires=Math.min(...[...challenges.values()].map(c=>c.expires));

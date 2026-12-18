@@ -26,11 +26,11 @@ function check() {
     const labels=['enroll','cancel','recoverEnroll','priorApproval','heartbeat','approve1','approve2','recover'];
     if(proof.sha!==(process.env.GITHUB_SHA||'local')||proof.receivedMist!=='1000000'||
       !proof.chainIdentifier||!proof.packageId||proof.enrolled===proof.recovery||
-      proof.provider!=='installed-disposable-wallet-standard-extension'||proof.extensionConsent!==true||proof.declinedProof!==true||proof.declinedTransaction!==true||proof.disconnectInvalidatedSignature!==true||proof.standaloneHost!==true||proof.crossOriginDenied!==true||proof.readOnlyStatus!==true||proof.historicalReceiptAfterReload!==true||proof.historicalWrongVaultRejected!==true||proof.historicalNonClosureRejected!==true||!proof.historicalVaultVersion||!proof.historicalCoinVersion||proof.guardianCount!==3||proof.threshold!==2||!proof.nonApprovingGuardian||proof.heartbeatReset!==true||proof.recoveryEnrolledByBrowser!==true||!(proof.rpcCalls>0)||
+      proof.provider!=='installed-disposable-wallet-standard-extension'||proof.extensionConsent!==true||proof.declinedProof!==true||proof.declinedTransaction!==true||proof.disconnectInvalidatedSignature!==true||proof.standaloneHost!==true||proof.crossOriginDenied!==true||proof.readOnlyStatus!==true||proof.historicalReceiptAfterReload!==true||proof.historicalWrongVaultRejected!==true||proof.historicalNonClosureRejected!==true||!proof.historicalVaultVersion||!proof.historicalCoinVersion||proof.guardianCount!==3||proof.threshold!==2||!proof.nonApprovingGuardian||proof.heartbeatReset!==true||proof.recoveryEnrolledByBrowser!==true||proof.independentGuardianProofExchange!==true||proof.exchangeTamperRejected!==true||proof.exchangeReplayRejected!==true||!(proof.rpcCalls>0)||
       !labels.every(label=>typeof proof.receipts?.[label]==='string'&&proof.receipts[label].length>30)||
       new Set(labels.map(label=>proof.receipts[label])).size!==labels.length)
       return decide('repair-browser-ledger',false,'Browser evidence missing or mismatched');
-    return decide('verify-third-party-wallet-provider',true,'Installed disposable Wallet Standard extension, native 2-of-3 recovery, read-only status and historical receipts after reload confirmed; independent third-party wallet remains unverified');
+    return decide('verify-third-party-wallet-provider',true,'Installed disposable Wallet Standard extension, independent application-session guardian proof exchange, native 2-of-3 recovery and historical receipts confirmed; independent third-party wallet remains unverified');
   }
   if (process.argv[2] === '--browser') {
     const result=run(process.execPath,['recovery-app-check.cjs'],120000);

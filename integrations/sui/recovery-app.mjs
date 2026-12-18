@@ -5,6 +5,7 @@ import {mountEnrollmentProof} from './enrollment-wallet.mjs';
 import {mountLocalVaultWorkflow} from './local-workflow.mjs';
 import {localAccounts} from './local-wallet.mjs';
 import {readHistoricalClosure,renderClosure} from './recovery-receipt.mjs';
+import {mountEnrollmentExchange} from './enrollment-exchange-ui.mjs';
 
 const connect='standard:connect',events='standard:events';
 const capable=wallet=>wallet.chains.includes(chain)&&
@@ -36,7 +37,7 @@ export async function mountRecoveryApp(host,{client,packageId,chainIdentifier,re
     <label>Inactivity unit<select name="delayUnit"><option value="days">Days</option><option value="seconds">Seconds (localnet)</option></select></label>
     <button type="submit">Start owner and guardian proofs</button></form>
     <button type="button" id="reset">Discard enrollment</button><output id="progress" role="status"></output><div id="proof"></div>
-  </section><section><h3>Vault transaction</h3><button type="button" id="existing">Open existing vault actions</button>
+  </section><section id="exchange"></section><section><h3>Vault transaction</h3><button type="button" id="existing">Open existing vault actions</button>
     <button type="button" id="enroll">Prepare verified enrollment</button><output id="workflow-status"></output>
     <div id="panel"></div><div id="consent"></div><div id="submit"></div><div id="receipt"></div></section>
   <section><h3>Verify a completed vault transaction</h3><form id="historical-receipt">
@@ -46,6 +47,8 @@ export async function mountRecoveryApp(host,{client,packageId,chainIdentifier,re
   </form><div id="historical-result" role="status"></div></section>`;
   const $=id=>root.getElementById(id),listeners=new Map(),unsubscribers=[];
   let selected,session,disposeProof,disposeWorkflow,disposed=false,revision=0;
+  const exchange=mountEnrollmentExchange($('exchange'),{scope:{origin:location.origin,chainIdentifier,packageId},
+    getSession:()=>session,getSelection:()=>connected()?selected:undefined,onVerified:()=>showProgress()});
   let historicalRevision=0;
   $('historical-receipt').oninput=()=>{historicalRevision++;$('historical-result').replaceChildren();};
   $('historical-receipt').onsubmit=async e=>{
@@ -62,12 +65,13 @@ export async function mountRecoveryApp(host,{client,packageId,chainIdentifier,re
   };
   const clearWorkflow=()=>{disposeWorkflow?.();disposeWorkflow=undefined;$('workflow-status').textContent='';};
   const clearProof=()=>{disposeProof?.();disposeProof=undefined;};
-  const clearSelection=()=>{revision++;clearWorkflow();clearProof();selected=undefined;$('selected').textContent='No account selected.';$('disconnect').hidden=true;};
-  const connected=()=>selected&&localAccounts([selected.wallet]).some(row=>row.account===selected.account);
+  const clearSelection=()=>{revision++;clearWorkflow();clearProof();selected=undefined;exchange.reset();$('selected').textContent='No account selected.';$('disconnect').hidden=true;};
+  function connected(){return selected&&localAccounts([selected.wallet]).some(row=>row.account===selected.account);}
   function showProgress(){
     const p=session?.status();
     $('progress').textContent=p?`Owner: ${p.ownerVerified?'verified':'pending'} · Guardians: ${p.guardiansVerified}/${session.policy.guardians.length} · ${p.active?'Active':'Closed or expired'}`:'No enrollment session.';
     $('enroll').disabled=!p?.allKeysVerified||!connected()||selected.account.address!==session.policy.owner;
+    exchange.refresh();
   }
   function updateProof(){
     clearProof();showProgress();
@@ -100,7 +104,7 @@ export async function mountRecoveryApp(host,{client,packageId,chainIdentifier,re
     if(!wallets.length)$('providers').textContent='No eligible localnet Wallet Standard provider detected.';
     showProgress();
   }
-  function discard(){clearWorkflow();clearProof();session?.cancel();session=undefined;showProgress();}
+  function discard(){clearWorkflow();clearProof();session?.cancel();session=undefined;exchange.reset();showProgress();}
   $('disconnect').onclick=async e=>{
     if(!e.isTrusted||!selected)return;
     const wallet=selected.wallet;
@@ -140,6 +144,6 @@ export async function mountRecoveryApp(host,{client,packageId,chainIdentifier,re
   $('enroll').onclick=e=>{if(e.isTrusted)openWorkflow(true);};
   for(const event of ['register','unregister'])unsubscribers.push(registry.on(event,refresh));
   refresh();
-  const expiryTimer=setInterval(()=>{if(session&&!session.status().active){clearProof();showProgress();}},1000);
-  return ()=>{disposed=true;clearInterval(expiryTimer);discard();clearSelection();for(const off of listeners.values())off();for(const off of unsubscribers)off();root.replaceChildren();};
+  const expiryTimer=setInterval(()=>{if(session&&!session.status().active){clearProof();showProgress();}exchange.refresh();},1000);
+  return ()=>{disposed=true;clearInterval(expiryTimer);discard();clearSelection();exchange.dispose();for(const off of listeners.values())off();for(const off of unsubscribers)off();root.replaceChildren();};
 }

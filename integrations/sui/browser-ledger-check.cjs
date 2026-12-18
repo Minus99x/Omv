@@ -63,9 +63,9 @@ const {setTimeout:sleep}=require('node:timers/promises');
       await decision.click({timeout:15000});
       await closed;
     }
-    const select=async(name,address)=>{
-      const row=p.getByRole('button',{name:name+' · '+address,exact:true});
-      if(!await row.count())await p.getByRole('button',{name:'Connect '+name,exact:true}).click();
+    const select=async(name,address,page=p)=>{
+      const row=page.getByRole('button',{name:name+' · '+address,exact:true});
+      if(!await row.count())await page.getByRole('button',{name:'Connect '+name,exact:true}).click();
       await row.click();
     };
     const panel=p.locator('#panel');
@@ -104,8 +104,45 @@ const {setTimeout:sleep}=require('node:timers/promises');
       await consent(proof);await p.getByText('Owner: verified · Guardians: 0/3 · Active').waitFor();
       await select('Guardian one',g1);await consent(proof);await p.getByText('Owner: verified · Guardians: 1/3 · Active').waitFor();
       await select('Guardian two',g2);await consent(proof);await p.getByText('Owner: verified · Guardians: 2/3 · Active').waitFor();
-      await select('Guardian three',g3);await consent(proof);await p.getByText('Owner: verified · Guardians: 3/3 · Active').waitFor();
-      await select('Owner wallet',owner);
+      if(label==='recoverEnroll'){
+        // Independent application/tab session has no owner context or enrollment
+        // state. Only the exact exported challenge crosses the boundary.
+        await select('Owner wallet',owner);
+        await p.getByLabel('Guardian challenge address').fill(g3);
+        await p.getByRole('button',{name:'Export guardian challenge'}).click();
+        const challenge=await p.getByLabel('Challenge to share').inputValue();
+        assert(challenge.includes(g3));
+        const before=rpcCalls.filter(v=>v.endsWith('/ExecuteTransaction')).length;
+        const q=await browser.newPage();
+        try{
+          await q.goto(host.origin);
+          await q.getByRole('button',{name:'Connect Guardian three',exact:true}).waitFor({timeout:20000});
+          await select('Guardian three',g3,q);
+          await q.getByText('No enrollment session.',{exact:true}).waitFor();
+          await q.getByLabel('Received challenge').fill(challenge.replace('1000000','1000001'));
+          await q.getByRole('button',{name:'Review received challenge'}).click();
+          await q.getByText('Challenge rejected. Check scope, policy, account and expiration.').waitFor();
+          assert(await q.getByRole('button',{name:'Sign received key proof'}).isDisabled());
+          await q.getByLabel('Received challenge').fill(challenge);
+          await q.getByRole('button',{name:'Review received challenge'}).click();
+          assert.equal(await q.locator('#exchange-details').textContent(),challenge);
+          await consent(q.getByRole('button',{name:'Sign received key proof'}));
+          await q.getByText('Signed response ready to return. No transaction sent.').waitFor();
+          const response=await q.getByLabel('Signed response to return').inputValue();
+          assert.equal(JSON.parse(response).message,challenge);
+          await p.getByLabel('Guardian signed response').fill(response);
+          await p.getByRole('button',{name:'Import guardian proof'}).click();
+          await p.getByText('Guardian proof imported. No transaction sent.').waitFor();
+          await p.getByText('Owner: verified · Guardians: 3/3 · Active').waitFor();
+          await p.getByLabel('Guardian signed response').fill(response);
+          await p.getByRole('button',{name:'Import guardian proof'}).click();
+          await p.getByText('Guardian proof rejected. Check the originating session, participant and expiration.').waitFor();
+          assert.equal(rpcCalls.filter(v=>v.endsWith('/ExecuteTransaction')).length,before);
+        }finally{await q.close();}
+      }else{
+        await select('Guardian three',g3);await consent(proof);await p.getByText('Owner: verified · Guardians: 3/3 · Active').waitFor();
+        await select('Owner wallet',owner);
+      }
       await p.getByRole('button',{name:'Prepare verified enrollment'}).click();
       const id=shared(await reviewAndSend(label));
       const state=await readVault(client,packageId,id);
@@ -198,6 +235,6 @@ const {setTimeout:sleep}=require('node:timers/promises');
     assert.equal(new Set(Object.values(receipts)).size,8);
     await p.close();
     console.log('OMEGAVAULT_BROWSER_LEDGER '+JSON.stringify({sha:process.env.GITHUB_SHA,chainIdentifier,packageId,
-      enrolled,recovery,heartbeatReset:true,recoveryEnrolledByBrowser:true,receivedMist:'1000000',readOnlyStatus:true,historicalReceiptAfterReload:true,historicalWrongVaultRejected:true,historicalNonClosureRejected:true,historicalVaultVersion:historic.vaultVersion,historicalCoinVersion:historic.coinVersion,guardianCount:3,threshold:2,nonApprovingGuardian:g3,receipts,provider:'installed-disposable-wallet-standard-extension',extensionConsent:true,declinedProof:true,declinedTransaction:true,disconnectInvalidatedSignature:true,standaloneHost:true,crossOriginDenied:true,rpcCalls:rpcCalls.length}));
+      enrolled,recovery,heartbeatReset:true,recoveryEnrolledByBrowser:true,independentGuardianProofExchange:true,exchangeTamperRejected:true,exchangeReplayRejected:true,receivedMist:'1000000',readOnlyStatus:true,historicalReceiptAfterReload:true,historicalWrongVaultRejected:true,historicalNonClosureRejected:true,historicalVaultVersion:historic.vaultVersion,historicalCoinVersion:historic.coinVersion,guardianCount:3,threshold:2,nonApprovingGuardian:g3,receipts,provider:'installed-disposable-wallet-standard-extension',extensionConsent:true,declinedProof:true,declinedTransaction:true,disconnectInvalidatedSignature:true,standaloneHost:true,crossOriginDenied:true,rpcCalls:rpcCalls.length}));
   }finally{await browser?.close();extension?.dispose();await host.close()}
 })().catch(error=>{console.error(error.stack);process.exitCode=1});
