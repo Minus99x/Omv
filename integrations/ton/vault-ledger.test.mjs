@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomBytes} from 'node:crypto';
-import {Blockchain} from '@ton/sandbox';
+import {Blockchain,createShardAccount} from '@ton/sandbox';
 import {WalletContractV4} from '@ton/ton';
 import {keyPairFromSeed} from '@ton/crypto';
 import {beginCell,Dictionary,internal,toNano,SendMode,contractAddress} from '@ton/core';
 import {reviewVault} from './vault-intent.mjs';
+import {openVerifiedTonSandboxVault} from '../multichain/ton-policy.mjs';
 import {OmegaVault,compileVault,initialData,storeEnroll,storeHeartbeat,storeApprove,storeRecover,storeCancel} from './tolk-vault.mjs';
 
 const value=toNano('1'), gas=toNano('0.05'), delay=100n;
@@ -59,9 +60,8 @@ test('TON native vault: signed enrollment, inactivity and quorum reset, fixed pa
     return r;
   }
   async function accept(label,vault,actor,kind,round,deploy=false){
-    const review=await reviewVault(vault);
-    const reviewed=kind==='Enroll'?review.enrollment(actor.address):review.next({actor:actor.address,kind,
-      status:await chain.openContract(vault).getStatus(),now:BigInt(chain.now)});
+    const verified=await openVerifiedTonSandboxVault({chain,vault});
+    const reviewed=await verified.prepare({actor:actor.address,kind});
     const result=await submit(vault,actor,kind,round,deploy,undefined,undefined,reviewed);
     const tx=at(result,vault.address);assert(success(tx),label+' failed');
     evidence.receipts[label]=hash(tx);
@@ -97,6 +97,10 @@ test('TON native vault: signed enrollment, inactivity and quorum reset, fixed pa
   await deny('non-owner enrollment',contract,outsider,'Enroll',0n,true);
   await deny('insufficient enrollment',contract,owner,'Enroll',0n,true,value);
   await accept('enroll',contract,owner,'Enroll',0n,true);
+  let verified=await openVerifiedTonSandboxVault({chain,vault:contract});
+  assert.equal((await verified.snapshot()).phase,1n);
+  await assert.rejects(openVerifiedTonSandboxVault({chain:{},vault:contract}),/Isolated/);
+  await assert.rejects(verified.prepare({actor:owner.address,kind:'Enroll'}),/unenrolled/);
   let state=await vault.getStatus();
   assert.equal(state.phase,1n);assert.equal(state.round,1n);assert.equal(state.eligibleAt,BigInt(chain.now)+delay);
   assert(state.owner.equals(owner.address)&&state.destination.equals(recipient.address));
@@ -104,22 +108,26 @@ test('TON native vault: signed enrollment, inactivity and quorum reset, fixed pa
   await deny('unknown opcode',contract,owner,'Heartbeat',1n,false,undefined,beginCell().storeUint(0x4f5600ff,32).storeUint(1n,64).endCell());
   await deny('non-guardian approval',contract,outsider,'Approve',1n);
   await accept('first approval',contract,g1,'Approve',1n);
+  assert.deepEqual((await verified.snapshot()).approvals,[g1.address.toRawString()]);
+  await assert.rejects(verified.prepare({actor:g1.address,kind:'Approve'}),/already approved/);
   await deny('duplicate guardian',contract,g1,'Approve',1n);
   await accept('second approval',contract,g2,'Approve',1n);
   assert.throws(()=>review.next({actor:g1.address,kind:'Recover',status:state,now:BigInt(chain.now)}),/not eligible/);
   assert.throws(()=>review.next({actor:outsider.address,kind:'Approve',status:state,now:BigInt(chain.now)}),/Wrong wallet role/);
   assert.throws(()=>review.next({actor:g1.address,kind:'Approve',status:{...state,destination:outsider.address},now:BigInt(chain.now)}),/Exact active vault state/);
+  await assert.rejects(verified.prepare({actor:g1.address,kind:'Recover'}),/not eligible/);
   await deny('premature recovery with quorum',contract,g1,'Recover',1n);
   chain.now+=90;
   await deny('non-owner heartbeat',contract,g1,'Heartbeat',1n);
   await accept('heartbeat',contract,owner,'Heartbeat',1n);
   state=await vault.getStatus();
-  assert.equal(state.round,2n);assert.equal(state.approvals,0n);assert.equal(state.eligibleAt,BigInt(chain.now)+delay);
+  assert.equal(state.round,2n);assert.deepEqual((await verified.snapshot()).approvals,[]);assert.equal(state.approvals,0n);assert.equal(state.eligibleAt,BigInt(chain.now)+delay);
   chain.now+=100;
   await deny('stale approval',contract,g1,'Approve',1n);
   await deny('stale heartbeat',contract,owner,'Heartbeat',1n);
   await deny('old round recovery',contract,g1,'Recover',1n);
   await accept('fresh first',contract,g1,'Approve',2n);
+  await assert.rejects(verified.prepare({actor:g1.address,kind:'Recover'}),/not eligible/);
   await deny('single guardian after inactivity',contract,g1,'Recover',2n);
   await accept('fresh second',contract,g3,'Approve',2n);
   await deny('unauthorized recovery caller',contract,outsider,'Recover',2n);
@@ -129,6 +137,9 @@ test('TON native vault: signed enrollment, inactivity and quorum reset, fixed pa
   const delta=(await balance(recipient.address))-initial;
   assert(delta>0n&&delta<=value);
   assert.equal((await vault.getStatus()).phase,2n);
+  verified=await openVerifiedTonSandboxVault({chain,vault:contract});
+  assert.equal((await verified.snapshot()).phase,2n);
+  await assert.rejects(verified.prepare({actor:g1.address,kind:'Recover'}),/not active/);
   await deny('recovery replay',contract,g1,'Recover',2n);
   await deny('closed reenrollment',contract,owner,'Enroll',0n);
   const other=await build(), cancelled=chain.openContract(other);
@@ -141,10 +152,31 @@ test('TON native vault: signed enrollment, inactivity and quorum reset, fixed pa
   const returned=cancellation.transactions.find(t=>t.inMessage?.info.type==='internal'&&t.inMessage.info.src.equals(other.address)&&t.inMessage.info.dest.equals(owner.address));
   assert(success(returned));assert.equal(returned.inMessage.info.value.coins,value);
   assert.equal((await cancelled.getStatus()).phase,3n);
+  const reopened=await openVerifiedTonSandboxVault({chain,vault:other});
+  assert.equal((await reopened.snapshot()).phase,3n);
+  await assert.rejects(reopened.prepare({actor:g1.address,kind:'Recover'}),/not active/);
   await deny('cancel replay',other,owner,'Cancel',1n);
   await deny('cancelled recovery',other,g1,'Recover',1n);
   assert.equal(await balance(recipient.address),initial+delta);
-  console.log('OMEGAVAULT_TON '+JSON.stringify({engine:'TVM sandbox',compiler:'Tolk '+version,codeHash,vault:contract.address.toRawString(),
+  console.log('OMEGAVAULT_TON '+JSON.stringify({engine:'TVM sandbox',verifiedNativeSnapshot:true,compiler:'Tolk '+version,codeHash,vault:contract.address.toRawString(),
     cancelledVault:other.address.toRawString(),recipient:recipient.address.toRawString(),principalNano:value.toString(),
     recipientDeltaNano:delta.toString(),deliveryHash:hash(delivered),returnHash:hash(returned),...evidence}));
+});
+
+
+// Deliberately corrupted *separate* emulator account fixtures test the reader,
+// not native contract execution. They do not increase the receipt counts.
+test('TON verified reader fails closed on noncanonical code and policy',async()=>{
+  const chain=await Blockchain.create();chain.now=1700000000;
+  const [owner,recipient,guardian]=await Promise.all(['verify-owner','verify-recipient','verify-guardian'].map(name=>chain.treasury(name)));
+  const guardians=Dictionary.empty(Dictionary.Keys.Address(),Dictionary.Values.Bool());
+  guardians.set(guardian.address,true);
+  const contract=await OmegaVault.fromInit(owner.address,recipient.address,guardians,1n,100n,value,1n);
+  const verified=await openVerifiedTonSandboxVault({chain,vault:contract});
+  await chain.setShardAccount(contract.address,createShardAccount({address:contract.address,code:beginCell().storeUint(0,1).endCell(),
+    data:contract.init.data,balance:value}));
+  await assert.rejects(verified.snapshot(),/Canonical deployed code required/);
+  const wrong=initialData(owner.address,recipient.address,guardians,1n,101n,value,1n);
+  await chain.setShardAccount(contract.address,createShardAccount({address:contract.address,code:contract.init.code,data:wrong,balance:value}));
+  await assert.rejects(verified.snapshot(),/Canonical enrolled policy required/);
 });

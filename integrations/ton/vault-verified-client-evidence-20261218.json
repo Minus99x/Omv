@@ -1,0 +1,120 @@
+{
+  "engine": "TVM sandbox",
+  "verifiedNativeSnapshot": true,
+  "compiler": "Tolk 1.5.0",
+  "codeHash": "ca1a2317a128a4ae3db20e4867a89e5ed45a1d3173bc4f8928a7e0c4b81a90cb",
+  "vault": "0:ffe88b1afd007563e45103eef1dd0395ce3453b42cd394fd0b1842c4078e252a",
+  "cancelledVault": "0:16dd50c260d54a66b5d4c816f7941a8c37da2bc4d85da1119b8c5bf9cea794a0",
+  "recipient": "0:6a26e0f991840d1c9e60101868ac5acfbb38b83b9073251d6c9df111c0760a16",
+  "principalNano": "1000000000",
+  "recipientDeltaNano": "999979387",
+  "deliveryHash": "ec0ac4a4e4e69b2a9bd88287e939ad52bd86f48130602ebc5bf9db3f6a15b20b",
+  "returnHash": "0707e2aade600aa75f4f83cd402e7112eb183fbac7cb0eedfb84f0d81f2e446e",
+  "denials": {
+    "invalid destination": {
+      "hash": "c2fc021ea1c1d7b4ae620a95aa549a7ca85adc45759603c6e0501cf1ed33aa6e",
+      "exitCode": 410
+    },
+    "owner as guardian": {
+      "hash": "bdd1ac6c5047c468e628f556ed645ac061b915a673e3763df82da8d2df7f9060",
+      "exitCode": 411
+    },
+    "zero quorum": {
+      "hash": "1d74960302b1492c3340123f844183729583aff8e1291b2488df7affd4ead2ef",
+      "exitCode": 412
+    },
+    "excess quorum": {
+      "hash": "fce9d64965ea1422e14137415c9079dc14e9e5d33d8ee3241003aebf7632d4c7",
+      "exitCode": 412
+    },
+    "invalid delay": {
+      "hash": "c3cffbb408f81918461ba767e0cb3374ae3bccba539894bb82b8287fc84547f5",
+      "exitCode": 413
+    },
+    "noncanonical initial state": {
+      "hash": "a0cc7cbb60525aa5405b938a27fb0887a02501924a2b6ffeb8a45cb1fe067860",
+      "exitCode": 414
+    },
+    "non-owner enrollment": {
+      "hash": "7854914eb7b20c24ed8fdbbdaaf9ba9db7fd06076f7b3ccb0da9751ef8b6f3b2",
+      "exitCode": 401
+    },
+    "insufficient enrollment": {
+      "hash": "c824b47dc4304ca41718fd0501363504c7b69e7565e290f62cc6e26430aa7bcd",
+      "exitCode": 402
+    },
+    "unknown opcode": {
+      "hash": "eeab8a442d5f74acd13e94dad62f6a540c44c4fb11f2c483d05972d744eab10e",
+      "exitCode": 415
+    },
+    "non-guardian approval": {
+      "hash": "b09564cfe7c672d5477d70921805e3674ee397badeb05f7c4ef9fccc45614017",
+      "exitCode": 405
+    },
+    "duplicate guardian": {
+      "hash": "5ac21ad2c51ad58180932a39af6deb7e61b65f5d86509fd84b9ea9059e3883c8",
+      "exitCode": 406
+    },
+    "premature recovery with quorum": {
+      "hash": "68ce9af018417df402bf72551177f29a28176b019ae1d5afd6e0f154c992ed5e",
+      "exitCode": 407
+    },
+    "non-owner heartbeat": {
+      "hash": "23d4ba2aad529ae76ab9bcca9b2844e8c6a59bd5be5d99ad0c214dce91479b84",
+      "exitCode": 404
+    },
+    "stale approval": {
+      "hash": "d6a8db82bc8f76b950383c5c4b4e3bef0813b3ead2f4a3422e51366d00ce708a",
+      "exitCode": 403
+    },
+    "stale heartbeat": {
+      "hash": "1a1958bca5b12c26a890163e2e961532aa7398d940016e0831a489b3a9802f96",
+      "exitCode": 403
+    },
+    "old round recovery": {
+      "hash": "b051e9c547d61041b72f0794719c5901f1b050effa1b21bf0a568670562322c2",
+      "exitCode": 403
+    },
+    "single guardian after inactivity": {
+      "hash": "4d9a6aa64618a04c08d34bf24f5f0125e300ac7c1ba7b04bf32afca319f86ea1",
+      "exitCode": 408
+    },
+    "unauthorized recovery caller": {
+      "hash": "51e7915eaffea30b3d14c256490d7c2174daa0b79c805063c9161ca82cc8388f",
+      "exitCode": 405
+    },
+    "recovery replay": {
+      "hash": "e99f3cb5bf3ce4a52bcaf69cd67b9cee2666eaae8f4f4aee51deb738a1be80c1",
+      "exitCode": 403
+    },
+    "closed reenrollment": {
+      "hash": "10d618683e9d4d38df3be2ad8a90fde80790c6ed5ff784c9d815c24fa2286454",
+      "exitCode": 401
+    },
+    "guardian cancellation": {
+      "hash": "dd9021b5411f8946987fb8ef4029d2d83f79e782fb24b7daeb019352169faf00",
+      "exitCode": 404
+    },
+    "cancel replay": {
+      "hash": "bb9872bb964529a9b8d9947a4a6509b11af32c8ff66d8aff4fdd7f20af62ca7c",
+      "exitCode": 403
+    },
+    "cancelled recovery": {
+      "hash": "79107c64e9b1116308412f64470d0d8fcb75209de6c444a145a26bd914ea9c00",
+      "exitCode": 403
+    }
+  },
+  "receipts": {
+    "enroll": "a3341aa24695c78505c14090aa455f44bcf4b8f844ae6bd9fb4b4e859613cb52",
+    "first approval": "eba230a2500dda0c486a5be657bc4eb28d00cdaca6e3703a317ab7787266e907",
+    "second approval": "21c61d75c84fb99e2abb13d709920279b620b971c7c84c5e63eac3f65dba18a9",
+    "heartbeat": "a4709ef24b59d6e0d3b87cdc2111e03ad310979a82967bc332f9d65bea43413f",
+    "fresh first": "b1a9f82a1bceeabb44d493f8964423745bf36c111c99574716a4e217cf3c3066",
+    "fresh second": "989005386846d90127a8053a900fb9e1024fb0f21c9739e82c5e4fd8d991cee1",
+    "recover": "10173a39e3309581e2dbec427802af381e32c2cd623cf3f85032593c8a75f8b4",
+    "second vault enrollment": "2675b89a55f0c19e84e15ed78ff510e48753e15fc07d0d56fa2308a125cbc828",
+    "cancel first approval": "7e0c61b6d6a90cb1c34ff9e4820d642f7b88f5ccc3501e5b79cee85a88bda51b",
+    "cancel second approval": "57f49f831cf4303c4ce344416bcbd37de2c6732febe4f72dd9b9361d0de4dc8a",
+    "owner cancellation": "afcba816bbe0368f6c50f93fdd061df214dc5d36c710087ee9ee18385daf931a"
+  }
+}

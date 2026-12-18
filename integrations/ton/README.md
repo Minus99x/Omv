@@ -131,3 +131,28 @@ wallet role, wrong reported destination and premature recovery at the
 review layer. Exact new native receipts are retained in
 `vault-intent-evidence-20261217.json`. Prior compiler migration evidence
 remains intact. No new dependencies or production deployment.
+
+### Verified native sandbox account reader (2026-12-18)
+
+The shared `integrations/multichain/ton-policy.mjs` entry now exposes
+`openVerifiedTonSandboxVault`. It requires an explicit native Sandbox
+instance and canonical StateInit; for an active account it compares actual
+code and complete immutable storage configuration, reads the real approval
+dictionary and contract getter, checks transaction identity, native balance,
+and sandbox time, rejects duplicate approvals, and prepares unsigned
+role- and round-bound messages. It reopens both recovery and cancellation
+terminal accounts without relying on the previous client session. The
+original program and compiled code hash are unchanged.
+No new dependencies: TON Core 0.63.1, Sandbox 0.45.0 and Tolk 1.5.0
+retain their pinned MIT-licensed packages. The separate SDK audit blocker
+described above remains; no production wallet release is claimed.
+
+`npm run test:vault` passed two tests: 11 successful actual signed TVM
+lifecycle operations, 23 native denials, exact 1,000,000,000 nanotons
+delivered and 999,979,387 net recipient increase; separate read-only
+client corruption fixtures reject noncanonical code and configuration,
+not counted as chain transactions. The retained native receipts are
+`vault-verified-client-evidence-20261218.json`. This remains isolated
+emulator execution (not validator consensus), and the shared API deliberately
+does not pretend to verify arbitrary public RPC, TON Connect wallet
+transport, storage rent, or asynchronous network delivery.
