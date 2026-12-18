@@ -60,3 +60,18 @@ after replay. See multiasset-evidence-20261218.json (recovery ID
 3891b19a2b9ec7bf56455180877fd2cb6a6b9754f303fb51371a64662091fcb8).
 This adds verified multiasset VM/emulator coverage, not a full Cardano node
 receipt. The native node and enrollment identity limitation above remain.
+
+The reusable unsigned Lucid application client `client.mjs` now constructs
+owner-signed enrollment (explicit signer), heartbeat, guardian recovery, and
+cancellation builders with exact vault datum/UTxO address and locked Value.
+It fails closed on mismatched vault configuration, non-key addresses,
+duplicate guardians, insufficient quorum and invalid time bounds. This
+client review path currently uses enterprise owner and rescue addresses;
+the native contract supports a wider rescue address shape. All successful
+lifecycle operations in both ADA-only and newly minted multiasset variants
+now use this client; raw builders still exercise actual Plutus denials.
+Both variants passed, including a mismatched-destination datum rejection at
+the client layer. See client-ada-evidence-20261218.json and
+client-multiasset-evidence-20261218.json. The client neither signs nor submits
+and does not prove enrollment provenance of unrelated outputs. Native
+validator and wallet connection remain pending.

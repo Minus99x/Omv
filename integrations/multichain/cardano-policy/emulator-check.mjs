@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Lucid,Emulator,generateEmulatorAccountFromPrivateKey,getAddressDetails,Data,Constr,validatorToAddress,makeAikenEvaluator,scriptFromNative,mintingPolicyToId,toUnit} from '@lucid-evolution/lucid';
+import {policyClient} from './client.mjs';
 const spec=JSON.parse(readFileSync(new URL('./plutus.json',import.meta.url)));
 const script={type:'PlutusV3',script:spec.validators.find(v=>v.title.endsWith('.spend')).compiledCode};
 const [owner,g1,g2,rescue,other]=Array.from({length:5},()=>generateEmulatorAccountFromPrivateKey({lovelace:100000000n}));
@@ -15,6 +16,8 @@ const multiasset=process.argv.includes('--multiasset');
 const mintPolicy=scriptFromNative({type:'sig',keyHash:hash(owner)});
 const unit=toUnit(mintingPolicyToId(mintPolicy),Buffer.from('OMEGA-TEST').toString('hex'));
 if(multiasset)locked[unit]=3n;
+const client=policyClient(l,'Custom',script);
+const scope={owner:owner.address,destination:rescue.address,guardians:[g1.address,g2.address],threshold:2,delayMs:delay};
 const datum=t=>Data.to(new Constr(0,[hash(owner),new Constr(0,[new Constr(0,[hash(rescue)]),new Constr(1,[])]),[hash(g1),hash(g2)],2n,delay,BigInt(t)]));
 const redeemer=tag=>Data.to(new Constr(tag,[]));
 const receipts={},signedTxs={},evaluated={};
@@ -49,27 +52,28 @@ if(multiasset){
  await submit('mint',l.newTx().mintAssets({[unit]:7n}).attach.MintingPolicy(mintPolicy).pay.ToAddress(owner.address,{lovelace:2000000n,[unit]:7n}),[owner]);
  assert.equal(await assetBalance(owner),7n);
 }
-const start=time();key(owner);await submit('enrollment',l.newTx().pay.ToContract(addr,{kind:'inline',value:datum(start)},locked),[owner]);
+const start=time();key(owner);await submit('enrollment',client.enrollment(scope,locked,start),[owner]);
 const u0=await current();if(multiasset){assert.equal(u0.assets[unit],3n);assert.equal(await assetBalance(owner),4n);}
 await assert.rejects(spend(u0,1,start,start+5000,[g1,g2],transfer(rescue)).complete({localUPLCEval:true}));
 emu.awaitSlot(15);const first=time();
 await assert.rejects(spend(u0,1,first,first+5000,[g1],transfer(rescue)).complete({localUPLCEval:true}));
 await assert.rejects(spend(u0,1,first,first+5000,[g1,g2],transfer(other)).complete({localUPLCEval:true}));
 const until=first+5000;
-await submit('heartbeat',spend(u0,0,first,until,[owner],b=>b.pay.ToContract(addr,{kind:'inline',value:datum(until)},locked)),[owner]);
+key(owner);await submit('heartbeat',client.action({spec:scope,utxo:u0,actorAddresses:[owner.address],kind:'heartbeat',lastActiveMs:start,validFrom:first,validTo:until}),[owner]);
 const u1=await current();assert.notEqual(u1.txHash,u0.txHash);
+assert.throws(()=>client.action({spec:{...scope,destination:other.address},utxo:u1,actorAddresses:[g1.address,g2.address],kind:'recover',lastActiveMs:until,validFrom:until+10000,validTo:until+15000}),/datum/);
 await assert.rejects(spend(u1,1,first,until,[g1,g2],transfer(rescue)).complete({localUPLCEval:true}));
 emu.awaitSlot(20);const ready=time(),before=await balance(rescue),assetBefore=await assetBalance(rescue);
 if(multiasset){
  await assert.rejects(spend(u1,1,ready,ready+60000,[g1,g2],b=>b.pay.ToAddress(rescue.address,{lovelace:locked.lovelace,[unit]:2n})).complete({localUPLCEval:true}));
  await assert.rejects(spend(u1,1,ready,ready+60000,[g1,g2],b=>b.pay.ToAddress(rescue.address,{lovelace:locked.lovelace})).complete({localUPLCEval:true}));
 }
-await submit('recover',spend(u1,1,ready,ready+60000,[g1,g2],transfer(rescue)),[g1,g2]);
+key(g1);await submit('recover',client.action({spec:scope,utxo:u1,actorAddresses:[g1.address,g2.address],kind:'recover',lastActiveMs:until,validFrom:ready,validTo:ready+60000}),[g1,g2]);
 assert.equal(await balance(rescue)-before,locked.lovelace);assert.equal((await l.utxosAt(addr)).length,0);if(multiasset)assert.equal(await assetBalance(rescue)-assetBefore,3n);
 await assert.rejects(async()=>emu.submitTx(signedTxs.recover),/input|spent|utxo|UTxO/i);assert.equal(await balance(rescue)-before,locked.lovelace);
-key(owner);await submit('enrollmentCancel',l.newTx().pay.ToContract(addr,{kind:'inline',value:datum(time())},locked),[owner]);
+key(owner);const cancelStart=time();await submit('enrollmentCancel',client.enrollment(scope,locked,cancelStart),[owner]);
 const u2=await current();await assert.rejects(spend(u2,2,time(),time()+5000,[g1],transfer(owner)).complete({localUPLCEval:true}));
 const assetBeforeCancel=await assetBalance(owner);
-await submit('cancel',spend(u2,2,time(),time()+5000,[owner],transfer(owner)),[owner]);assert.equal((await l.utxosAt(addr)).length,0);
+key(owner);await submit('cancel',client.action({spec:scope,utxo:u2,actorAddresses:[owner.address],kind:'cancel',lastActiveMs:cancelStart,validFrom:time(),validTo:time()+5000}),[owner]);assert.equal((await l.utxosAt(addr)).length,0);
 if(multiasset){assert.equal(await assetBalance(owner)-assetBeforeCancel,3n);assert.equal(await assetBalance(rescue)-assetBefore,3n);}
 console.log('OMEGAVAULT_CARDANO_EMULATOR '+JSON.stringify({receipts,evaluated,signedReplayRejected:true,receivedLovelace:String(locked.lovelace),...(multiasset?{nativeAsset:unit,minted:'7',receivedNativeAsset:'3',canceledNativeAsset:'3',partialPayoutRejected:true,omittedAssetRejected:true}:{}),earlyRejected:true,quorumRejected:true,wrongDestinationRejected:true,heartbeatReset:true,guardianCancelRejected:true,validatorHash:spec.validators[0].hash}));
