@@ -8,18 +8,26 @@ import {Keypair} from '@stellar/stellar-sdk';
 import {verifySignature,getPublicKeyFromAddress,signatureBytes} from '@solana/kit';
 import {verifyPersonalMessageSignature} from '@mysten/sui/verify';
 import {checkDestinations} from './destinations.mjs';
+import {verifyTonProof,verifyCosmosProof} from './ton-cosmos-proof.mjs';
 import {verifyAptosProof} from './aptos-native.mjs';
 import {verifyPolkadotProof} from './substrate-native.mjs';
 import {supportsUtxoProof,verifyBitcoinProof,verifyCardanoProof} from './utxo-proof.mjs';
 
 export function requestProof({origin, chain, network, address, policyHash, policy}) {
   const [{canonical}] = checkDestinations([{chain,address}]);
-  if (!canonical || (!['ethereum','solana','stellar','sui','xrpl','tron','xdc','aptos','polkadot'].includes(chain) &&
+  if (!canonical || (!['ethereum','solana','stellar','sui','xrpl','tron','xdc','aptos','polkadot','ton','cosmos'].includes(chain) &&
       !supportsUtxoProof(chain,network,canonical)))
     throw new Error('Unsupported account');
+  if(chain==='ton'&&!['ton:-239','ton:-3'].includes(network))throw Error('Unsupported TON network');
   return requestProofCore({origin,chain,network,canonical,policyHash,policy},async({bytes,message,signature})=>{
     let valid=false;
       switch (chain) {
+        case 'ton':
+          valid=verifyTonProof({address:canonical,origin,network,message,signature});
+          break;
+        case 'cosmos':
+          valid=await verifyCosmosProof(canonical,bytes,signature);
+          break;
         case 'aptos':
           valid=verifyAptosProof(canonical,bytes,signature);
           break;
@@ -38,7 +46,7 @@ export function requestProof({origin, chain, network, address, policyHash, polic
             /^(ED|02|03)[0-9A-F]{64}$/i.test(publicKey) &&
             /^(?:[0-9A-F]{2}){64,72}$/i.test(hex) &&
             deriveAddress(publicKey) === canonical &&
-            verifyKeypairSignature(bytes.toString('hex'),hex,publicKey);
+            verifyKeypairSignature(Buffer.from(bytes).toString('hex'),hex,publicKey);
           break;
         }
         case 'tron':

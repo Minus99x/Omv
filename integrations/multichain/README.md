@@ -118,3 +118,41 @@ Run `node --test native-account-transfer.test.mjs` for the new paths.
 Native validator execution, wallet-provider integration, submission/confirmation,
 guardian enforcement, liveness, cancellation and actual recovery on either chain
 remain unverified and are not supplied by these basic transfer adapters.
+
+## TON Connect and Cosmos ADR-036 enrollment
+
+`ton-cosmos-proof.mjs` integrates native proof formats with the shared
+one-time policy session. TON Connect v2 uses the upstream TON Core
+`StateInit` decoder, contract-address calculation and Ed25519 signature
+verification. It supports **Wallet V4 R2, workchain 0, default wallet ID**
+only, and matches the exact address, code hash, initial data and domain,
+timestamp, network and policy challenge. Same-key alternate subwallet IDs
+cannot qualify; other wallet versions and layers are unsupported. A proof of
+the standard initial signing key is not a live account-state verification.
+No actual extension has been tested. Protocol:
+https://github.com/ton-blockchain/ton-connect/blob/main/spec/connect.md#address-proof-signature-ton_proof .
+
+Cosmos supports canonical `cosmos` Bech32 account addresses with compressed
+secp256k1 keys and the off-chain draft ADR-036 Amino `MsgSignData` envelope;
+the SDK constructs and serializes the zero-fee, empty-chain sign document,
+and verifies the signature against the exact challenge. The challenge itself
+binds the selected network; ADR-036 is not a native recovery transaction.
+Other prefixes, account types, wallet providers, current account authorization
+and native Cosmos recovery enforcement remain unverified/unsupported.
+https://github.com/cosmos/cosmos-sdk/blob/main/docs/architecture/adr-036-arbitrary-signature.md .
+
+Pinned TON Core 0.63.1 and TON Crypto 3.3.0 (MIT; installed license files
+verified), and CosmJS Amino, Encoding and Proto-signing 0.37.0 plus Crypto
+0.37.1 (Apache-2.0; checked npm manifests and upstream tag LICENSE files).
+TON 16.3.0 (MIT) is test-only to construct real Wallet V4 state init fixtures;
+its known transitive zod advisory remains a release blocker for that SDK.
+All registry integrity hashes are pinned. Both Sui and multichain package
+workspaces must be installed before running shared tests, since the shared
+session engine lives in Sui. Run `node --test ton-cosmos-proof.test.mjs`
+from this directory. No on-chain submission or custody is supplied here.
+
+The test-only TON SDK introduced an older zod resolution through its own
+dependency range; the shared Safe/abitype optional peer accepts either major,
+so pin the compatible patched zod 4.6.6 (MIT) at the workspace root to avoid
+downgrading that peer. TON's incompatible zod 3 range remains isolated to
+the test-only SDK, not a production approval.

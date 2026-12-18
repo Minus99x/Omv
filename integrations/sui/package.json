@@ -7,7 +7,8 @@
   },
   "dependencies": {
     "@mysten/sui": "3.1.1",
-    "@mysten/wallet-standard": "0.23.0"
+    "@mysten/wallet-standard": "0.23.0",
+    "@noble/hashes": "2.5.0"
   },
   "devDependencies": {
     "typescript": "6.0.3"

@@ -20,7 +20,7 @@ wallet compatibility and production routing remain unverified.
 ## Genesis-bound enrollment
 
 The host creates a one-time session with createLocalSuiEnrollment in
-sui-enrollment-session.mjs (server/local Node proof service; shared with
+sui-enrollment-session.mjs (browser or local Node proof service; shared with
 the multichain workspace). Its visible signed challenge binds the exact
 local ledger identifier, package, amount, destination, guardian set,
 quorum and delay. mountEnrollmentProof in enrollment-wallet.mjs renders
@@ -44,3 +44,17 @@ Playwright 1.58.2, esbuild 0.27.4 and a local Chromium executable
 (`CHROMIUM_PATH`). The Wallet Standard interface is simulated; this is not
 evidence of compatibility with an installed wallet extension. The isolated CI
 ledger separately verifies the native enrollment and recovery transactions.
+
+### Browser-native consent session (December 17)
+
+The same enrollment session now works in Node and the browser using the
+already-transitive, explicitly pinned `@noble/hashes` 2.5.0 (MIT,
+https://github.com/paulmillr/noble-hashes) for SHA-256 and the platform
+cryptographic random generator for challenge nonces. The serialized digest
+domain is unchanged. `enrollment-check.cjs` creates the entire session in
+Chromium; no proof server bridge or fabricated verification callback is used.
+The Wallet Standard extension interface is still simulated with disposable
+SDK-generated keys. The browser verifies owner and both guardians, rejects
+scope tampering and prepares the exact unsigned enrollment transaction once.
+This is not an installed-wallet or production-network test. Browser memory
+is ephemeral; never treat this session as on-chain authority.

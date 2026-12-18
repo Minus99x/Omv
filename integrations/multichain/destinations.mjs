@@ -7,6 +7,7 @@ import { isAddress } from '@solana/kit';
 import { StrKey } from '@stellar/stellar-sdk';
 import * as Cardano from '@emurgo/cardano-serialization-lib-nodejs';
 import { TronWeb } from 'tronweb';
+import {tonAddress,cosmosAddress} from './ton-cosmos-proof.mjs';
 import {aptosAddress} from './aptos-native.mjs';
 import {polkadotAddress} from './substrate-native.mjs';
 import { isValidSuiAddress, normalizeSuiAddress } from '@mysten/sui/utils';
@@ -26,6 +27,8 @@ function cardano(value) {
 }
 
 const formats = new Map([
+  ['ton',tonAddress],
+  ['cosmos',cosmosAddress],
   ['aptos',aptosAddress],
   ['polkadot',polkadotAddress],
   ['bitcoin', v => address.fromOutputScript(address.toOutputScript(v, networks.bitcoin), networks.bitcoin)],

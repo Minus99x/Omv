@@ -43,3 +43,10 @@ test('cancel during wallet signature does not accept the proof',async()=>{
   await assert.rejects(approveEnrollmentProof(selection(owner,r=>{s.cancel();return r;}),s),/rejected/);
   assert.equal(s.status().ownerVerified,false);
 });
+
+test('portable enrollment policy digest remains byte-compatible with historical Node SHA-256', async()=>{
+  const {createHash}=await import('node:crypto');
+  const {hashPolicy}=await import('./enrollment-core.mjs');
+  const sample=JSON.stringify({version:1,scope:{label:'Ω policy',amountMist:'1000000'}});
+  assert.equal(hashPolicy(sample),createHash('sha256').update('OmegaVault enrollment v1\n').update(sample).digest('hex'));
+});

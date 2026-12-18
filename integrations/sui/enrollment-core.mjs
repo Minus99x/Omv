@@ -1,6 +1,8 @@
-// Shared server-side enrollment proof/session logic. No private keys or ledger access.
-import {createHash,randomBytes} from 'node:crypto';
-export const hashPolicy=serialized=>createHash('sha256').update('OmegaVault enrollment v1\n').update(serialized).digest('hex');
+// Shared browser/Node enrollment proof/session logic. No private keys or ledger access.
+import {sha256} from '@noble/hashes/sha2.js';
+import {bytesToHex} from '@noble/hashes/utils.js';
+const utf8=new TextEncoder();
+export const hashPolicy=serialized=>bytesToHex(sha256(utf8.encode('OmegaVault enrollment v1\n'+serialized)));
 export function requestProofCore({origin,chain,network,canonical,policyHash,policy},verify) {
   if (typeof origin !== 'string' || !origin.startsWith('https://') || new URL(origin).origin !== origin ||
       typeof network !== 'string' || !/^[a-zA-Z0-9:._-]{1,96}$/.test(network) ||
@@ -20,8 +22,8 @@ export function requestProofCore({origin,chain,network,canonical,policyHash,poli
   }
   const expires = Date.now()+300000;
   const message = ['OmegaVault enrollment key proof v1', 'No transfer or recovery authorization',
-    origin, chain, network, canonical, ...review, policyHash, randomBytes(32).toString('hex'), String(expires)].join('\n');
-  const bytes = Buffer.from(message);
+    origin, chain, network, canonical, ...review, policyHash, bytesToHex(globalThis.crypto.getRandomValues(new Uint8Array(32))), String(expires)].join('\n');
+  const bytes = utf8.encode(message);
   let consumed = false;
   return Object.freeze({message,expires,async consume(signature) {
     if (consumed || Date.now() >= expires) return false;
