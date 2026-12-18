@@ -44,3 +44,19 @@ empty local/public access points and disabled ledger peers, and host
 No external node, external asset or hosted job was used. The native node
 ledger execution remains unverified; local UPLC and signed emulator results
 above are distinct evidence.
+
+### Native multiasset preservation (December 18)
+
+Run `node cardano-policy/emulator-check.mjs --multiasset` from
+integrations/multichain. The same unchanged compiled Plutus V3 policy now
+executes with a native token minted through Lucid's upstream signature
+mint-policy builder and real owner-signed CBOR. Seven units minted; 3 units
+plus 20,000,000 lovelace recovered to the fixed destination, and the second
+vault's 3 units returned on owner cancellation. The partial-amount and
+omitted-asset recovery transactions were rejected during actual UPLC
+evaluation, in addition to the existing lifecycle negatives. Independent
+emulator UTxO balances confirm the results, including no additional transfer
+after replay. See multiasset-evidence-20261218.json (recovery ID
+3891b19a2b9ec7bf56455180877fd2cb6a6b9754f303fb51371a64662091fcb8).
+This adds verified multiasset VM/emulator coverage, not a full Cardano node
+receipt. The native node and enrollment identity limitation above remain.
