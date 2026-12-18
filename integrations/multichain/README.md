@@ -75,3 +75,46 @@ policy, wallet-provider interoperability and ledger execution remain separate.
 Run `node --test utxo-proof.test.mjs enrollment.test.mjs policy-session.test.mjs`
 from this directory. Uses fresh disposable keys, including alias, tamper,
 wrong signer, network mismatch and single-consumption denial cases.
+
+## Aptos and Polkadot native account integration
+
+The shared enrollment session now verifies Aptos **legacy unrotated Ed25519**
+accounts (full 32-byte addresses) and Polkadot **AccountId32, SS58 prefix 0**
+accounts (typed sr25519 or Ed25519 signatures). Use raw UTF-8 challenge bytes,
+Aptos `{publicKey,signature}` byte arrays, or Polkadot 65-byte typed signatures.
+An address format or key derivation proof does not attest current on-chain
+authority, a rotated authentication key, multisig or proxy rights.
+
+- `aptos-native.mjs`: construct native `aptos_account::transfer` BCS transactions,
+  expose exact SDK signing bytes, verify a supplied signature against the sender,
+  and assemble signed transaction bytes. Chain ID, sequence, amount, recipient,
+  gas and expiry are signed. Caller must obtain trusted current chain state.
+- `substrate-native.mjs`: construct SCALE `balances.transferKeepAlive` v4
+  extrinsics using caller-supplied v15 metadata, genesis hash, runtime versions
+  and nonce; expose exact SDK signing bytes; validate and assemble typed
+  signatures. Unsupported metadata versions/extensions fail closed. This slice
+  uses immortal extrinsics and does not infer a current runtime or nonce.
+- `native-account-transfer.test.mjs`: disposable-key enrollment, wrong signer,
+  wrong policy/network, one-time consumption, SDK-decoded signed BCS/SCALE
+  transfer fields, and rejection of altered recipient, amount, chain and nonce.
+  The Polkadot v15 metadata fixture is from the pinned upstream types-support
+  package; the genesis hash is intentionally synthetic. Tests are offline,
+  not transaction broadcasts, consensus receipts or recovery confirmations.
+
+Upstream pins (package tarball licenses verified, integrity in package-lock.json):
+
+- [Aptos Labs TypeScript SDK 4.0.0](https://www.npmjs.com/package/@aptos-labs/ts-sdk/v/4.0.0)
+  Apache-2.0. This version is deprecated by upstream, but its distributed
+  LICENSE is Apache-2.0. Sampled newer 5.2.1, 6.0.0 and 7.1.2 tarballs
+  contained the Innovation-Enabling Source Code License despite Apache-2.0
+  package metadata; those releases are not used. The pinned version is an
+  offline development dependency path, not a release security qualification.
+- [Polkadot JS API 17.0.2](https://www.npmjs.com/package/@polkadot/api/v/17.0.2),
+  types and types-support 17.0.2; keyring, util, util-crypto 14.0.3. All are
+  Apache-2.0. Use the upstream codecs and crypto rather than implementing SCALE
+  or signing primitives. Preserve package licenses and notices on distribution.
+
+Run `node --test native-account-transfer.test.mjs` for the new paths.
+Native validator execution, wallet-provider integration, submission/confirmation,
+guardian enforcement, liveness, cancellation and actual recovery on either chain
+remain unverified and are not supplied by these basic transfer adapters.

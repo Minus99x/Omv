@@ -32,3 +32,15 @@ session is required after cancellation or preparation failure. The direct native
 owner enrollment path still exists; participant proofs are application-level
 consent, not a new Move authorization gate. The chain continues to enforce
 guardian quorum, inactivity, destination and cancellation independently.
+
+### Scoped enrollment consent check
+
+`enrollment-check.cjs` exercises the browser enrollment proof prompt with
+real SDK-generated disposable Sui signatures and the trusted local enrollment
+session. It ignores synthetic clicks and rejects wrong keys, altered message
+bytes, disconnected accounts and repeated proof consumption. It checks owner
+and two distinct guardians, including the mobile-width prompt. Run with
+Playwright 1.58.2, esbuild 0.27.4 and a local Chromium executable
+(`CHROMIUM_PATH`). The Wallet Standard interface is simulated; this is not
+evidence of compatibility with an installed wallet extension. The isolated CI
+ledger separately verifies the native enrollment and recovery transactions.

@@ -8,16 +8,24 @@ import {Keypair} from '@stellar/stellar-sdk';
 import {verifySignature,getPublicKeyFromAddress,signatureBytes} from '@solana/kit';
 import {verifyPersonalMessageSignature} from '@mysten/sui/verify';
 import {checkDestinations} from './destinations.mjs';
+import {verifyAptosProof} from './aptos-native.mjs';
+import {verifyPolkadotProof} from './substrate-native.mjs';
 import {supportsUtxoProof,verifyBitcoinProof,verifyCardanoProof} from './utxo-proof.mjs';
 
 export function requestProof({origin, chain, network, address, policyHash, policy}) {
   const [{canonical}] = checkDestinations([{chain,address}]);
-  if (!canonical || (!['ethereum','solana','stellar','sui','xrpl','tron','xdc'].includes(chain) &&
+  if (!canonical || (!['ethereum','solana','stellar','sui','xrpl','tron','xdc','aptos','polkadot'].includes(chain) &&
       !supportsUtxoProof(chain,network,canonical)))
     throw new Error('Unsupported account');
   return requestProofCore({origin,chain,network,canonical,policyHash,policy},async({bytes,message,signature})=>{
     let valid=false;
       switch (chain) {
+        case 'aptos':
+          valid=verifyAptosProof(canonical,bytes,signature);
+          break;
+        case 'polkadot':
+          valid=await verifyPolkadotProof(canonical,bytes,signature);
+          break;
         case 'bitcoin':
           valid=verifyBitcoinProof(canonical,message,signature);
           break;
