@@ -36,8 +36,8 @@ checks on. Eight successful and twelve program-denied receipts, plus signed
 replay rejection. Actual recovery delta 1,000,000 lamports; owner cancellation
 returned the same principal. All hashes and denials in evidence-20261218.json.
 
-This is executable SBF in the in-process Solana VM, not a running full
-validator or live deployment. The test advances the emulator clock explicitly.
+The earlier LiteSVM result is executable SBF in the in-process Solana VM,
+not a full validator or live deployment. The newer full-validator run is below. The LiteSVM test advances the emulator clock explicitly.
 Only the enrolled principal is released; unsolicited surplus and rent reserve
 remain in terminal state. Upgrade authority must be irrevocably removed in a
 future deployment; that deployment and installed-wallet integration are not
@@ -50,3 +50,21 @@ enrollment, heartbeat, recovery and cancellation again; see
 evidence-client-20261218.json. LiteSVM and @solana/kit are MIT,
 @solana-program/system is Apache-2.0. The browser wallet and production
 submission/confirmation layer remain unimplemented.
+
+## Full disposable-validator integration
+
+The new runner uses the same pinned Agave CLI archive, verifies its SHA-256,
+requires a loopback-only network namespace with no external routes, uses a
+fresh temporary home and ledger, disables external metrics by supplying empty
+SOLANA_METRICS_CONFIG (upstream metrics/src/metrics.rs), and loads compiled SBF
+in genesis with upgrades disabled. There is no public-RPC fallback. Run:
+
+    bash integrations/multichain/solana-policy/run-validator-disposable.sh AGAVE_ARCHIVE COMPILED_ELF
+
+The client uses actual validator block time, signed SDK transactions, RPC
+signature status, independently fetched transaction metadata, and native
+account balance/state queries. This is stronger evidence than the earlier
+LiteSVM proof, but still a disposable single-node local ledger, not mainnet,
+wallet extension, or audit.
+
+December 18 full-validator run: 8 confirmed and 12 program-denied transaction receipts, plus the exact signed replay submission rejected by simulation and a fresh replay denied by the program. The independent RPC balance delta was 1,000,000 lamports, with recovery signature 4BPSHDyKygrYVVfZmvFb2DkXwQxfFqDTH5PrSgBDYkDdqmhDyqX7K2a9XAiPw1XGiCxmY8DPi8Kkaw3TwJeNjgrq at slot 144. The owner cancellation returned the principal at slot 148. See evidence-validator-20261218.json and validator-20261218.log. The validator was stopped and the temporary ledger deleted.
