@@ -2,6 +2,15 @@
   "name": "omegavault-cosmos-infrastructure",
   "private": true,
   "type": "module",
-  "scripts": {"test": "node --test transfer.test.mjs"},
-  "dependencies": {"@cosmjs/proto-signing": "0.37.0", "@cosmjs/stargate": "0.37.0"}
+  "scripts": {
+    "test": "node --test transfer.test.mjs signing.test.mjs"
+  },
+  "dependencies": {
+    "@cosmjs/proto-signing": "0.37.0",
+    "@cosmjs/stargate": "0.37.0"
+  },
+  "devDependencies": {
+    "@cosmjs/crypto": "0.37.1",
+    "cosmjs-types": "0.10.1"
+  }
 }
