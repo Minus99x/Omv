@@ -18,7 +18,8 @@ runner instantiates without an admin. No external coordinator or custody.
 A loopback-only, disposable Gaia v29.2.1 runner is included. From
 integrations/cosmos, run npm ci --ignore-scripts, then from omega-policy:
 
-    cargo +1.88.0 build --locked --release --target wasm32-unknown-unknown
+    rustup component add rust-src --toolchain 1.88.0
+    RUSTC_BOOTSTRAP=1 RUSTFLAGS="-C target-cpu=mvp -C target-feature=-bulk-memory,-reference-types,-multivalue" cargo +1.88.0 -Z build-std=std,panic_abort build --locked --release --target wasm32-unknown-unknown
     bash ../run-policy-disposable.sh /path/to/official/gaiad target/wasm32-unknown-unknown/release/omega_policy.wasm
 
 The runner verifies the official Gaia binary SHA256, creates fresh disposable
@@ -26,15 +27,23 @@ keys, and requires exact chain identity. It checks indexed positive and negative
 transactions, actual balance, native signed-byte replay rejection, canceled and
 closed vaults, and no contract admin. No public node or real asset is used.
 
-**Verification status (2026-12-18):** Rust 1.88.0 release builds succeeded,
-including target-cpu=mvp. The genuine Gaia validator confirmed funding for
-three disposable accounts, but rejected code upload at static Wasm validation:
-default build "bulk memory support is not enabled"; mvp build "zero byte
-expected". Rust 1.81.0 was installed but its Cargo cannot parse the pinned
-rmp-serde 1.3.1 edition-2024 manifest. Consequently this is a compiled
-candidate, not a verified recovery on Cosmos. A compatible Wasm target/optimizer
-remains necessary; do not weaken the policy or count the existing reduced authz
-proof as this contract's proof. Unsolicited external bank transfers to the
-contract are not included in the recorded deposit payout; only the enrollment
-funds are in scope. Multi-denom enrollment, wallet UI and security qualification
-remain unimplemented.
+**Verification status (2026-12-18):** real disposable Gaia v29.2.1
+ledger executed the entire workflow. The default Rust 1.88.0 Wasm build
+failed VM validation (bulk memory); target-cpu=mvp alone still failed
+(zero byte expected). Cargo 1.81 could not parse a pinned edition-2024
+dependency. Rebuilding the official Rust 1.88.0 standard library for MVP
+using the explicit flags above resolved both issues. The Wasm SHA256 was
+10836104e1ac5ad64eac77f15651a797fa93341cc198e32448b560c4ac9e9025.
+
+The evidence JSON records independently queried chain-indexed receipts
+for 12 successful and 9 denied transactions, with nonzero heights and
+actual exact 1,000,000 stake payment. It includes approval before heartbeat,
+heartbeat reset and stale round denial, inactivity and insufficient quorum
+denials, quorum, fixed payout, signed-byte replay rejection, terminal recovery,
+owner cancellation and rejected unauthorized cancellation. Code uploaded at
+height 7, recovery at height 44, cancel at height 50. No admin was set.
+This is a local native proof, not permission to deploy or an independent audit.
+
+Unsolicited external bank transfers to the contract are not included in the
+recorded deposit payout; only enrollment funds are in scope. Multi-denom
+enrollment, installed wallet UI and security qualification remain unimplemented.
