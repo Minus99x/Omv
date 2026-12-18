@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {LiteSVM,FailedTransactionMetadata} from 'litesvm';
+import {AccountRole,appendTransactionMessageInstructions,createTransactionMessage,generateKeyPairSigner,
+  getAddressEncoder,getSignatureFromTransaction,lamports,pipe,setTransactionMessageFeePayerSigner,signTransactionMessageWithSigners} from '@solana/kit';
+import {getCreateAccountInstruction} from '@solana-program/system';
+const elf=process.argv[2];assert(elf,'Supply locally compiled SBF ELF');
+const vm=new LiteSVM().withSigverify(true).withBlockhashCheck(true);
+const [program,payer,owner,g1,g2,outsider,rescue,vault,canceled]=await Promise.all(Array.from({length:9},()=>generateKeyPairSigner()));
+vm.addProgramFromFile(program.address,elf);
+for(const x of [payer,owner,rescue,outsider])assert(!(vm.airdrop(x.address,lamports(10_000_000_000n)) instanceof FailedTransactionMetadata));
+const evidence={runtime:'LiteSVM 1.6.4',program:program.address,elfSha256:createHash('sha256').update(readFileSync(elf)).digest('hex'),receipts:{},denials:{}};
+const size=614n,principal=1_000_000n,reserve=vm.minimumBalanceForRentExemption(size);
+const addr=x=>Buffer.from(getAddressEncoder().encode(x.address));
+const u64=v=>{const a=Buffer.alloc(8);a.writeBigUInt64LE(BigInt(v));return a};
+const u32=v=>{const a=Buffer.alloc(4);a.writeUInt32LE(v);return a};
+const enroll=(members=[g1,g2])=>Buffer.concat([Buffer.from([0]),addr(rescue),u32(members.length),...members.map(addr),Buffer.from([2]),u64(10),u64(principal)]);
+const action=(kind,round)=>Buffer.concat([Buffer.from([kind]),u64(round)]);
+const instruction=(v,actor,data,destination,initial=false)=>({programAddress:program.address,
+  accounts:[initial?{address:v.address,role:AccountRole.WRITABLE_SIGNER,signer:v}:{address:v.address,role:AccountRole.WRITABLE},
+    {address:actor.address,role:AccountRole.READONLY_SIGNER,signer:actor},...(destination?[{address:destination.address,role:AccountRole.WRITABLE}]:[])],data});
+const create=v=>getCreateAccountInstruction({payer:owner,newAccount:v,space:size,lamports:reserve+principal,programAddress:program.address});
+const time=t=>{const c=vm.getClock();c.unixTimestamp=BigInt(t);vm.setClock(c)};
+const read=v=>{const a=vm.getAccount(v.address);assert(a.exists);assert.equal(a.programAddress,program.address);return Buffer.from(a.data)};
+const balance=x=>vm.getBalance(x.address);
+const run=async(label,instructions,error)=>{
+  vm.expireBlockhash();
+  const signed=await pipe(createTransactionMessage({version:0}),m=>setTransactionMessageFeePayerSigner(payer,m),m=>vm.setTransactionMessageLifetimeUsingLatestBlockhash(m),m=>appendTransactionMessageInstructions(instructions,m),signTransactionMessageWithSigners);
+  const digest=getSignatureFromTransaction(signed),r=vm.sendTransaction(signed);
+  if(error!==undefined){
+    assert(r instanceof FailedTransactionMetadata,label+' unexpectedly succeeded');
+    const logs=r.meta().logs();assert(logs.some(l=>l.includes('custom program error: 0x'+error.toString(16))),label+': '+logs.join(' '));
+    evidence.denials[label]={digest,error,logs};
+  }else{assert(!(r instanceof FailedTransactionMetadata),label+': '+r.toString());evidence.receipts[label]=digest}
+  assert(vm.getTransaction(digest),'missing indexed receipt '+label);return signed;
+};
+const call=(label,v,actor,kind,round,destination,error)=>run(label,[instruction(v,actor,action(kind,round),destination)],error);
+time(100);
+await run('badDuplicateEnrollment',[create(vault),instruction(vault,owner,enroll([g1,g1]),undefined,true)],1);
+await run('enroll',[create(vault),instruction(vault,owner,enroll(),undefined,true)]);
+assert.equal(read(vault).readBigUInt64LE(20),0n);
+await call('early',vault,g1,2,0,undefined,5);
+await call('unauthorizedHeartbeat',vault,g1,1,0,undefined,2);
+time(110);
+await call('outsider',vault,outsider,2,0,undefined,3);
+await call('firstApproval',vault,g1,2,0);
+await call('duplicateApproval',vault,g1,2,0,undefined,6);
+await call('underQuorum',vault,g1,3,0,rescue,7);
+await call('heartbeat',vault,owner,1,0);
+assert.equal(read(vault).readBigUInt64LE(20),1n);assert.equal(read(vault).readUInt16LE(28),0);
+await call('staleRound',vault,g2,2,0,undefined,4);
+await call('resetEarly',vault,g2,2,1,undefined,5);
+time(120);
+await call('approve1',vault,g1,2,1);
+await call('approve2',vault,g2,2,1);
+await call('wrongDestination',vault,g1,3,1,outsider,9);
+const prior=balance(rescue);
+const signed=await call('recover',vault,g2,3,1,rescue);
+assert.equal(balance(rescue)-prior,principal);
+assert.equal(balance(vault),reserve);assert.equal(read(vault)[1],1);
+assert(vm.sendTransaction(signed) instanceof FailedTransactionMetadata);
+await call('freshReplay',vault,g2,3,1,rescue,8);
+assert.equal(balance(rescue)-prior,principal);
+await run('enrollCancel',[create(canceled),instruction(canceled,owner,enroll(),undefined,true)]);
+await call('guardianCancel',canceled,g1,4,0,owner,2);
+const before=balance(owner);
+await call('cancel',canceled,owner,4,0,owner);
+assert.equal(balance(owner)-before,principal);assert.equal(read(canceled)[1],1);
+await call('canceledRecovery',canceled,g2,3,0,rescue,8);
+evidence.receivedLamports=principal.toString();evidence.signedReplayRejected=true;evidence.heartbeatReset=true;
+console.log('OMEGAVAULT_SOLANA_POLICY '+JSON.stringify(evidence));

@@ -1,0 +1,44 @@
+# Native Solana OmegaVault recovery review
+
+This program escrows native lamports in a program-owned account. The initial
+account and owner must both sign; guardian keys must be distinct. On-chain
+Clock governs the inactivity threshold, heartbeat resets approval bitmap and
+round; recovery requires a guardian signer, current round, elapsed time and
+M-of-N distinct approvals. The immutable destination is checked against the
+actual writable receiver. Owner cancellation returns principal to the owner.
+Closed state is retained in a rent-exempt account, preventing fresh replay.
+No arbitrary program call or external service is authorized.
+
+## Upstream pins and reproduction
+
+Agave CLI 2.3.13, Apache-2.0, official release archive:
+https://github.com/anza-xyz/agave/releases/tag/v2.3.13
+SHA-256 c43539ebdf6942472e8b87635d6ea55f428a51e3d0219f7b6f720fc6b19fade0.
+Platform-tools v1.48 official archive observed SHA-256
+a9d3157f937d5f6faf4321a35a8035e0f827114a663b0150db492e893ec27597.
+The SDK crate solana-program 2.2.1 (Apache-2.0) and Borsh 1.5.7
+(MIT OR Apache-2.0) are pinned in Cargo.toml and Cargo.lock, resolved
+from Agave's v2.3.13 release lock, retaining registry checksums.
+Use upstream release tooling, no vendored primitives. Shared npm workspace:
+LiteSVM 1.6.4, @solana/kit 8.6.0, @solana-program/system 0.14.0.
+Upstream packages retain their original licenses and notices.
+
+Build with the official platform tools installed:
+`cargo-build-sbf --skip-tools-install --no-rustup-override --arch v1 --manifest-path integrations/multichain/solana-policy/Cargo.toml --sbf-out-dir /tmp/omega-solana -- --locked`
+Then (workspace dependencies installed from lock):
+`node integrations/multichain/solana-policy/ledger-check.mjs /tmp/omega-solana/omega_solana_policy.so`.
+No program signing key or compiled ELF is committed.
+Actual build completed; optional post-processing downloaded Criterion but
+failed TLS certificate verification; SDK warning about unresolved syscall
+symbols was independently resolved by native LiteSVM executing the ELF.
+The program ran with real SDK-signed transactions, signature and blockhash
+checks on. Eight successful and twelve program-denied receipts, plus signed
+replay rejection. Actual recovery delta 1,000,000 lamports; owner cancellation
+returned the same principal. All hashes and denials in evidence-20261218.json.
+
+This is executable SBF in the in-process Solana VM, not a running full
+validator or live deployment. The test advances the emulator clock explicitly.
+Only the enrolled principal is released; unsolicited surplus and rent reserve
+remain in terminal state. Upgrade authority must be irrevocably removed in a
+future deployment; that deployment and installed-wallet integration are not
+verified. No SPL token or NFT recovery claim.
