@@ -92,3 +92,31 @@ the original results; the second quorum transfer was confirmed at height
 The integration regression suite passed 11/11, including three new
 authorization encoding/validation tests. No hosted runner or external
 chain was used.
+
+### Detached native direct-sign review for the CosmWasm vault
+
+The shared multichain `openVerifiedCosmosVault` entry now exposes
+`review(kind, actor, {publicKey, fee, ttlBlocks})`. It prepares a single
+native SIGN_MODE_DIRECT message for the previously verified immutable
+contract. It returns a fresh SignDoc copy for an external Cosmos signer;
+`accept(response)` verifies the exact chain/account number, sequence,
+contract/round, fee, expiry height, public key and native secp256k1 signature.
+Before accepting, the adapter rechecks the native first block, installed
+code/migration authority, policy, account and state; it refuses changed
+reviews and returns signed TxRaw bytes without broadcasting. A later
+submission must still use the native validator, whose contract and sequence
+checks remain authoritative. No recovery coordinator or user keys are held.
+
+The existing disposable Gaia harness now uses this review/sign/accept path
+for successful guardian approvals, owner heartbeat, recovery and cancellation;
+the deliberate native negative cases still bypass the UI to exercise the
+contract. The retained earlier native ledger receipts are unchanged evidence
+for the existing policy, not evidence that this new client path ran on Gaia.
+Three focused tests with a real CosmJS external signer and controlled read
+fixtures verify protobuf body, fee, timeout and signature, changed authority,
+round, sequence, genesis, expiry and cancellation. This run did not execute
+a new validator because the available isolated local network cannot bring
+loopback up. The new detached path is therefore SDK-tested, ledger-unverified.
+CosmJS amino/crypto 0.37.1 are now explicit runtime dependencies already
+present in the locked tree (Apache-2.0); exact package versions, integrity
+and existing licenses are retained.

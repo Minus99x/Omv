@@ -1,3 +1,4 @@
+import {prepareCosmosDirectReview} from './direct-review.mjs';
 // Native Cosmos/wasmd application review over the pinned upstream CosmJS
 // client. The caller supplies a trusted exact local deployment record.
 // This module neither holds keys nor signs/broadcasts.
@@ -70,8 +71,7 @@ export async function openVerifiedCosmosVault({endpoint,chainId,firstBlockId,cod
  };
  try{
   await verify();await status(owner);
-  return Object.freeze({status,async prepare(kind,actor){
-   await verify();const s=await status(actor);
+  function message(kind,actor,s){
    if(s.closed)throw Error('Vault closed');
    if(['heartbeat','cancel'].includes(kind)){if(s.role!=='owner')throw Error('Owner required')}
    else if(kind==='approve'){if(s.role!=='guardian'||s.approved||!s.eligible)throw Error('Guardian approval not eligible')}
@@ -79,6 +79,19 @@ export async function openVerifiedCosmosVault({endpoint,chainId,firstBlockId,cod
    else throw Error('Unsupported vault action');
    return {typeUrl:'/cosmwasm.wasm.v1.MsgExecuteContract',value:MsgExecuteContract.fromPartial({
      sender:actor,contract,msg:new TextEncoder().encode(JSON.stringify({[kind]:{round:s.round}})),funds:[]})};
+  }
+  return Object.freeze({status,async prepare(kind,actor){
+   await verify();return message(kind,actor,await status(actor));
+  },async review(kind,actor,{publicKey,fee,ttlBlocks}){
+   actor=addr(actor);
+   return prepareCosmosDirectReview({actor,publicKey,fee,ttlBlocks,read:async()=>{
+    await verify();const s=await status(actor);
+    const m=message(kind,actor,s),account=await client.getAccount(actor);
+    await guard();
+    return {chainId,firstBlockId,height:s.height,account,message:m,
+     stateKey:JSON.stringify([s.contract,s.owner,s.destination,s.guardians,s.threshold,s.delaySeconds,s.role,
+      s.round,s.approvals,s.eligibleAt,s.eligible,s.closed,String(s.principal),String(s.balance),s.denom])};
+   }});
   },close(){if(!disposed){disposed=true;client.disconnect()}}});
  }catch(error){disposed=true;client.disconnect();throw error}
 }

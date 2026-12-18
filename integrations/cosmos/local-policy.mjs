@@ -3,7 +3,6 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {DirectSecp256k1HdWallet} from '@cosmjs/proto-signing';
 import {SigningCosmWasmClient} from '@cosmjs/cosmwasm-stargate';
-import {TxRaw} from 'cosmjs-types/cosmos/tx/v1beta1/tx.js';
 import {localEndpoint,bankSend} from './transfer.mjs';
 import {openVerifiedCosmosVault} from '../multichain/cosmos-policy.mjs';
 const [rpc,chainId,wasmPath]=process.argv.slice(2);
@@ -25,10 +24,18 @@ async function receipt(name,hash,expected,pattern){
 const msg=(sender,contract,action,round)=>({typeUrl:'/cosmwasm.wasm.v1.MsgExecuteContract',value:{sender,contract,msg:new TextEncoder().encode(JSON.stringify({[action]:{round}})),funds:[]}});
 async function action(name,c,sender,contract,kind,round,pattern){
   const before=await bal(destination);
-  const message=pattern?msg(sender,contract,kind,round):await verified.get(contract).prepare(kind,sender);
-  const r=await c.signAndBroadcast(sender,[message],fee);
+  let r;
+  if(pattern)r=await c.signAndBroadcast(sender,[msg(sender,contract,kind,round)],fee);
+  else r=await c.broadcastTx(await detached(contract,kind,sender));
   await receipt(name,r.transactionHash,!!pattern,pattern);
   if(pattern)assert.equal(await bal(destination),before);
+}
+async function detached(contract,kind,sender){
+  const wallet=keys[[owner,g1,g2,outsider,destination].indexOf(sender)];
+  const [{pubkey}]=await wallet.getAccounts();
+  const review=await verified.get(contract).review(kind,sender,{publicKey:pubkey,fee,ttlBlocks:40});
+  const response=await wallet.signDirect(sender,review.signDoc());
+  return review.accept(response);
 }
 const read=contract=>oc.queryContractSmart(contract,{policy:{}});
 async function eligible(contract){
@@ -86,7 +93,7 @@ try{
   assert.deepEqual((await read(contract)).approvals,[g1,g2]);
   const before=await bal(destination);
   const state=await verified.get(contract).status(g2);assert.equal(state.recoveryConditionsMet,true);
-  const signed=TxRaw.encode(await c2.sign(g2,[await verified.get(contract).prepare('recover',g2)],fee,'')).finish();
+  const signed=await detached(contract,'recover',g2);
   const result=await c2.broadcastTx(signed);await receipt('recover',result.transactionHash,false);
   assert.equal(await bal(destination)-before,BigInt(amount));assert.equal(await bal(contract),0n);assert.equal((await read(contract)).closed,true);
   await assert.rejects(c2.broadcastTxSync(signed));assert.equal(await bal(destination)-before,BigInt(amount));

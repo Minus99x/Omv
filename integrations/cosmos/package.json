@@ -3,16 +3,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test transfer.test.mjs signing.test.mjs authorization.test.mjs"
+    "test": "node --test transfer.test.mjs signing.test.mjs authorization.test.mjs direct-review.test.mjs"
   },
   "dependencies": {
+    "@cosmjs/amino": "0.37.1",
     "@cosmjs/cosmwasm-stargate": "0.37.0",
+    "@cosmjs/crypto": "0.37.1",
     "@cosmjs/encoding": "0.37.1",
     "@cosmjs/proto-signing": "0.37.0",
     "@cosmjs/stargate": "0.37.0",
     "cosmjs-types": "0.10.1"
-  },
-  "devDependencies": {
-    "@cosmjs/crypto": "0.37.1"
   }
 }
