@@ -17,3 +17,11 @@ test('local recovery host cannot start without explicit isolation or valid scope
     await assert.rejects(startLocalRecoveryHost({packageId:'https://other.invalid',chainIdentifier:'bad'}),/Invalid deployment/);
   }finally{if(previous===undefined)delete process.env.OMEGAVAULT_ISOLATED_LEDGER;else process.env.OMEGAVAULT_ISOLATED_LEDGER=previous;}
 });
+
+import {build} from 'esbuild';
+import {fileURLToPath} from 'node:url';
+test('standalone browser entry bundles successfully without test-only keys',async()=>{
+  const result=await build({entryPoints:[fileURLToPath(new URL('./recovery-host-entry.mjs',import.meta.url))],bundle:true,write:false,format:'iife',platform:'browser'});
+  assert(result.outputFiles[0].contents.length>1000);
+  assert(!result.outputFiles[0].text.includes('Owner wallet'));
+});

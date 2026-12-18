@@ -3,6 +3,7 @@
 import {SuiGrpcClient} from '@mysten/sui/grpc';
 import {mountRecoveryApp} from './recovery-app.mjs';
 
+void (async()=>{
 const host=document.querySelector('main');
 try{
   if(location.hostname!=='127.0.0.1'||location.protocol!=='http:')
@@ -16,3 +17,4 @@ try{
 }catch{
   host.textContent='Could not verify the isolated Sui ledger. No wallet connection or transaction is enabled.';
 }
+})();
