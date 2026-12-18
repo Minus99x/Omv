@@ -80,3 +80,34 @@ The first integration run exposed abbreviated ledger addresses; the SDK-based
 normalization fix was included in the successful rerun. The pinned SDK 4.0.0
 is deprecated upstream; retain the prior Apache-2.0 pin for evidence and
 verify licensing and compatibility before any production upgrade.
+
+### Detached native wallet authorization (2026-12-18)
+
+The shared verified client now exposes `review(actor, {kind, owner, policy,
+maxFeeOctas})`. It builds a single-sender transaction with the pinned
+Apache-2.0 Aptos TypeScript SDK 4.0.0, exports the exact native BCS transaction
+and SDK signing message, and accepts the independently returned Ed25519
+account authenticator. The account authentication key is read at a
+specific ledger version, not assumed equal to the sender's address after
+a key rotation. Exact BCS, native chain ID, sender, sequence, expiry and
+maximum gas fee are bound. The original verified package and vault state
+remain required; changed authentication key, sequence, policy/round,
+genesis or expired review fails closed. Review cancellation and consumption
+prevent reuse; no wallet key is passed to the helper and no transaction is
+automatically broadcast. Multi-agent, fee-payer, and non-Ed25519 schemes
+are deliberately not supported by this review path.
+
+`node --test integrations/aptos/omega_policy/detached-signing.test.mjs`
+from repository root: 5 tests passed, using actual SDK-generated disposable
+keys, serialized transactions and Ed25519 verification, including a
+rotated key, wrong signer, changed payload, trailing bytes, changed
+account sequence/round, excessive fee, wrong chain and expired/cancelled
+consent. The application-facing integration test uses a **transport
+fixture**, not a validator. The native ledger harness is updated to route
+every successful vault operation through detached BCS authorization, while
+still delivering native negative transactions directly to the validator.
+That changed harness is **not executed on a local validator in this
+invocation**: the authorized isolated runtime was unavailable. Prior
+unchanged Move policy and local-ledger receipts remain separate evidence.
+No dependency or contract changes. See
+`aptos-detached-signing-evidence-20261218.log`.

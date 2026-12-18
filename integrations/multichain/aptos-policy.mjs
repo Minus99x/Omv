@@ -2,6 +2,7 @@
 // sign or submit; the trusted deployment record originates from reviewed code
 // and a confirmed publish transaction, not an arbitrary module address.
 import {createHash} from 'node:crypto';
+import {prepareAptosSignatureReview} from '../aptos/omega_policy/detached-signing.mjs';
 import {localPolicyClient,parseLedgerAddress} from '../aptos/omega_policy/client.mjs';
 const addr=value=>{
  if(typeof value!=='string'||!/^0x[0-9a-f]{64}$/i.test(value)||/^0x0+$/i.test(value))throw Error('Expected full Aptos address');
@@ -65,9 +66,8 @@ export async function openVerifiedAptosPolicy({aptos,moduleAddress,genesisHash,p
    recoveryConditionsMet:!closed&&eligible&&BigInt(approvals.length)>=threshold&&amount>0n,
    ledgerVersion:ledger.ledger_version,ledgerSeconds});
  };
- return Object.freeze({module:low.module,status,
-  async enrollment(owner,policy){await verify();return low.enrollment(owner,policy)},
-  async prepare(actor,{kind,owner}){
+ const enrollment=async(owner,policy)=>{await verify();return low.enrollment(owner,policy)};
+ const prepare=async(actor,{kind,owner})=>{
    await verify();
    const s=await status(owner,actor);
    if(s.closed)throw Error('Vault closed');
@@ -76,6 +76,32 @@ export async function openVerifiedAptosPolicy({aptos,moduleAddress,genesisHash,p
    else if(kind==='recover'){if(s.role!=='guardian'||!s.recoveryConditionsMet)throw Error('Recovery conditions not met')}
    else throw Error('Unsupported vault action');
    return low.action(actor,{kind,owner,round:s.round});
-  }
+ };
+ const fingerprint=value=>createHash('sha256').update(JSON.stringify(value,(_,v)=>typeof v==='bigint'?v.toString():v)).digest('hex');
+ return Object.freeze({module:low.module,status,enrollment,prepare,
+   async review(actor,{kind,owner,policy,maxFeeOctas}){
+     actor=addr(actor);owner=addr(owner);
+     if(kind==='enroll'&&owner!==actor)throw Error('Owner required');
+     const scopeId=fingerprint([genesisHash,moduleAddress,publishHash,moduleSha256]);
+     // Capture independent policy values; later caller mutation cannot change
+     // the exact BCS reviewed or the account whose key is required.
+     const config=kind==='enroll'?Object.freeze({...policy,guardians:Object.freeze([...policy.guardians])}):undefined;
+     const readState=async()=>{
+       const ledger=await verify();
+       const account=await aptos.getAccountInfo({accountAddress:actor,options:{ledgerVersion:ledger.ledger_version}});
+       let policyState=config;
+       if(kind!=='enroll'){
+         const s=await status(owner,actor);
+         policyState={owner:s.owner,destination:s.destination,guardians:s.guardians,threshold:s.threshold,delay:s.delay,
+           eligibleAt:s.eligibleAt,round:s.round,approvals:s.approvals,amount:s.amount,closed:s.closed,role:s.role};
+       }
+       await scope();
+       return {scope:scopeId,authenticationKey:addr(account.authentication_key),sequence:uint(account.sequence_number),
+         ledgerSeconds:uint(ledger.ledger_timestamp)/1000000n,policyFingerprint:fingerprint([kind,owner,policyState])};
+     };
+     const state=await readState();
+     const transaction=kind==='enroll'?await enrollment(actor,config):await prepare(actor,{kind,owner});
+     return prepareAptosSignatureReview({transaction,actor,state,readState,maxFeeOctas});
+   }
  });
 }

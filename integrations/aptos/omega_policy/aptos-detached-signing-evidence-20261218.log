@@ -1,0 +1,13 @@
+✔ real upstream Ed25519 authenticator binds exact BCS; rotated authentication key is distinct from account address (22.983806ms)
+✔ detached signing denies outsider, altered payload, changed bytes and noncanonical/trailing authenticator data (18.949261ms)
+✔ freshness before release rejects changed genesis, key, sequence, round or expiry and cancels consent (41.759934ms)
+✔ rejects fee sponsorship, wrong sender or chain, sequence and excessive maximum fee (1.147315ms)
+✔ shared deployment-bound application prepares native BCS and invalidates prior guardian consent on heartbeat (22.731359ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1083.192065

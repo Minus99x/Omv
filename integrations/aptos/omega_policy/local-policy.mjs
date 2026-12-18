@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
-import {Account,Aptos,AptosConfig,Network} from '@aptos-labs/ts-sdk';
+import {Account,Aptos,AptosConfig,Network,SimpleTransaction,Deserializer} from '@aptos-labs/ts-sdk';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {localPolicyClient,parseLedgerAddress} from './client.mjs';
 import {createHash} from 'node:crypto';
@@ -48,10 +48,22 @@ const amount=1000000,delay=8;
 const action=async(label,actor,fn,args,code)=>{
   // Deliberately malformed calls still go directly to the real ledger to exercise
   // native denial rather than relying on client validation.
-  const transaction=code!==undefined?await aptos.transaction.build.simple({sender:actor.accountAddress,data:{function:mod+'::'+fn,functionArguments:args},options:{maxGasAmount:100000}}):
-    fn==='enroll'?await verified.enrollment(address(actor),{destination:args[0],guardians:args[1],threshold:BigInt(args[2]),delaySeconds:BigInt(args[3]),amountOctas:BigInt(args[4])}):
-    await verified.prepare(address(actor),{kind:fn,owner:args[0]});
-  const authenticator=aptos.transaction.sign({signer:actor,transaction});
+  let transaction,authenticator;
+  if(code!==undefined){
+    transaction=await aptos.transaction.build.simple({sender:actor.accountAddress,data:{function:mod+'::'+fn,functionArguments:args},options:{maxGasAmount:100000}});
+    authenticator=aptos.transaction.sign({signer:actor,transaction});
+  }else{
+    const review=await verified.review(address(actor),{kind:fn,owner:fn==='enroll'?address(actor):args[0],
+      ...(fn==='enroll'?{policy:{destination:args[0],guardians:args[1],threshold:BigInt(args[2]),delaySeconds:BigInt(args[3]),amountOctas:BigInt(args[4])}}:{}),
+      maxFeeOctas:100000000n});
+    // Separate disposable wallet restores the SDK transaction from exported BCS.
+    // No private key crosses the preparation/verification interface.
+    const d=new Deserializer(new Uint8Array(Buffer.from(review.review.transactionBcs.slice(2),'hex')));
+    const walletTransaction=SimpleTransaction.deserialize(d);d.assertFinished();
+    const detached=actor.signTransactionWithAuthenticator(walletTransaction).bcsToHex().toString();
+    ({transaction,senderAuthenticator:authenticator}=await review.accept({transactionBcs:review.review.transactionBcs,authenticatorBcs:detached}));
+    await assert.rejects(review.accept({transactionBcs:review.review.transactionBcs,authenticatorBcs:detached}),/consumed/);
+  }
   const result=await aptos.transaction.submit.simple({transaction,senderAuthenticator:authenticator});
   await confirm(label,result.hash,code===undefined,code);
   return {transaction,authenticator};
