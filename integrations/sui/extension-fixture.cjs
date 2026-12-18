@@ -49,6 +49,7 @@ chrome.runtime.onMessage.addListener((request,sender,reply)=>{
   if(!key||request.chain!=='sui:localnet')return fail();
   const identity=sender.tab.id+':'+idx;
   if(request.kind==='connect'){connected.add(identity);reply({ok:true,value:accounts[idx]});return}
+  if(request.kind==='disconnect'){connected.delete(identity);reply({ok:true,value:true});return}
   if(!connected.has(identity)||!['proof','sign'].includes(request.kind)||typeof request.bytes!=='string'||request.bytes.length>120000)return fail();
   (async()=>{
     const bytes=fromBase64(request.bytes);
@@ -105,9 +106,12 @@ async function register(){
   for(const info of accounts){
     const account={address:info.address,chains:[chain],features:['sui:signTransaction','sui:signPersonalMessage'],publicKey:fromBase64(info.publicKey)};
     const call=(kind,extra)=>invoke({kind,address:info.address,chain,...extra});
+    const listeners=new Set();
+    const emit=()=>{for(const listener of listeners)listener({accounts:wallet.accounts})};
     const wallet={name:info.name,version:'1.0.0',icon:'data:image/svg+xml,<svg/>',chains:[chain],accounts:[],
-      features:{'standard:connect':{version:'1.0.0',async connect(){await call('connect');wallet.accounts=[account];return {accounts:wallet.accounts}}},
-        'standard:events':{version:'1.0.0',on(){return ()=>{}}},
+      features:{'standard:connect':{version:'1.0.0',async connect(){await call('connect');wallet.accounts=[account];emit();return {accounts:wallet.accounts}}},
+        'standard:disconnect':{version:'1.0.0',async disconnect(){await call('disconnect');wallet.accounts=[];emit()}},
+        'standard:events':{version:'1.0.0',on(event,listener){if(event!=='change')throw Error('Unsupported event');listeners.add(listener);return ()=>listeners.delete(listener)}},
         'sui:signPersonalMessage':{version:'1.0.0',async signPersonalMessage({message,account:a,chain:c}){
           if(a!==account||c!==chain)throw Error('Wrong identity');return call('proof',{bytes:toBase64(message)});
         }},

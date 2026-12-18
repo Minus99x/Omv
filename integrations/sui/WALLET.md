@@ -125,3 +125,17 @@ only after explicit submission consent. Temporary extension/profile files are
 removed. This is a test-only extension using official SDK signing and Wallet
 Standard registration; no third-party installed wallet or production security
 qualification is claimed. It must never be distributed or used with live keys.
+
+### Declined transactions and explicit disconnection
+
+The selected account can now be disconnected through its Wallet Standard
+feature, or locally cleared when the provider exposes no disconnect feature.
+Either action synchronously discards the current enrollment session, consent
+and pending submission before awaiting provider code. A failed provider
+disconnect cannot revive that submission. The installed disposable extension
+now implements disconnect and account-change events. The browser acceptance
+test declines an actual extension transaction prompt, then signs but abandons
+a separate cancellation by disconnecting before submission. It checks no
+execution RPC was made, the exact vault object is unchanged, and a fresh
+connection and signature are required before cancellation. The extension
+remains a test fixture, not an independent third-party wallet.

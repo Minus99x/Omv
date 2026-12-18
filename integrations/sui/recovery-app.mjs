@@ -25,7 +25,7 @@ export async function mountRecoveryApp(host,{client,packageId,chainIdentifier,re
     output{display:block;white-space:pre-wrap}h2,h3{margin:0 0 8px}pre{white-space:pre-wrap;overflow-wrap:anywhere}
   </style>
   <header><h2>OmegaVault recovery</h2><small>Disposable Sui localnet only</small></header>
-  <section><h3>Connect and select a wallet</h3><div id="providers"></div><div id="accounts"></div><output id="selected">No account selected.</output></section>
+  <section><h3>Connect and select a wallet</h3><div id="providers"></div><div id="accounts"></div><output id="selected">No account selected.</output><button type="button" id="disconnect" hidden>Disconnect selected wallet</button></section>
   <section><h3>New recovery enrollment</h3><form id="policy">
     <label>Amount in MIST<input name="amount" required pattern="[0-9]+"></label>
     <label>Fixed rescue address<input name="destination" required></label>
@@ -42,7 +42,7 @@ export async function mountRecoveryApp(host,{client,packageId,chainIdentifier,re
   let selected,session,disposeProof,disposeWorkflow,disposed=false,revision=0;
   const clearWorkflow=()=>{disposeWorkflow?.();disposeWorkflow=undefined;$('workflow-status').textContent='';};
   const clearProof=()=>{disposeProof?.();disposeProof=undefined;};
-  const clearSelection=()=>{revision++;clearWorkflow();clearProof();selected=undefined;$('selected').textContent='No account selected.';};
+  const clearSelection=()=>{revision++;clearWorkflow();clearProof();selected=undefined;$('selected').textContent='No account selected.';$('disconnect').hidden=true;};
   const connected=()=>selected&&localAccounts([selected.wallet]).some(row=>row.account===selected.account);
   function showProgress(){
     const p=session?.status();
@@ -75,12 +75,26 @@ export async function mountRecoveryApp(host,{client,packageId,chainIdentifier,re
       finally{if(!disposed)b.disabled=false;}
     });
     for(const row of localAccounts(wallets))button($('accounts'),row.wallet.name+' · '+row.account.address,()=>{
-      clearSelection();selected=row;$('selected').textContent='Selected '+row.account.address;updateProof();
+      clearSelection();selected=row;$('selected').textContent='Selected '+row.account.address;$('disconnect').hidden=false;$('disconnect').textContent=typeof row.wallet.features['standard:disconnect']?.disconnect==='function'?'Disconnect selected wallet':'Clear selected account';updateProof();
     });
     if(!wallets.length)$('providers').textContent='No eligible localnet Wallet Standard provider detected.';
     showProgress();
   }
   function discard(){clearWorkflow();clearProof();session?.cancel();session=undefined;showProgress();}
+  $('disconnect').onclick=async e=>{
+    if(!e.isTrusted||!selected)return;
+    const wallet=selected.wallet;
+    // Invalidate signed bytes before awaiting provider code. Disconnect errors
+    // cannot revive a discarded review, and a provider without disconnect is
+    // only locally deselected (not falsely reported disconnected).
+    discard();clearSelection();refresh();
+    const current=revision;
+    const disconnect=wallet.features['standard:disconnect'];
+    if(typeof disconnect?.disconnect==='function'){
+      try{await disconnect.disconnect();if(!disposed&&current===revision)refresh();}
+      catch{if(!disposed&&current===revision)$('selected').textContent='Account cleared. Wallet disconnect was not confirmed.';}
+    }
+  };
   $('reset').onclick=e=>{if(e.isTrusted)discard();};
   $('policy').oninput=()=>{if(session)discard();};
   $('policy').onsubmit=e=>{

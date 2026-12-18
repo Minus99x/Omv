@@ -116,7 +116,25 @@ const {setTimeout:sleep}=require('node:timers/promises');
     }
     const enrolled=await enroll('enroll','1','days');
     const cancelled=await readVault(client,packageId,enrolled);
-    await existing('cancel',enrolled);await reviewAndSend('cancel');
+    await existing('cancel',enrolled);
+    const executed=()=>rpcCalls.filter(v=>v.endsWith('/ExecuteTransaction')).length;
+    const beforeCancel=executed();
+    await panel.getByRole('button',{name:'Prepare unsigned transaction'}).click();
+    await consent(p.getByRole('button',{name:'Request signature'}),false);
+    await p.getByText('Signature unavailable. Prepare a new review.').waitFor();
+    assert.equal(await p.getByRole('button',{name:'Submit signed local transaction'}).count(),0);
+    assert.equal(executed(),beforeCancel);
+    // Approve the next request but explicitly disconnect before submitting.
+    await panel.getByRole('button',{name:'Prepare unsigned transaction'}).click();
+    await consent(p.getByRole('button',{name:'Request signature'}));
+    await p.getByText('Signed. Not submitted.').waitFor();
+    await p.getByRole('button',{name:'Disconnect selected wallet',exact:true}).click();
+    await p.getByText('No account selected.',{exact:true}).waitFor();
+    await p.getByRole('button',{name:'Owner wallet · '+owner,exact:true}).waitFor({state:'detached'});
+    assert.equal(await p.getByRole('button',{name:'Submit signed local transaction'}).count(),0);
+    assert.equal(executed(),beforeCancel);
+    assert.deepEqual(await readVault(client,packageId,enrolled),cancelled);
+    await select('Owner wallet',owner);await existing('cancel',enrolled);await reviewAndSend('cancel');
     await p.getByText('Cancellation confirmed',{exact:true}).waitFor();
     await readClosure(client,chainIdentifier,receipts.cancel,cancelled,'cancel');
     // No seeded fixture: both enrollment and recovery originate exclusively in
@@ -140,10 +158,10 @@ const {setTimeout:sleep}=require('node:timers/promises');
     await p.getByText('Recovery confirmed',{exact:true}).waitFor();
     const closure=await readClosure(client,chainIdentifier,receipts.recover,quorum,'recover');
     assert.equal(closure.recipient,destination);assert.equal(await balance(destination),1000000n);
-    assert.deepEqual(await worker.evaluate(()=>globalThis.fixturePublic.stats),{proof:6,sign:8,declined:1});
+    assert.deepEqual(await worker.evaluate(()=>globalThis.fixturePublic.stats),{proof:6,sign:9,declined:2});
     assert.equal(new Set(Object.values(receipts)).size,8);
     await p.close();
     console.log('OMEGAVAULT_BROWSER_LEDGER '+JSON.stringify({sha:process.env.GITHUB_SHA,chainIdentifier,packageId,
-      enrolled,recovery,heartbeatReset:true,recoveryEnrolledByBrowser:true,receivedMist:'1000000',receipts,provider:'installed-disposable-wallet-standard-extension',extensionConsent:true,declinedProof:true,standaloneHost:true,crossOriginDenied:true,rpcCalls:rpcCalls.length}));
+      enrolled,recovery,heartbeatReset:true,recoveryEnrolledByBrowser:true,receivedMist:'1000000',receipts,provider:'installed-disposable-wallet-standard-extension',extensionConsent:true,declinedProof:true,declinedTransaction:true,disconnectInvalidatedSignature:true,standaloneHost:true,crossOriginDenied:true,rpcCalls:rpcCalls.length}));
   }finally{await browser?.close();extension?.dispose();await host.close()}
 })().catch(error=>{console.error(error.stack);process.exitCode=1});
