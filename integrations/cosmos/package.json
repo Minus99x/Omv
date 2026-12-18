@@ -6,6 +6,7 @@
     "test": "node --test transfer.test.mjs signing.test.mjs authorization.test.mjs"
   },
   "dependencies": {
+    "@cosmjs/cosmwasm-stargate": "0.37.0",
     "@cosmjs/proto-signing": "0.37.0",
     "@cosmjs/stargate": "0.37.0",
     "cosmjs-types": "0.10.1"
