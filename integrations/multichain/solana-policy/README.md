@@ -68,3 +68,31 @@ LiteSVM proof, but still a disposable single-node local ledger, not mainnet,
 wallet extension, or audit.
 
 December 18 full-validator run: 8 confirmed and 12 program-denied transaction receipts, plus the exact signed replay submission rejected by simulation and a fresh replay denied by the program. The independent RPC balance delta was 1,000,000 lamports, with recovery signature 4BPSHDyKygrYVVfZmvFb2DkXwQxfFqDTH5PrSgBDYkDdqmhDyqX7K2a9XAiPw1XGiCxmY8DPi8Kkaw3TwJeNjgrq at slot 144. The owner cancellation returned the principal at slot 148. See evidence-validator-20261218.json and validator-20261218.log. The validator was stopped and the temporary ledger deleted.
+
+### Verified application reader (LiteSVM)
+
+The application-facing `verified-vault.mjs` builds unsigned actions only
+after reading the native account and comparing all enrolled fields, owner,
+destination, full guardian list, threshold, delay and principal against a
+trusted enrollment record. It uses Solana Kit 8.6.0 (MIT) account codecs and
+PDA derivation; minimal state glue matches the pinned Borsh program ABI
+and the solana-loader-v3-interface 3.0.0 upgradeable-loader layout already
+pinned in Cargo.lock. It checks the actual ProgramData address, executable
+program and loader owners, absent upgrade authority and exact loaded ELF
+hash. Time, quorum, approvals, terminal state and rent reserve come from
+the native VM. No signing or submission occurs in the reader.
+
+The unchanged SBF artifact matches the previously confirmed validator
+ELF SHA-256 35406adb96f0623b4909c01147027c2d42c4b0a7e7bdd2226bda14cb2e14d68d.
+The changed reader was exercised with actual signed native LiteSVM
+operations using `node solana-policy/ledger-check.mjs
+solana-policy/target/sbpfv1-solana-solana/release/omega_solana_policy.so`
+from integrations/multichain. Eight successful native receipts and 12
+program denials, signed replay rejection, heartbeat reset, fixed 1,000,000
+lamports payout and cancellation; independently reopened terminal accounts,
+wrong program hash and wrong expected destination rejected by the client.
+Evidence: `evidence-verified-client-20261218.json`. No new dependency.
+This adapter is explicitly restricted to the native isolated VM; RPC
+deployment verification, independent wallet and full-validator execution
+of this changed client remain unverified. Prior validator evidence remains
+intact.
