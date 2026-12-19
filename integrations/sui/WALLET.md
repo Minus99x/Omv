@@ -259,3 +259,29 @@ CLI-only browser path: wrong-signer and edited-review negatives, two guardian
 approvals, fixed-destination recovery and owner cancellation. Existing
 browser-only enrollment via the installed extension remains independently
 tested; no keys enter the standalone app or its host.
+
+### Independent native signer: Open Wallet Standard
+
+The detached review accepts the explicit `ows-1.4.5` public JSON format in
+addition to the official Sui CLI output. It never imports or requests a secret.
+For an existing Ed25519 account, the user needs its known public key in hex,
+the signed raw hex transaction signature, the reviewed BCS (unchanged), and
+the Sui address. The SDK derives the address from the public key and verifies
+Sui transaction intent before enabling a separate explicit submission. OWS is
+not a Wallet Standard browser extension; public-key discovery in OWS is not
+implemented here. The app still only submits to its genesis-bound isolated
+local ledger. No OWS network submission or account policy service is used.
+
+Test infrastructure imports only disposable keys into encrypted temporary OWS
+wallets and destroys them afterwards. The native package is pinned to
+`@open-wallet-standard/core@1.4.5` (upstream
+https://github.com/open-wallet-standard/core/commit/947f5627cb71299951cd3163b178f1c2b1e9c850).
+MIT license, copyright 2026 MoonPay, Inc.; exact notice in OWS-LICENSE.txt.
+Registry integrity (core):
+`sha512-LyoxMJV7cl3Jf1LFOaCaO0eCsvSXiEamFK+LyVWf9UtcsR3VRUsUadQ6+WrxMIkv4IstOYSJSIUY+8XCs+LSJA==`.
+All native binding integrity pins are in package-lock.json. This independent
+signer is tested for enrollment intent and detached native BCS signatures;
+the isolated browser-ledger gate checks real enrollment, approvals, heartbeat,
+recovery and cancellation. A passing run is required before claiming ledger
+verification. Independent third-party browser extension verification remains
+separate, and this is not a production deployment.

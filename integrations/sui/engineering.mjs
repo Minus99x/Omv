@@ -42,7 +42,16 @@ function check() {
       new Set(cliLabels.map(label=>proof.cliReceipts[label])).size!==cliLabels.length||
       cliLabels.some(label=>Object.values(proof.receipts).includes(proof.cliReceipts[label])))
       return decide('repair-cli-browser-ledger',false,'Missing independent browser CLI transaction evidence');
-    return decide('verify-third-party-wallet-provider',true,'Installed disposable Wallet Standard extension, independent application-session guardian proof exchange, native 2-of-3 recovery, official CLI detached signing through the standalone browser, and historical receipts confirmed; independent third-party wallet remains unverified');
+    const owsLabels=[...cliLabels,'priorApproval','heartbeat'];
+    if(proof.owsProvider!=='open-wallet-standard-1.4.5'||proof.owsReceivedMist!=='1000000'||
+      proof.owsWrongSignerRejected!==true||proof.owsEditedReviewInvalidated!==true||proof.owsHeartbeatReset!==true||
+      !['enroll','enrollCancel'].every(label=>proof.owsEnrollmentProofs?.[label]?.allKeysVerified===true&&
+        proof.owsEnrollmentProofs[label].wrongSignerRejected===true&&typeof proof.owsEnrollmentProofs[label].policyHash==='string')||
+      !owsLabels.every(label=>typeof proof.owsReceipts?.[label]==='string'&&proof.owsReceipts[label].length>30)||
+      new Set(owsLabels.map(label=>proof.owsReceipts[label])).size!==owsLabels.length||
+      owsLabels.some(label=>[...Object.values(proof.receipts),...Object.values(proof.cliReceipts)].includes(proof.owsReceipts[label])))
+      return decide('repair-ows-browser-ledger',false,'Missing independent OWS signing and recovery evidence');
+    return decide('verify-independent-wallet-standard-provider',true,'Independent Open Wallet Standard native signer, official CLI, installed disposable Wallet Standard extension, and native policy recovery confirmed; independent Wallet Standard browser extension remains unverified');
   }
   if (process.argv[2] === '--browser') {
     const result=run(process.execPath,['recovery-app-check.cjs'],120000);

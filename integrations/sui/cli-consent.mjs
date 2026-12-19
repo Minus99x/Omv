@@ -1,3 +1,4 @@
+import {fromBase64,toHex} from '@mysten/sui/utils';
 import {acceptSuiCliReview} from './cli-review.mjs';
 
 // The user retains the signer entirely outside the app. Only exact public
@@ -15,15 +16,21 @@ export function mountCliConsent(host,{request,details},onSigned){
     <section><strong>Review for external Sui CLI signing</strong><pre></pre>
     <label>Reviewed BCS transaction<textarea rows="3" readonly spellcheck="false"></textarea></label>
     <label>Offline Sui CLI command<textarea rows="3" readonly spellcheck="false"></textarea></label>
-    <p>Run this command in your own Sui CLI. Paste only its signed JSON output, never a key or recovery phrase.</p>
+    <p>Run this command in your own Sui CLI. Paste only signed public JSON, never a private key or recovery phrase.</p>
+    <details><summary>Open Wallet Standard (OWS) 1.4.5</summary>
+    <label>Reviewed transaction hex<textarea rows="3" readonly spellcheck="false"></textarea></label>
+    <p>Use your own offline OWS wallet to sign the transaction hex for sui:localnet. Import JSON with the following public fields. The signer public key must already be known; do not export a secret to obtain it.</p><pre data-ows-format></pre></details>
     <label>Signed CLI JSON<textarea rows="4" spellcheck="false" autocomplete="off"></textarea></label>
     <button type="button">Verify imported CLI signature</button><button type="button">Decline CLI review</button>
     <output role="status">Not signed or submitted.</output></section>`;
-  const [bcs,command,input]=root.querySelectorAll('textarea');
+  const [bcs,command,hex,input]=root.querySelectorAll('textarea');
   const [approve,decline]=root.querySelectorAll('button'),status=root.querySelector('output');
   root.querySelector('pre').textContent=[details,'Ledger    '+request.chainIdentifier,'Digest    '+request.digest].join('\n');
   bcs.value=request.bytes;
   command.value='sui keytool --json sign --address '+request.account+' --data '+request.bytes;
+  hex.value=toHex(fromBase64(request.bytes));
+  root.querySelector('[data-ows-format]').textContent=JSON.stringify({format:'ows-1.4.5',suiAddress:request.account,
+    rawTxData:request.bytes,publicKeyHex:'<32-byte public Ed25519 key in hex>',rawSignatureHex:'<64-byte OWS signature in hex>'},null,2);
   let closed=false;
   const close=message=>{closed=true;request.cancel();approve.disabled=decline.disabled=input.disabled=true;input.value='';status.textContent=message;};
   decline.onclick=e=>{if(e.isTrusted&&!closed)close('CLI review cancelled.');};

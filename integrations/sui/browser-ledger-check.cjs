@@ -243,6 +243,13 @@ const {setTimeout:sleep}=require('node:timers/promises');
     // the actual guardian quorum, recovery and cancellation run in the UI.
     const {disposableCliSigner}=await import('./disposable-cli-signer.mjs');
     const {vaultAction}=await import('./vault-actions.mjs');
+    const {disposableOwsSigner}=await import('./disposable-ows-signer.mjs');
+    const {createLocalSuiEnrollment}=await import('./sui-enrollment-session.mjs');
+    const {prepareSuiEnrollment}=await import('./sui-enrollment-transaction.mjs');
+    const {prepareLocalReview}=await import('./wallet-review.mjs');
+    const {acceptSuiCliReview}=await import('./cli-review.mjs');
+    const {localSubmission}=await import('./local-submission.mjs');
+    async function externalCase(factory,ows=false){
     const cliKeys=Array.from({length:3},()=>new Ed25519Keypair());
     const [cliOwner,cliG1,cliG2]=cliKeys.map(k=>k.toSuiAddress());
     const cliDestination=new Ed25519Keypair().toSuiAddress(),cliReceipts={};
@@ -251,10 +258,23 @@ const {setTimeout:sleep}=require('node:timers/promises');
       for(let i=0;i<45&&await balance(recipient)<100000000n;i++)await sleep(500);
       assert(await balance(recipient)>=100000000n);
     }
-    const cli=disposableCliSigner(cliKeys);
+    const cli=factory(cliKeys),enrollmentProofs={};
     let cliWrongSignerRejected=false,cliEditedReviewInvalidated=false;
     try{
       async function fixtureVault(label){
+        if(ows){
+          const session=createLocalSuiEnrollment({origin:host.origin,chainIdentifier,packageId,amountMist:1000000n,
+            owner:cliOwner,destination:cliDestination,guardians:[cliG1,cliG2],threshold:2,delayMs:1000n});
+          assert.equal(await session.submit(cliOwner,cli.proof(cliG1,session.message(cliOwner))),false);
+          for(const actor of [cliOwner,cliG1,cliG2])assert.equal(await session.submit(actor,cli.proof(actor,session.message(actor))),true);
+          assert.equal(session.status().allKeysVerified,true);
+          const tx=prepareSuiEnrollment(session,{account:cliOwner,policyHash:session.policyHash,packageId,amountMist:1000000n,chainIdentifier});
+          const request=await prepareLocalReview({client,transaction:tx,account:cliOwner,chainIdentifier});
+          const payload=await acceptSuiCliReview(request,cli.sign(cliOwner,request.bytes));
+          const record=await localSubmission({client,request,payload}).submit();
+          cliReceipts[label]=record.digest;enrollmentProofs[label]={allKeysVerified:true,wrongSignerRejected:true,policyHash:session.policyHash};
+          return shared(await confirmed(record.digest));
+        }
         const tx=vaultAction(packageId,cliOwner,{kind:'enroll',destination:cliDestination,
           guardians:[cliG1,cliG2],threshold:2n,delayMs:1000n,amountMist:1000000n});
         const bytes=await tx.build({client}),digest=await tx.getDigest();
@@ -304,6 +324,15 @@ const {setTimeout:sleep}=require('node:timers/promises');
       await cliAddress.fill(cliG2);
       await p.getByRole('button',{name:'Submit signed local transaction'}).waitFor({state:'detached'});
       assert.equal(executed(),before);cliEditedReviewInvalidated=true;
+      if(ows){
+        await cliSend('priorApproval',cliG1,'approve',cliVault);
+        const prior=await readVault(client,packageId,cliVault);
+        await cliSend('heartbeat',cliOwner,'heartbeat',cliVault);
+        const reset=await readVault(client,packageId,cliVault);
+        assert.equal(reset.round,'1');assert.deepEqual(reset.approvals,[]);
+        assert(BigInt(reset.eligible_ms)>BigInt(prior.eligible_ms));
+        await sleep(1200);
+      }
       await cliSend('approve1',cliG1,'approve',cliVault);
       await cliSend('approve2',cliG2,'approve',cliVault);
       const cliState=await readVault(client,packageId,cliVault);
@@ -316,10 +345,15 @@ const {setTimeout:sleep}=require('node:timers/promises');
       await readClosure(client,chainIdentifier,cliReceipts.cancel,cancelState,'cancel');
       assert.equal(await balance(cliDestination),1000000n);
       assert.deepEqual(await worker.evaluate(()=>globalThis.fixturePublic.stats),{proof:8,sign:9,declined:2});
-      console.log('CLI_BROWSER_LEDGER',JSON.stringify({cliVault,cliCancelVault,cliDestination,cliWrongSignerRejected,cliEditedReviewInvalidated,cliReceipts,receivedMist:'1000000'}));
+      const result={cliVault,cliCancelVault,cliDestination,cliWrongSignerRejected,cliEditedReviewInvalidated,cliReceipts,receivedMist:String(await balance(cliDestination)),enrollmentProofs};
+      console.log(ows?'OWS_BROWSER_LEDGER':'CLI_BROWSER_LEDGER',JSON.stringify(result));
+      return result;
     }finally{cli.dispose();}
+    }
+    const cli=await externalCase(disposableCliSigner),ows=await externalCase(disposableOwsSigner,true);
     await p.close();
     console.log('OMEGAVAULT_BROWSER_LEDGER '+JSON.stringify({sha:process.env.GITHUB_SHA,chainIdentifier,packageId,immutableDeployment:true,publishDigest,moduleSha256,
-      enrolled,recovery,heartbeatReset:true,recoveryEnrolledByBrowser:true,recreatedWalletAccountRecords:true,independentGuardianProofExchange:true,exchangeTamperRejected:true,exchangeReplayRejected:true,receivedMist:'1000000',readOnlyStatus:true,historicalReceiptAfterReload:true,historicalWrongVaultRejected:true,historicalNonClosureRejected:true,historicalVaultVersion:historic.vaultVersion,historicalCoinVersion:historic.coinVersion,guardianCount:3,threshold:2,nonApprovingGuardian:g3,receipts,provider:'installed-disposable-wallet-standard-extension',extensionConsent:true,declinedProof:true,declinedTransaction:true,disconnectInvalidatedSignature:true,standaloneHost:true,crossOriginDenied:true,rpcCalls:rpcCalls.length,cliReceipts,cliWrongSignerRejected,cliEditedReviewInvalidated,cliReceivedMist:String(await balance(cliDestination))}));
+      enrolled,recovery,heartbeatReset:true,recoveryEnrolledByBrowser:true,recreatedWalletAccountRecords:true,independentGuardianProofExchange:true,exchangeTamperRejected:true,exchangeReplayRejected:true,receivedMist:'1000000',readOnlyStatus:true,historicalReceiptAfterReload:true,historicalWrongVaultRejected:true,historicalNonClosureRejected:true,historicalVaultVersion:historic.vaultVersion,historicalCoinVersion:historic.coinVersion,guardianCount:3,threshold:2,nonApprovingGuardian:g3,receipts,provider:'installed-disposable-wallet-standard-extension',extensionConsent:true,declinedProof:true,declinedTransaction:true,disconnectInvalidatedSignature:true,standaloneHost:true,crossOriginDenied:true,rpcCalls:rpcCalls.length,cliReceipts:cli.cliReceipts,cliWrongSignerRejected:cli.cliWrongSignerRejected,cliEditedReviewInvalidated:cli.cliEditedReviewInvalidated,cliReceivedMist:cli.receivedMist,
+      owsProvider:'open-wallet-standard-1.4.5',owsReceipts:ows.cliReceipts,owsWrongSignerRejected:ows.cliWrongSignerRejected,owsEditedReviewInvalidated:ows.cliEditedReviewInvalidated,owsReceivedMist:ows.receivedMist,owsEnrollmentProofs:ows.enrollmentProofs,owsHeartbeatReset:true}));
   }finally{await browser?.close();extension?.dispose();await host.close()}
 })().catch(error=>{console.error(error.stack);process.exitCode=1});
