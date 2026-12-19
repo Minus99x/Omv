@@ -1,0 +1,1144 @@
+{
+  "schema": "omegavault.coverage-matrix.v1",
+  "asOf": "2026-12-19",
+  "controllingDirective": "a657a092e448e7ef80485025c5c304888e2647e3",
+  "cumulativeParent": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
+  "phase": "A",
+  "gate": "No Phase B or C until every non-frozen row is Phase A COMPLETE; COMPLETE refers only to verified native infrastructure boundaries on stated disposable environment. No claim of production readiness or novel recovery completion.",
+  "inventorySources": [
+    "December 19 execution specification mandatory inventory",
+    "engineering/network-families.json (existing target names; governing private documents not copied)",
+    "Existing public native review paths"
+  ],
+  "commitConvention": "SELF resolves to the Git commit introducing this matrix and the referenced evidence. Subsequent revision replaces SELF with that exact SHA. For archived evidence, evidenceCommit identifies the cumulative public tree that contains it.",
+  "targets": [
+    {
+      "network": "Ethereum",
+      "family": "evm",
+      "targetSource": "engineering/network-families.json (target inventory)",
+      "phaseA": "COMPLETE",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseC": "GATED",
+      "packages": [
+        {
+          "name": "ethers",
+          "version": "6.17.0",
+          "license": "MIT",
+          "integrity": "sha512-BpyrpIPJ3ydEVow8zGaz1DuPS7YU8DcWxuBnY9a0UA/lvAPwrMr+EPXsfrul628SRaekPNeIM4UFh/91GWZang==",
+          "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "Geth alltools Linux amd64",
+          "version": "1.16.5-737ffd1b",
+          "license": "GPL-3.0 / LGPL-3.0",
+          "sha256": "b01d53b69edb258b2a59c7558724fd0360d44348a22779b3acb012056156965b",
+          "source": "https://geth.ethereum.org/downloads/ (official fingerprint detached signature verified)"
+        }
+      ],
+      "integrationPaths": [
+        "integrations/multichain/native-evm/ethereum-transfer.mjs",
+        "integrations/multichain/native-evm/run-ethereum-dev.sh",
+        "integrations/multichain/enrollment.mjs"
+      ],
+      "nativeRuntime": "Geth isolated developer chain 1337; not multi-node consensus",
+      "evidence": [
+        {
+          "path": "integrations/multichain/native-evm/ethereum-evidence-20261219.log",
+          "scope": "Actual native developer ledger",
+          "positive": "Native account proof, signed 1 ETH mined, independently checked receipt and recipient balance",
+          "negative": "Wrong owner/challenge, wrong chain, unfunded signer and confirmed replay rejected",
+          "sha256": "8872dca22ad24a648fb43d01e6d559109191f356210e1ae009c1dc2ab9471b69"
+        },
+        {
+          "path": "Historical archived OmegaVault v0.4.3 Sepolia native test ETH evidence",
+          "scope": "Documented prior achievement only; not newly verified or Safe proof"
+        }
+      ],
+      "evidenceCommit": "SELF",
+      "blockers": [],
+      "nextMissingOperation": "Phase B gated by entire inventory; no further Phase A retesting"
+    },
+    {
+      "network": "XDC",
+      "family": "evm",
+      "targetSource": "engineering/network-families.json (target inventory)",
+      "phaseA": "INCOMPLETE",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseC": "GATED",
+      "packages": [
+        {
+          "name": "ethers",
+          "version": "6.17.0",
+          "license": "MIT",
+          "integrity": "sha512-BpyrpIPJ3ydEVow8zGaz1DuPS7YU8DcWxuBnY9a0UA/lvAPwrMr+EPXsfrul628SRaekPNeIM4UFh/91GWZang==",
+          "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "@safe-global/protocol-kit",
+          "version": "8.0.13",
+          "license": "MIT",
+          "integrity": "sha512-SHJKAoext/DwTJPUxY3ihIgeCl7WKNJ+pWaCb2EKrRnrjgvQTy63/CHwzZzBmyENJdTP66dG0kI2+62Kl21oog==",
+          "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "@openzeppelin/contracts",
+          "version": "5.6.1",
+          "license": "MIT",
+          "integrity": "sha512-Ly6SlsVJ3mj+b18W3R8gNufB7dTICT105fJhodGAGgyC2oqnBAhqSiNDJ8V8DLY05cCz81GLI0CU5vNYA1EC/w==",
+          "lock": "integrations/multichain/package-lock.json"
+        }
+      ],
+      "integrationPaths": [
+        "integrations/multichain/enrollment.mjs",
+        "integrations/multichain/safe.mjs"
+      ],
+      "nativeRuntime": "XDPoSChain required; not integrated",
+      "evidence": [
+        {
+          "path": "integrations/multichain/README.md",
+          "scope": "Offline key proof only",
+          "positive": "XDC EIP-191 EOA format proof",
+          "negative": "No native network evidence"
+        }
+      ],
+      "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
+      "blockers": [
+        "Official v2.6.8 release had no downloadable binary assets; Go compiler absent; EIP-191 proof exists but native ledger missing.",
+        "Shared EVM SDKs are not evidence of this network's functionality"
+      ],
+      "nextMissingOperation": "Acquire verified complete chain-specific toolchain and build disposable account + native transfer path"
+    },
+    {
+      "network": "Polygon",
+      "family": "evm",
+      "targetSource": "engineering/network-families.json (target inventory)",
+      "phaseA": "INCOMPLETE",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseC": "GATED",
+      "packages": [
+        {
+          "name": "ethers",
+          "version": "6.17.0",
+          "license": "MIT",
+          "integrity": "sha512-BpyrpIPJ3ydEVow8zGaz1DuPS7YU8DcWxuBnY9a0UA/lvAPwrMr+EPXsfrul628SRaekPNeIM4UFh/91GWZang==",
+          "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "@safe-global/protocol-kit",
+          "version": "8.0.13",
+          "license": "MIT",
+          "integrity": "sha512-SHJKAoext/DwTJPUxY3ihIgeCl7WKNJ+pWaCb2EKrRnrjgvQTy63/CHwzZzBmyENJdTP66dG0kI2+62Kl21oog==",
+          "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "@openzeppelin/contracts",
+          "version": "5.6.1",
+          "license": "MIT",
+          "integrity": "sha512-Ly6SlsVJ3mj+b18W3R8gNufB7dTICT105fJhodGAGgyC2oqnBAhqSiNDJ8V8DLY05cCz81GLI0CU5vNYA1EC/w==",
+          "lock": "integrations/multichain/package-lock.json"
+        }
+      ],
+      "integrationPaths": [
+        "integrations/multichain/enrollment.mjs",
+        "integrations/multichain/safe.mjs"
+      ],
+      "nativeRuntime": "Bor + Heimdall required; not integrated",
+      "evidence": [],
+      "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
+      "blockers": [
+        "No verified chain-native runtime or submission/receipt integration located.",
+        "Shared EVM SDKs are not evidence of this network's functionality"
+      ],
+      "nextMissingOperation": "Acquire verified complete chain-specific toolchain and build disposable account + native transfer path"
+    },
+    {
+      "network": "BNB Smart Chain",
+      "family": "evm",
+      "targetSource": "engineering/network-families.json (target inventory)",
+      "phaseA": "INCOMPLETE",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseC": "GATED",
+      "packages": [
+        {
+          "name": "ethers",
+          "version": "6.17.0",
+          "license": "MIT",
+          "integrity": "sha512-BpyrpIPJ3ydEVow8zGaz1DuPS7YU8DcWxuBnY9a0UA/lvAPwrMr+EPXsfrul628SRaekPNeIM4UFh/91GWZang==",
+          "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "@safe-global/protocol-kit",
+          "version": "8.0.13",
+          "license": "MIT",
+          "integrity": "sha512-SHJKAoext/DwTJPUxY3ihIgeCl7WKNJ+pWaCb2EKrRnrjgvQTy63/CHwzZzBmyENJdTP66dG0kI2+62Kl21oog==",
+          "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "@openzeppelin/contracts",
+          "version": "5.6.1",
+          "license": "MIT",
+          "integrity": "sha512-Ly6SlsVJ3mj+b18W3R8gNufB7dTICT105fJhodGAGgyC2oqnBAhqSiNDJ8V8DLY05cCz81GLI0CU5vNYA1EC/w==",
+          "lock": "integrations/multichain/package-lock.json"
+        }
+      ],
+      "integrationPaths": [
+        "integrations/multichain/enrollment.mjs",
+        "integrations/multichain/safe.mjs"
+      ],
+      "nativeRuntime": "BSC geth fork required; not integrated",
+      "evidence": [],
+      "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
+      "blockers": [
+        "Official v1.5.7 binary lacked release asset digest; not executed; exact artifact provenance required.",
+        "Shared EVM SDKs are not evidence of this network's functionality"
+      ],
+      "nextMissingOperation": "Acquire verified complete chain-specific toolchain and build disposable account + native transfer path"
+    },
+    {
+      "network": "Arbitrum",
+      "family": "evm",
+      "targetSource": "engineering/network-families.json (target inventory)",
+      "phaseA": "INCOMPLETE",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseC": "GATED",
+      "packages": [
+        {
+          "name": "ethers",
+          "version": "6.17.0",
+          "license": "MIT",
+          "integrity": "sha512-BpyrpIPJ3ydEVow8zGaz1DuPS7YU8DcWxuBnY9a0UA/lvAPwrMr+EPXsfrul628SRaekPNeIM4UFh/91GWZang==",
+          "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "@safe-global/protocol-kit",
+          "version": "8.0.13",
+          "license": "MIT",
+          "integrity": "sha512-SHJKAoext/DwTJPUxY3ihIgeCl7WKNJ+pWaCb2EKrRnrjgvQTy63/CHwzZzBmyENJdTP66dG0kI2+62Kl21oog==",
+          "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "@openzeppelin/contracts",
+          "version": "5.6.1",
+          "license": "MIT",
+          "integrity": "sha512-Ly6SlsVJ3mj+b18W3R8gNufB7dTICT105fJhodGAGgyC2oqnBAhqSiNDJ8V8DLY05cCz81GLI0CU5vNYA1EC/w==",
+          "lock": "integrations/multichain/package-lock.json"
+        }
+      ],
+      "integrationPaths": [
+        "integrations/multichain/enrollment.mjs",
+        "integrations/multichain/safe.mjs"
+      ],
+      "nativeRuntime": "Nitro required; not integrated",
+      "evidence": [],
+      "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
+      "blockers": [
+        "No verified Nitro local execution.",
+        "Shared EVM SDKs are not evidence of this network's functionality"
+      ],
+      "nextMissingOperation": "Acquire verified complete chain-specific toolchain and build disposable account + native transfer path"
+    },
+    {
+      "network": "Optimism",
+      "family": "evm",
+      "targetSource": "engineering/network-families.json (target inventory)",
+      "phaseA": "INCOMPLETE",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseC": "GATED",
+      "packages": [
+        {
+          "name": "ethers",
+          "version": "6.17.0",
+          "license": "MIT",
+          "integrity": "sha512-BpyrpIPJ3ydEVow8zGaz1DuPS7YU8DcWxuBnY9a0UA/lvAPwrMr+EPXsfrul628SRaekPNeIM4UFh/91GWZang==",
+          "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "@safe-global/protocol-kit",
+          "version": "8.0.13",
+          "license": "MIT",
+          "integrity": "sha512-SHJKAoext/DwTJPUxY3ihIgeCl7WKNJ+pWaCb2EKrRnrjgvQTy63/CHwzZzBmyENJdTP66dG0kI2+62Kl21oog==",
+          "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "@openzeppelin/contracts",
+          "version": "5.6.1",
+          "license": "MIT",
+          "integrity": "sha512-Ly6SlsVJ3mj+b18W3R8gNufB7dTICT105fJhodGAGgyC2oqnBAhqSiNDJ8V8DLY05cCz81GLI0CU5vNYA1EC/w==",
+          "lock": "integrations/multichain/package-lock.json"
+        }
+      ],
+      "integrationPaths": [
+        "integrations/multichain/enrollment.mjs",
+        "integrations/multichain/safe.mjs"
+      ],
+      "nativeRuntime": "op-geth + op-node required; not integrated",
+      "evidence": [],
+      "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
+      "blockers": [
+        "No verified OP Stack local execution.",
+        "Shared EVM SDKs are not evidence of this network's functionality"
+      ],
+      "nextMissingOperation": "Acquire verified complete chain-specific toolchain and build disposable account + native transfer path"
+    },
+    {
+      "network": "Base",
+      "family": "evm",
+      "targetSource": "engineering/network-families.json (target inventory)",
+      "phaseA": "INCOMPLETE",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseC": "GATED",
+      "packages": [
+        {
+          "name": "ethers",
+          "version": "6.17.0",
+          "license": "MIT",
+          "integrity": "sha512-BpyrpIPJ3ydEVow8zGaz1DuPS7YU8DcWxuBnY9a0UA/lvAPwrMr+EPXsfrul628SRaekPNeIM4UFh/91GWZang==",
+          "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "@safe-global/protocol-kit",
+          "version": "8.0.13",
+          "license": "MIT",
+          "integrity": "sha512-SHJKAoext/DwTJPUxY3ihIgeCl7WKNJ+pWaCb2EKrRnrjgvQTy63/CHwzZzBmyENJdTP66dG0kI2+62Kl21oog==",
+          "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "@openzeppelin/contracts",
+          "version": "5.6.1",
+          "license": "MIT",
+          "integrity": "sha512-Ly6SlsVJ3mj+b18W3R8gNufB7dTICT105fJhodGAGgyC2oqnBAhqSiNDJ8V8DLY05cCz81GLI0CU5vNYA1EC/w==",
+          "lock": "integrations/multichain/package-lock.json"
+        }
+      ],
+      "integrationPaths": [
+        "integrations/multichain/enrollment.mjs",
+        "integrations/multichain/safe.mjs"
+      ],
+      "nativeRuntime": "Base-specific OP Stack required; not integrated",
+      "evidence": [],
+      "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
+      "blockers": [
+        "No verified Base-specific native execution.",
+        "Shared EVM SDKs are not evidence of this network's functionality"
+      ],
+      "nextMissingOperation": "Acquire verified complete chain-specific toolchain and build disposable account + native transfer path"
+    },
+    {
+      "network": "Avalanche C-Chain",
+      "family": "evm",
+      "targetSource": "engineering/network-families.json (target inventory)",
+      "phaseA": "INCOMPLETE",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseC": "GATED",
+      "packages": [
+        {
+          "name": "ethers",
+          "version": "6.17.0",
+          "license": "MIT",
+          "integrity": "sha512-BpyrpIPJ3ydEVow8zGaz1DuPS7YU8DcWxuBnY9a0UA/lvAPwrMr+EPXsfrul628SRaekPNeIM4UFh/91GWZang==",
+          "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "@safe-global/protocol-kit",
+          "version": "8.0.13",
+          "license": "MIT",
+          "integrity": "sha512-SHJKAoext/DwTJPUxY3ihIgeCl7WKNJ+pWaCb2EKrRnrjgvQTy63/CHwzZzBmyENJdTP66dG0kI2+62Kl21oog==",
+          "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "@openzeppelin/contracts",
+          "version": "5.6.1",
+          "license": "MIT",
+          "integrity": "sha512-Ly6SlsVJ3mj+b18W3R8gNufB7dTICT105fJhodGAGgyC2oqnBAhqSiNDJ8V8DLY05cCz81GLI0CU5vNYA1EC/w==",
+          "lock": "integrations/multichain/package-lock.json"
+        }
+      ],
+      "integrationPaths": [
+        "integrations/multichain/enrollment.mjs",
+        "integrations/multichain/safe.mjs"
+      ],
+      "nativeRuntime": "AvalancheGo + Coreth required; not integrated",
+      "evidence": [],
+      "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
+      "blockers": [
+        "No verified native C-Chain execution.",
+        "Shared EVM SDKs are not evidence of this network's functionality"
+      ],
+      "nextMissingOperation": "Acquire verified complete chain-specific toolchain and build disposable account + native transfer path"
+    },
+    {
+      "network": "Bitcoin",
+      "family": "bitcoin-utxo",
+      "targetSource": "engineering/network-families.json (target inventory)",
+      "phaseA": "COMPLETE",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseC": "GATED",
+      "packages": [
+        {
+          "name": "bitcoinjs-lib",
+          "version": "7.0.5",
+          "license": "MIT",
+          "integrity": "sha512-xH24P1ile3QtyChzX1ITitcgpfZgDzG986gy1glbGXFsvcSnRX0P6p4m3nuTQfJ+j97va8py0leEK7xG8oxMqQ==",
+          "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "bip322-js",
+          "version": "4.0.1",
+          "license": "MIT",
+          "integrity": "sha512-d7r827rJP0yW6MgjHLhQFNMNu0uhOrQ/tICIMFDyKkEE+gaE4jk1YDtQl1QH5GoI6j9h4xIHnHI90upd89pBiw==",
+          "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "@bitcoinerlab/secp256k1",
+          "version": "1.2.0",
+          "license": "MIT",
+          "integrity": "sha512-jeujZSzb3JOZfmJYI0ph1PVpCRV5oaexCgy+RvCXV8XlY+XFB/2n3WOcvBsKLsOw78KYgnQrQWb2HrKE4be88Q==",
+          "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "ecpair",
+          "version": "3.0.2",
+          "license": "MIT",
+          "integrity": "sha512-q74N80jaqlSkOTx1Wki43KdQrGaz00CVHxU1fkTv4AJRCTu388uUJV+r4ZxaP1HKGLF7ygMic3lU7dt5o3r+Gg==",
+          "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "Bitcoin Core Linux x86_64",
+          "version": "28.0",
+          "license": "MIT",
+          "sha256": "7fe294b02b25b51acb8e8e0a0eb5af6bbafa7cd0c5b0e5fcbb61263104a82fbc",
+          "source": "https://bitcoincore.org/bin/bitcoin-core-28.0/"
+        }
+      ],
+      "integrationPaths": [
+        "integrations/multichain/utxo-proof.mjs",
+        "integrations/multichain/bitcoin-policy/run-disposable.sh",
+        "integrations/multichain/bitcoin-policy/README.md"
+      ],
+      "nativeRuntime": "Actual Core regtest",
+      "evidence": [
+        {
+          "path": "integrations/multichain/bitcoin-policy/detached-ledger-evidence-20261218.json",
+          "scope": "Actual Core regtest",
+          "positive": "SDK PSBT signatures, mined native spend/renewal/cancellation; 99,990,000 satoshis",
+          "negative": "Wrong signer, immature, replay, stale/canceled input denied; one guardian incomplete"
+        },
+        {
+          "path": "integrations/multichain/README.md",
+          "scope": "Key proof",
+          "positive": "BIP-322 P2WPKH ownership proof",
+          "negative": "No universal script support"
+        }
+      ],
+      "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
+      "blockers": [],
+      "nextMissingOperation": "Phase B gated; native script limitations preserved in prior README"
+    },
+    {
+      "network": "Litecoin",
+      "family": "bitcoin-utxo",
+      "targetSource": "engineering/network-families.json (target inventory)",
+      "phaseA": "COMPLETE",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseC": "GATED",
+      "packages": [
+        {
+          "name": "Litecoin native Core complete Linux x86_64 archive",
+          "version": "0.21.4",
+          "license": "MIT",
+          "sha256": "857fc41091f2bae65c3bf0fd4d388fca915fc93a03f16dd2578ac3cc92898390",
+          "source": "https://github.com/litecoin-project/litecoin/releases/tag/v0.21.4"
+        }
+      ],
+      "integrationPaths": [
+        "integrations/multichain/native-utxo/local-transfer.py",
+        "integrations/multichain/native-utxo/run-disposable.sh",
+        "integrations/multichain/native-utxo/README.md"
+      ],
+      "nativeRuntime": "Litecoin independent native Core regtest; wallet + CLI + RPC SDK interface",
+      "evidence": [
+        {
+          "path": "integrations/multichain/native-utxo/litecoin-evidence-20261219.log",
+          "scope": "Actual regtest",
+          "positive": "Ownership proof and exact 1 coin native mined transfer; independent outpoint and receipt checks",
+          "negative": "Wrong address and altered challenge, empty-key signing, unsigned admission, confirmed replay",
+          "sha256": "46f8d00c3724f36cb0fae8c2777c72c66243667c90fc4ba8e7c4bb7f9e6f64fd"
+        }
+      ],
+      "evidenceCommit": "SELF",
+      "blockers": [],
+      "nextMissingOperation": "Phase B gated; no novel recovery work"
+    },
+    {
+      "network": "Dogecoin",
+      "family": "bitcoin-utxo",
+      "targetSource": "engineering/network-families.json (target inventory)",
+      "phaseA": "COMPLETE",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseC": "GATED",
+      "packages": [
+        {
+          "name": "Dogecoin native Core complete Linux x86_64 archive",
+          "version": "1.14.9",
+          "license": "MIT",
+          "sha256": "4f227117b411a7c98622c970986e27bcfc3f547a72bef65e7d9e82989175d4f8",
+          "source": "https://github.com/dogecoin/dogecoin/releases/tag/v1.14.9"
+        }
+      ],
+      "integrationPaths": [
+        "integrations/multichain/native-utxo/local-transfer.py",
+        "integrations/multichain/native-utxo/run-disposable.sh",
+        "integrations/multichain/native-utxo/README.md"
+      ],
+      "nativeRuntime": "Dogecoin independent native Core regtest; wallet + CLI + RPC SDK interface",
+      "evidence": [
+        {
+          "path": "integrations/multichain/native-utxo/dogecoin-evidence-20261219.log",
+          "scope": "Actual regtest",
+          "positive": "Ownership proof and exact 1 coin native mined transfer; independent outpoint and receipt checks",
+          "negative": "Wrong address and altered challenge, empty-key signing, unsigned admission, confirmed replay",
+          "sha256": "98481663818a495a43f0305ab4cd43e7d406b07522a83c72f031a51e19421b9f"
+        }
+      ],
+      "evidenceCommit": "SELF",
+      "blockers": [],
+      "nextMissingOperation": "Phase B gated; no novel recovery work"
+    },
+    {
+      "network": "Bitcoin Cash",
+      "family": "bitcoin-utxo",
+      "targetSource": "engineering/network-families.json (target inventory)",
+      "phaseA": "COMPLETE",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseC": "GATED",
+      "packages": [
+        {
+          "name": "Bitcoin Cash native Core complete Linux x86_64 archive",
+          "version": "29.2.0",
+          "license": "MIT",
+          "sha256": "23bbe9ff749136a9b832a2a59023ce76a5391322c1ea2f4f24b5b91f035081bc",
+          "source": "https://github.com/bitcoin-cash-node/bitcoin-cash-node/releases/tag/v29.2.0"
+        }
+      ],
+      "integrationPaths": [
+        "integrations/multichain/native-utxo/local-transfer.py",
+        "integrations/multichain/native-utxo/run-disposable.sh",
+        "integrations/multichain/native-utxo/README.md"
+      ],
+      "nativeRuntime": "Bitcoin Cash independent native Core regtest; wallet + CLI + RPC SDK interface",
+      "evidence": [
+        {
+          "path": "integrations/multichain/native-utxo/bitcoin-cash-evidence-20261219.log",
+          "scope": "Actual regtest",
+          "positive": "Ownership proof and exact 1 coin native mined transfer; independent outpoint and receipt checks",
+          "negative": "Wrong address and altered challenge, empty-key signing, unsigned admission, confirmed replay",
+          "sha256": "5b166074449c900fc7d381f78810d506bcb1c089601448112ffc468d0146845e"
+        }
+      ],
+      "evidenceCommit": "SELF",
+      "blockers": [],
+      "nextMissingOperation": "Phase B gated; no novel recovery work"
+    },
+    {
+      "network": "XRP Ledger",
+      "family": "xrpl",
+      "targetSource": "engineering/network-families.json (target inventory)",
+      "phaseA": "COMPLETE",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseC": "GATED",
+      "packages": [
+        {
+          "name": "xrpl",
+          "version": "6.0.0",
+          "license": "ISC",
+          "integrity": "sha512-GLn4FXlwJTVpcr2WfmPszTCMv53d7JfOxEnS2CguUC/QRC8HRJG+QlEYdHrIHTkHjK/ItHyLuNoB3wn06x1NUw==",
+          "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "ripple-keypairs",
+          "version": "4.0.0",
+          "license": "ISC",
+          "integrity": "sha512-fnHomqqT+Q3wuqH9rPsWDb8ilkuoUb4kadmxJx1O7vv5vlaBYsUedL6Quf9uBze3iYVBRc8Dj961GlxiQXiDuQ==",
+          "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "rippled amd64 deb",
+          "version": "3.1.3-1",
+          "license": "ISC",
+          "sha256": "2d7bcca6c8148c395d827681870a5e033521719c2d2c34b64d2cf923af3aa07c",
+          "source": "https://repos.ripple.com/repos/rippled-deb/"
+        }
+      ],
+      "integrationPaths": [
+        "integrations/multichain/enrollment.mjs",
+        "integrations/multichain/xrpl-policy/README.md",
+        "integrations/multichain/xrpl-policy/run-disposable.sh"
+      ],
+      "nativeRuntime": "rippled standalone native ledger",
+      "evidence": [
+        {
+          "path": "integrations/multichain/xrpl-policy/evidence-20261218.json",
+          "scope": "Actual validated ledger",
+          "positive": "Native wallet, signed enrollment, key rotation and confirmed 1,000,000 drops payment",
+          "negative": "Wrong signer/quorum, replay, old key denied"
+        },
+        {
+          "path": "integrations/multichain/xrpl-policy/ows-evidence-20261218.json",
+          "scope": "Detached signer native evidence",
+          "positive": "SDK review and native ledger",
+          "negative": "Wrong signer and modified signatures"
+        }
+      ],
+      "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
+      "blockers": [],
+      "nextMissingOperation": "Phase B gated; no Hooks mainnet assumption"
+    },
+    {
+      "network": "Solana",
+      "family": "solana",
+      "targetSource": "engineering/network-families.json (target inventory)",
+      "phaseA": "COMPLETE",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseC": "GATED",
+      "packages": [
+        {
+          "name": "@solana/kit",
+          "version": "8.6.0",
+          "license": "MIT",
+          "integrity": "sha512-UaigU+LiTzkU237FxfiJhxufvEfb1J02djJOnGpSz1GAjZtbZ8oc4EkQ1bS4sHewSRyR9RUk6yhBb5bLHG0w4w==",
+          "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "@solana/sysvars",
+          "version": "8.6.0",
+          "license": "MIT",
+          "integrity": "sha512-oAIVThVcZr2qDwdvc3Fx+CKCbG1d4VwwRDXbu/tDKVDUIZXDWoTP//BX0u1FimkuirMHHW9Sl+AsSGFba0KPew==",
+          "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "@solana-program/system",
+          "version": "0.14.0",
+          "license": "Apache-2.0",
+          "integrity": "sha512-Pjs2RINZHYmk/pqWNBCuQmfNjZT9woPJ/w7QkzzCSwcqcokbARtxsnIdgj4lJVxvr1DuxG8JGIbKnq6z1QRY6Q==",
+          "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "@solana-program/token",
+          "version": "0.16.0",
+          "license": "Apache-2.0",
+          "integrity": "sha512-VuFIu5vXsw1zwqls4/sGB88234oucmpuig553A33UnrbYnPZ8yXmqLYULBD92/k1pCGnMK+NMLWvsKzlZQ/1Kw==",
+          "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "Agave CLI and validator",
+          "version": "2.3.13",
+          "license": "Apache-2.0",
+          "sha256": "c43539ebdf6942472e8b87635d6ea55f428a51e3d0219f7b6f720fc6b19fade0",
+          "source": "https://github.com/anza-xyz/agave/releases/tag/v2.3.13"
+        },
+        {
+          "name": "Platform tools",
+          "version": "1.48",
+          "license": "See official package notices",
+          "sha256": "a9d3157f937d5f6faf4321a35a8035e0f827114a663b0150db492e893ec27597",
+          "source": "Agave official platform tools"
+        }
+      ],
+      "integrationPaths": [
+        "integrations/multichain/enrollment.mjs",
+        "integrations/multichain/solana-policy/README.md",
+        "integrations/multichain/solana-policy/run-validator-disposable.sh"
+      ],
+      "nativeRuntime": "Agave isolated full test validator",
+      "evidence": [
+        {
+          "path": "integrations/multichain/solana-policy/evidence-validator-ows-20261219.json",
+          "scope": "Actual validator",
+          "positive": "Eight confirmed detached OWS transactions, exact 1,000,000 lamports",
+          "negative": "Twelve actual program denials, wrong key/changed signature, replay"
+        }
+      ],
+      "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
+      "blockers": [],
+      "nextMissingOperation": "Phase B gated; preserve existing evidence without reruns"
+    },
+    {
+      "network": "Stellar",
+      "family": "stellar",
+      "targetSource": "engineering/network-families.json (target inventory)",
+      "phaseA": "INCOMPLETE",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseC": "GATED",
+      "packages": [
+        {
+          "name": "@stellar/stellar-sdk",
+          "version": "17.5.0",
+          "license": "Apache-2.0",
+          "integrity": "sha512-jjxOLZOC/7EPK2ck8IRA5SpZzE4rqPeB7SwsPmzHwOw8rFDJY8v26ovMJTLcCXsbp9spvqqYkJrkGQSxTyhbWg==",
+          "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "Stellar Core",
+          "version": "23.0.2-2778.ae0667f05.noble",
+          "license": "Apache-2.0",
+          "integrity": "Exact package SHA256s in integrations/multichain/stellar-policy/core-runtime.sh"
+        },
+        {
+          "name": "Core utilities",
+          "version": "0.2-10",
+          "license": "Apache-2.0",
+          "integrity": "Exact SHA256 in core-runtime.sh"
+        },
+        {
+          "name": "Soroban SDK + host",
+          "version": "23.5.3 / 23.0.1",
+          "license": "Apache-2.0",
+          "integrity": "Cargo.lock published crate checksums"
+        }
+      ],
+      "integrationPaths": [
+        "integrations/multichain/stellar-policy/README.md",
+        "integrations/multichain/stellar-policy/core-runtime.sh",
+        "integrations/multichain/enrollment.mjs"
+      ],
+      "nativeRuntime": "Native Core CLI and Soroban host available; full validator/RPC unverified",
+      "evidence": [
+        {
+          "path": "integrations/multichain/stellar-policy/core-signing-evidence-20261218.log",
+          "scope": "Native offline Core signing",
+          "positive": "Signed five XDR envelopes",
+          "negative": "Wrong signer/network and modified scope rejected"
+        },
+        {
+          "path": "integrations/multichain/stellar-policy/evidence-20261218.log",
+          "scope": "Native Soroban host",
+          "positive": "8 invocations",
+          "negative": "12 denied; no validator receipts"
+        }
+      ],
+      "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
+      "blockers": [
+        "Protocol-compatible RPC and isolated Core validator not integrated; historical public-testnet evidence is not current path verification"
+      ],
+      "nextMissingOperation": "Execute ordinary owner-authorized native payment on isolated matching Core and query confirmed ledger"
+    },
+    {
+      "network": "Cardano",
+      "family": "cardano",
+      "targetSource": "engineering/network-families.json (target inventory)",
+      "phaseA": "INCOMPLETE",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseC": "GATED",
+      "packages": [
+        {
+          "name": "@emurgo/cardano-serialization-lib-nodejs",
+          "version": "17.0.0",
+          "license": "MIT",
+          "integrity": "sha512-OXayQwnQXhvgEbKSNKuQCpCTrg9LvFDbr+vHPnO/9tVrRhx/Bts+g+9d6TiI15/vAeJ0NkA3tuuiJpPTS5kD6w==",
+          "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "@emurgo/cardano-message-signing-nodejs",
+          "version": "1.1.0",
+          "license": "MIT",
+          "integrity": "sha512-PQRc8K8wZshEdmQenNUzVtiI8oJNF/1uAnBhidee5C4o1l2mDLOW+ur46HWHIFKQ6x8mSJTllcjMscHgzju0gQ==",
+          "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "@lucid-evolution/lucid",
+          "version": "0.8.9",
+          "license": "MIT",
+          "integrity": "sha512-2e5KQfuNiYJzhKayWnK2B2CLFK6sQF3YebqTgvpoHdAiL62IkcALF2fJarn/HMyVAPh6ES6FfNS+rWwhHEPMiQ==",
+          "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "@lucid-evolution/provider",
+          "version": "0.4.8",
+          "license": "MIT",
+          "integrity": "sha512-rnJICkmj1vcOWxjAj6GyzfUPS64lWjRPLtO8R1xhIrvQKXYMe2bIze/IxDa7zDmViA5QQHIC9+7mqmDleIeQ6g==",
+          "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "Cardano node + CLI",
+          "version": "11.2.4 / 11.7.0.0",
+          "license": "See official upstream notices",
+          "sha256": "fb69ec27ecf7ccaa9b44cdc0d4b3cc1e1a97898947b649a451faa9cd48ed5540",
+          "source": "https://github.com/IntersectMBO/cardano-node/releases/tag/11.2.4"
+        }
+      ],
+      "integrationPaths": [
+        "integrations/multichain/utxo-proof.mjs",
+        "integrations/multichain/cardano-policy/README.md",
+        "integrations/multichain/cardano-policy/client.mjs"
+      ],
+      "nativeRuntime": "Actual UPLC and UTxO emulator; official Cardano node attempted",
+      "evidence": [
+        {
+          "path": "integrations/multichain/cardano-policy/verified-client-ada-evidence-20261218.json",
+          "scope": "Emulator, not native node",
+          "positive": "Signed CBOR, native Plutus VM execution",
+          "negative": "Native script evaluation negatives, emulator spent input replay"
+        }
+      ],
+      "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
+      "blockers": [
+        "cardano-testnet and manual loopback start previously failed Network.Socket.socket: permission denied; no native full node receipt"
+      ],
+      "nextMissingOperation": "Retry verified Cardano runtime in environment with permitted loopback sockets; submit ordinary ADA transaction"
+    },
+    {
+      "network": "TRON",
+      "family": "tron",
+      "targetSource": "December 19 execution specification mandatory inventory",
+      "phaseA": "COMPLETE",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseC": "GATED",
+      "packages": [
+        {
+          "name": "tronweb",
+          "version": "6.5.2",
+          "license": "MIT",
+          "integrity": "sha512-vUpR5WrOcFbWKWSN4FJpz0DofoaRybEuPhrzUX285k++dDIlYDvQ0DCzNrhjo+uogsTq2yQr/XPSS8IZX5r47w==",
+          "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "@openzeppelin/tron-contracts",
+          "version": "5.6.0",
+          "license": "MIT",
+          "integrity": "sha512-hkgVIsvxn1qJDlg5spxRH9YYSupgk4EW9axTLu+xHjrJyVgnQ8GMztmn/lHVQYLiSFeJ7t8Mmvp1lCDUg9adsQ==",
+          "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "Java-Tron FullNode",
+          "version": "GreatVoyage-v4.8.2.4",
+          "license": "LGPL-3.0",
+          "sha256": "709423e8d14ccba391daeef7aa78bb5f41a1b69559cc867346beacbd6aae39c9",
+          "source": "https://github.com/tronprotocol/java-tron/releases/tag/GreatVoyage-v4.8.2.4"
+        },
+        {
+          "name": "TRON solc",
+          "version": "0.8.31+commit.c2812a3d",
+          "license": "GPL-3.0",
+          "sha256": "d0f2092759c99c3e983cf3dce38f75eb32377bf4cfc904cf34c2a6f8b04356b8",
+          "source": "https://tronprotocol.github.io/solc-bin/wasm/list.json"
+        },
+        {
+          "name": "Temurin JRE",
+          "version": "8u514-b01",
+          "license": "GPL-2.0 with Classpath exception",
+          "sha256": "b3e38dc60261a548fe83d297bf6faf7880f1b84f7d48e5741f3c6f3c3021cd4d",
+          "source": "https://github.com/adoptium/temurin8-binaries/releases/tag/jdk8u514-b01"
+        }
+      ],
+      "integrationPaths": [
+        "integrations/multichain/enrollment.mjs",
+        "integrations/multichain/tron-policy/README.md",
+        "integrations/multichain/tron-policy/run-disposable.sh"
+      ],
+      "nativeRuntime": "Native isolated Java-Tron witness",
+      "evidence": [
+        {
+          "path": "integrations/multichain/tron-policy/ows-ledger-evidence-20261218.json",
+          "scope": "Actual ledger",
+          "positive": "8 native confirmed OWS transactions including enrollment and 1,000,000 SUN",
+          "negative": "Native replay denied; original native revert evidence in evidence-20261218.json"
+        }
+      ],
+      "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
+      "blockers": [],
+      "nextMissingOperation": "Phase B gated"
+    },
+    {
+      "network": "TON",
+      "family": "ton",
+      "targetSource": "December 19 execution specification mandatory inventory",
+      "phaseA": "INCOMPLETE",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseC": "GATED",
+      "packages": [
+        {
+          "name": "@ton/core",
+          "version": "0.63.1",
+          "license": "MIT",
+          "integrity": "sha512-hDWMjlKzc18W2E4OeV3hUP8ohRJNHPD4Wd1+AQJj8zshZyCRT0usrvnExgbNUTo/vntDqCGMzgYWbXxyaA+L4g==",
+          "lock": "integrations/ton/package-lock.json"
+        },
+        {
+          "name": "@ton/crypto",
+          "version": "3.3.0",
+          "license": "MIT",
+          "integrity": "sha512-/A6CYGgA/H36OZ9BbTaGerKtzWp50rg67ZCH2oIjV1NcrBaCK9Z343M+CxedvM7Haf3f/Ee9EhxyeTp0GKMUpA==",
+          "lock": "integrations/ton/package-lock.json"
+        },
+        {
+          "name": "@ton/ton",
+          "version": "16.3.0",
+          "license": "MIT",
+          "integrity": "sha512-iafYCLYVD2+ZrqbnJA7CvuZ13hUVQSmmOAxx8Ozo2pgl0HHjj004hdoHzrdE0XCHdj7AOZB3zcZaHBVJxQOh9Q==",
+          "lock": "integrations/ton/package-lock.json"
+        },
+        {
+          "name": "@ton/sandbox",
+          "version": "0.45.0",
+          "license": "MIT",
+          "integrity": "sha512-CWsQo54/RfjsEN3N5mr1jxL9g/qiNVfOCozf5gv9Fa/rafZHmYwYhWlzcUKQFXP6vID4jhJNsvS94NqNB3zAKg==",
+          "lock": "integrations/ton/package-lock.json"
+        }
+      ],
+      "integrationPaths": [
+        "integrations/multichain/ton-cosmos-proof.mjs",
+        "integrations/ton/README.md",
+        "integrations/ton/local-smoke.mjs"
+      ],
+      "nativeRuntime": "Actual native TVM sandbox; not full node",
+      "evidence": [
+        {
+          "path": "integrations/ton/native-evidence-20261217.json",
+          "scope": "Upstream TVM sandbox",
+          "positive": "Signed Wallet V4 seqno advanced, exact internal message delivered",
+          "negative": "Wrong signature and stale seqno rejected"
+        }
+      ],
+      "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
+      "blockers": [
+        "Full node and independently confirmed native ledger integration missing; incompatible zod dependency advisory retained"
+      ],
+      "nextMissingOperation": "Acquire isolated official TON node/runtime and compatible SDK; native wallet transfer and confirmation"
+    },
+    {
+      "network": "Aptos",
+      "family": "aptos",
+      "targetSource": "December 19 execution specification mandatory inventory (Aptos source a88a77331cd7405eab9f83da6bacc851a0e2314c)",
+      "phaseA": "COMPLETE",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseC": "GATED",
+      "packages": [
+        {
+          "name": "@aptos-labs/ts-sdk",
+          "version": "4.0.0",
+          "license": "Apache-2.0",
+          "integrity": "sha512-bRB9fT0t86btGyL/b5I4c3K1gZvldSvFv2KkV+1kEHt+yDbDrWI43wsfHLv0fFAVatCrH610NpLONMCnQSqQhA==",
+          "lock": "integrations/aptos/package-lock.json"
+        },
+        {
+          "name": "Aptos CLI Linux",
+          "version": "7.8.1",
+          "license": "Apache-2.0",
+          "sha256": "0aeb90d54bb5df0d458c609323463bc1d5db6dae5e83ae64f6fe86dc14e1fda4",
+          "source": "https://github.com/aptos-labs/aptos-core/releases/tag/aptos-cli-v7.8.1"
+        },
+        {
+          "name": "Complete framework tag archive",
+          "version": "aptos-cli-v7.8.1 c52d56d",
+          "license": "Apache-2.0",
+          "sha256": "42d94e3e40654a1bb43399f75ea5c9a5f99d4b920b5fae20a46d085b548c4916",
+          "source": "same official tag"
+        }
+      ],
+      "integrationPaths": [
+        "integrations/multichain/aptos-native.mjs",
+        "integrations/aptos/omega_policy/run-disposable.sh",
+        "integrations/aptos/omega_policy/README.md"
+      ],
+      "nativeRuntime": "Official CLI localnet chain ID 4",
+      "evidence": [
+        {
+          "path": "integrations/aptos/omega_policy/aptos-detached-ledger-evidence-20261218.json",
+          "scope": "Native local validator",
+          "positive": "Native account, SDK signer/submission, actual confirmation and APT balance",
+          "negative": "Wrong signer, abort and replay"
+        }
+      ],
+      "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
+      "blockers": [],
+      "nextMissingOperation": "Phase B gated"
+    },
+    {
+      "network": "Cosmos Hub",
+      "family": "cosmos-sdk",
+      "targetSource": "December 19 execution specification mandatory inventory (Cosmos source b5b4400d42339b3914ec76d5a2d536a298a56133)",
+      "phaseA": "COMPLETE",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseC": "GATED",
+      "packages": [
+        {
+          "name": "@cosmjs/proto-signing",
+          "version": "0.37.0",
+          "license": "Apache-2.0",
+          "integrity": "sha512-Ir/nPyrKIlFKsNAfUPVAfgNj0NBEHyryzIPJbCebTK9fBuAyQ3LXn+QfiFYR58/kVp63gEdIlADMQGGBS5ZF+w==",
+          "lock": "integrations/cosmos/package-lock.json"
+        },
+        {
+          "name": "@cosmjs/stargate",
+          "version": "0.37.0",
+          "license": "Apache-2.0",
+          "integrity": "sha512-accDRW9QvMbWf6zrg/YHR/E8UCDr1q2gu8zUI7Hdn8KjhO4yO/+Ry119Lqr8FRNxCJ4DvLe8yhYDLk5FFKuQCQ==",
+          "lock": "integrations/cosmos/package-lock.json"
+        },
+        {
+          "name": "@cosmjs/amino",
+          "version": "0.37.1",
+          "license": "Apache-2.0",
+          "integrity": "sha512-z3QSfw2S2kGbi5XBahOdAIu2Nnb7XiLgTOphZQoOJXJcTQemAG/wYHLJD9TcQ48SX+eDTJ4i7XRyJaIdg0ClcA==",
+          "lock": "integrations/cosmos/package-lock.json"
+        },
+        {
+          "name": "@cosmjs/crypto",
+          "version": "0.37.1",
+          "license": "Apache-2.0",
+          "integrity": "sha512-CdLOKQVJM422UegKpi4T/xkdNwvLZwJwSC7NyYi7tAyty0NzP67u+vNqar7Ok22ECkKLj6N9uRcIl4g62oZThA==",
+          "lock": "integrations/cosmos/package-lock.json"
+        },
+        {
+          "name": "@cosmjs/encoding",
+          "version": "0.37.1",
+          "license": "Apache-2.0",
+          "integrity": "sha512-ylV0RjaN1fdB539dUT7mxg+iwL7t0qmUF+xnqPDL0iwOWpHZIajMHMaOtNaqOvD+r/XekaT39rXZP01WDdbQIg==",
+          "lock": "integrations/cosmos/package-lock.json"
+        },
+        {
+          "name": "cosmjs-types",
+          "version": "0.10.1",
+          "license": "Apache-2.0",
+          "integrity": "sha512-CENXb4O5GN+VyB68HYXFT2SOhv126Z59631rZC56m8uMWa6/cSlFeai8BwZGT1NMepw0Ecf+U8XSOnBzZUWh9Q==",
+          "lock": "integrations/cosmos/package-lock.json"
+        },
+        {
+          "name": "@cosmjs/cosmwasm-stargate",
+          "version": "0.37.0",
+          "license": "Apache-2.0",
+          "integrity": "sha512-q3bezZzAIyPpUT89CpQrOhI6xJU4wiMU0ufN5nsPtRaZ1Cn8mwoj76j56wb7lvwsAPIk7ALjVbQwULmn7hii6A==",
+          "lock": "integrations/cosmos/package-lock.json"
+        },
+        {
+          "name": "Gaia Linux amd64",
+          "version": "29.2.1",
+          "license": "Apache-2.0",
+          "sha256": "ba91427613508982fd1360b83f35192f68c9656669a5c1693ee5a540bba8a461",
+          "source": "https://github.com/cosmos/gaia/releases/tag/v29.2.1"
+        }
+      ],
+      "integrationPaths": [
+        "integrations/multichain/ton-cosmos-proof.mjs",
+        "integrations/cosmos/README.md",
+        "integrations/cosmos/local-authz.mjs",
+        "integrations/cosmos/run-disposable.sh"
+      ],
+      "nativeRuntime": "Native Gaia validator, local stake denomination",
+      "evidence": [
+        {
+          "path": "integrations/cosmos/authz-evidence-20261217.json",
+          "scope": "Actual Gaia",
+          "positive": "Native signed transaction and independently indexed receipt, 1,000,000 stake",
+          "negative": "Wrong destination/amount/ungranted signer, replay"
+        },
+        {
+          "path": "integrations/cosmos/omega-policy/gaia-ows-evidence-20261218.json",
+          "scope": "Actual Gaia signer integration",
+          "positive": "12 native confirmations incl enrollment",
+          "negative": "9 native denials and replay"
+        }
+      ],
+      "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
+      "blockers": [],
+      "nextMissingOperation": "Phase B gated; no Cosmos family-wide portability"
+    },
+    {
+      "network": "Polkadot",
+      "family": "polkadot",
+      "targetSource": "December 19 execution specification mandatory inventory",
+      "phaseA": "INCOMPLETE",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseC": "GATED",
+      "packages": [
+        {
+          "name": "@polkadot/api",
+          "version": "17.0.2",
+          "license": "Apache-2.0",
+          "integrity": "sha512-PB9OHLh4UoAUmdX/vt3A6XmfCigG920wEbC4/2TLhLjM+orO5DWbpodqb09wBIy5Hr8eisKwFO6yNUTlZbELtg==",
+          "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "@polkadot/keyring",
+          "version": "14.0.3",
+          "license": "Apache-2.0",
+          "integrity": "sha512-ozp1dQwaHCjgX/fpTTORmHjxdUNQnyiTVJszpzUaUpvtH/IGZhSU/mSHXMqNETS/g57vQa7NatIDcWfyR9abyA==",
+          "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "@polkadot/types",
+          "version": "17.0.2",
+          "license": "Apache-2.0",
+          "integrity": "sha512-nbRA6wMvgm8D3nwzq0ayrMH74qTAoaPEtEed6v0Y975YFoyK2qzDHQtrvAPjJl/lrhay3kF57mkRzlouhef5sA==",
+          "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "@polkadot/util-crypto",
+          "version": "14.0.3",
+          "license": "Apache-2.0",
+          "integrity": "sha512-V00BI6XnZLCkrAmV8uN0eSB6fy48CkxdDZT29cgSMSwHPtY6oKUNgd1ST07PGCL5x8XflwjoA7CTlhdbp1Y9gw==",
+          "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "Polkadot node",
+          "version": "1.26.0-ab6dc25243a",
+          "license": "GPL-3.0-only",
+          "sha256": "5a37c2fd8f5183a1ce450dd972622d1eefe0d2424c86e2cfc42a84f5c7751df8",
+          "source": "https://github.com/paritytech/polkadot-sdk/releases/tag/polkadot-stable2611"
+        },
+        {
+          "name": "Prepare worker",
+          "version": "same release",
+          "license": "GPL-3.0-only",
+          "sha256": "66f7e93a9556e2c97c00fa8aedbbba3baa50a9027024d3059b693b03821170d4",
+          "source": "same release"
+        },
+        {
+          "name": "Execute worker",
+          "version": "same release",
+          "license": "GPL-3.0-only",
+          "sha256": "c13404c56157f68a1c544dfe556e0e92affb597ab664237df41f590d57cd507c",
+          "source": "same release"
+        }
+      ],
+      "integrationPaths": [
+        "integrations/multichain/substrate-native.mjs",
+        "integrations/multichain/polkadot-policy/README.md",
+        "integrations/multichain/polkadot-policy/run-disposable.sh"
+      ],
+      "nativeRuntime": "Actual Rococo development runtime, not specifically Polkadot relay runtime",
+      "evidence": [
+        {
+          "path": "integrations/multichain/polkadot-policy/evidence-20261218.json",
+          "scope": "Rococo development runtime",
+          "positive": "12 included successful extrinsics and finalized transfer",
+          "negative": "10 included dispatch denials, native replay rejection"
+        }
+      ],
+      "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
+      "blockers": [
+        "Polkadot relay-specific native account/transfer confirmation not established by Rococo proof"
+      ],
+      "nextMissingOperation": "Acquire and execute isolated Polkadot-specific runtime path without changing previous verified Rococo"
+    },
+    {
+      "network": "Sui",
+      "family": "sui",
+      "targetSource": "Existing Sui review; December 19 controlling specification",
+      "phaseA": "FROZEN",
+      "phaseB": "FROZEN",
+      "phaseC": "FROZEN",
+      "packages": "Preserved unchanged in frozen Sui workspace, deliberately not inspected or changed",
+      "integrationPaths": [
+        "integrations/sui"
+      ],
+      "nativeRuntime": "Frozen; no new executions",
+      "evidence": "Preserve all prior evidence; excluded from active gates",
+      "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
+      "blockers": [
+        "Joel authorization required for resumption"
+      ],
+      "nextMissingOperation": "None until explicit authorization"
+    }
+  ]
+}

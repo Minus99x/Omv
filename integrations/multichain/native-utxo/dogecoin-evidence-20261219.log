@@ -1,0 +1,4 @@
+Dogecoin Core Daemon version v1.14.9
+Copyright (C) 2013-2024 The Bitcoin Core and Dogecoin Core developers
+
+OMEGAVAULT_PHASE_A_UTXO {"chain":"dogecoin","genesis":"3d2160a3b5dc4a9d62e7e66a295f70313ac808440ef7400d6c0772171ce973a5","node":"/Shibetoshi:1.14.9/","ownerProof":true,"wrongAddressRejected":true,"tamperedMessageRejected":true,"funding":"74b96e68ef4426836410cab6ee86b21d972916f29e129a47ea1f0dd88ad2248f","spentVout":1,"transferTxid":"2aa9738b391b6131fed5ad657f00de417be1e00791cc540d3761068251e6d29e","blockHash":"1f28454f22f659f01f0abfbaa43fd3947e9b428bafb74622f388dc621c7755a0","confirmations":1,"recipientBaseUnits":"100000000","wrongKeyIncomplete":true,"unsignedBroadcastDenied":"error code: -26\nerror message:\n16: mandatory-script-verify-flag-failed (Operation not valid with the current stack size)","replayDenied":"error code: -27\nerror message:\ntransaction already in block chain","peerCount":0}

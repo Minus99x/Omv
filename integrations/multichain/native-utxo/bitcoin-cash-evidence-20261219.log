@@ -1,0 +1,4 @@
+Bitcoin Cash Node Daemon version v29.2.0-07576013c
+Copyright (C) 2009-2026 The Bitcoin developers
+
+OMEGAVAULT_PHASE_A_UTXO {"chain":"bitcoin-cash","genesis":"0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206","node":"/Bitcoin Cash Node:29.2.0/","ownerProof":true,"wrongAddressRejected":true,"tamperedMessageRejected":true,"funding":"d91ff2fb2c6fbaf5f81578a3e7e20be388126a5165866942e28dffde83c56c14","spentVout":0,"transferTxid":"630a7b4a887251c48a72dc8fe67b88add420536cf56a6ba9b4f965b733d60640","blockHash":"70bc577b5a0198ab6d1304575240c3f781929c102e96c7ab3c3e5fec89de0f65","confirmations":1,"recipientBaseUnits":"100000000","wrongKeyIncomplete":true,"unsignedBroadcastDenied":"error code: -26\nerror message:\nmandatory-script-verify-flag-failed (Operation not valid with the current stack size) (code 16)","replayDenied":"error code: -27\nerror message:\ntransaction already in block chain","peerCount":0}

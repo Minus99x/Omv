@@ -1,0 +1,10 @@
+Geth
+Version: 1.16.5-stable
+Git Commit: 737ffd1bf0cbee378d0111a5b17ae4724fb2216c
+Git Commit Date: 20251016
+Architecture: amd64
+Go Version: go1.25.1
+Operating System: linux
+GOPATH=
+GOROOT=
+OMEGAVAULT_PHASE_A_EVM {"network":"Ethereum","runtime":"Geth/v1.16.5-stable-737ffd1b/linux-amd64/go1.25.1","chainId":1337,"genesis":"0xd560b1af1d2a5d590eecd7d2fc1297aae3945c2d6b4a8fb0e1e1bf85a6c69f8f","funding":"0x55dce685ee2beabac0dbd5fe979290625e5078afba61a3e0f8a2bfb2ff5165f0","transactionHash":"0x777332ee40b24eab150a9b65936c8a8ae10253e92387566c74bad719d31bfb50","blockHash":"0xa999b36d5574b358807a296e1601e5d791ce1004f80a41c068f1b76b8717115f","blockNumber":7,"status":1,"recipientWei":"1000000000000000000","ownerProof":true,"wrongOwnerRejected":true,"changedChallengeRejected":true,"wrongChainRejected":"invalid sender: invalid chain id for signer: have 1338 want 1337","wrongSignerRejected":"insufficient funds for gas * price + value: balance 0, tx cost 1000009429604611000, overshot 1000009429604611000","replayRejected":"nonce too low: next nonce 1, tx nonce 0","peerCount":0}

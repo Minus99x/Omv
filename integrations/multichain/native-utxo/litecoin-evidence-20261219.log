@@ -1,0 +1,4 @@
+Litecoin Core version v0.21.4
+Copyright (C) 2011-2024 The Litecoin Core developers
+Copyright (C) 2009-2024 The Bitcoin Core developers
+OMEGAVAULT_PHASE_A_UTXO {"chain":"litecoin","genesis":"530827f38f93b43ed12af0b3ad25a288dc02ed74d6d7857862df51fc56c416f9","node":"/LitecoinCore:0.21.4/","ownerProof":true,"wrongAddressRejected":true,"tamperedMessageRejected":true,"funding":"97b2ffbcda9dff40976c4aa13fd84ef30b856bcfe25663c4d89fe2519ff83325","spentVout":1,"transferTxid":"26a6dea9821a8cf624bc5d894af49286cdd35e9a39029d49382348b002d1276d","blockHash":"7f878b67f1ea201987eb712677c0552a83f0b4938f2be3e51b559ade708d5897","confirmations":1,"recipientBaseUnits":"100000000","wrongKeyIncomplete":true,"unsignedBroadcastDenied":"error code: -26\nerror message:\nmandatory-script-verify-flag-failed (Operation not valid with the current stack size)","replayDenied":"error code: -27\nerror message:\nTransaction already in block chain","peerCount":0}
