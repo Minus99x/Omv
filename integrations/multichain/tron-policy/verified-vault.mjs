@@ -2,6 +2,7 @@
 // address or rely on an unconfirmed RPC call to establish the enrolled policy.
 import {TronWeb,utils} from 'tronweb';
 import {tronPolicyClient} from './client.mjs';
+import {prepareTronDetachedReview} from './detached-review.mjs';
 const canon=address=>{
  if(typeof address!=='string'||!TronWeb.isAddress(address))throw Error('Invalid TRON address');
  return TronWeb.address.fromHex(TronWeb.address.toHex(address));
@@ -93,7 +94,7 @@ export async function openVerifiedTronVault({tron,genesisId,artifact,owner,rescu
   }
   throw Error('Confirmed block changed during status read; retry');
  };
- return Object.freeze({status,async prepare(action,actor){
+ async function prepare(action,actor){
   await checkedDeployment();
   const s=await status(actor);
   if(!s.active)throw Error('Vault closed');
@@ -107,5 +108,18 @@ export async function openVerifiedTronVault({tron,genesisId,artifact,owner,rescu
      if(!s.recoverable)throw Error('Recovery conditions not met');return low.recover(actor,vault,s.epoch);
    default:throw Error('Unsupported vault action');
   }
+ }
+ return Object.freeze({status,prepare,async review(action,actor){
+  actor=canon(actor);
+  const start=await status(actor);
+  const stateKey=s=>JSON.stringify([s.vault,s.owner,s.rescue,s.role,String(s.epoch),String(s.approvals),s.approved,s.active,s.eligible,String(s.amountSun),s.recoverable,s.recovered,s.cancelled]);
+  const original=stateKey(start),transaction=await prepare(action,actor);
+  return prepareTronDetachedReview({actor,vault,kind:action,epoch:start.epoch,transaction,genesisId,read:async()=>{
+    await checkedDeployment();
+    const live=await status(actor);if(stateKey(live)!==original)throw Error('Native vault state changed');
+    const account=await tron.trx.getAccount(actor),block=await tron.trx.getCurrentBlock();
+    await guard();
+    return {genesisId,stateKey:original,account,timestamp:block.block_header.raw_data.timestamp};
+  }});
  }});
 }

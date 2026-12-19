@@ -111,3 +111,34 @@ preparation. A resumed read-only session independently verified closure.
 See status-evidence-20261218.json for solidified IDs and block IDs.
 This is a native unsigned application adapter, not an externally qualified
 wallet UI, and is restricted to the isolated local ledger.
+
+### External OWS transaction review, executed on native Java-Tron
+
+The verified vault reader now exposes `review(action, actor)`: review
+binds exact confirmed policy and round, local genesis, original sender,
+contract and method calldata, zero attached value, fee limit, expiry,
+and owner permission. TronWeb reconstructs the protobuf and checks the
+transaction ID; the imported 65-byte compact OWS signature is verified
+with TronWeb's native recovery before releasing the signed transaction.
+Only owner permission 0 with the default/single original-address owner
+key is supported; custom or threshold permissions are not silently
+accepted. The native ledger independently enforces the policy and
+transaction authorization. No private wallet keys enter the public review.
+
+Install the separate exact OWS lock in ../ows-signer and run the acquired,
+SHA-256-verified Java-Tron, Java 8 and compiler artifacts via:
+`bash integrations/multichain/tron-policy/run-disposable.sh /path/to/verified/artifacts status-ows`.
+The runner checks actual kernel isolation, creates only disposable keys
+and uses the native encrypted OWS signer for both enrollments and all
+positive actions. This run exited 0: eight actual successful confirmed
+transactions, exact 1,000,000 SUN recovered and 1,000,000 SUN returned
+on owner cancellation, approval reset, closed-vault/unauthorized action
+review denial and actual native DUP_TRANSACTION_ERROR on replay.
+Recovery transaction cbbcb128acf3f7e450a74b47ae5b7cd3988b70fd38386be7591cad7f20a4046b
+was included at block 28; cancellation at block 34. Receipt and block
+IDs are retained in ows-ledger-evidence-20261218.json. The focused native
+signature test uses a state fixture for permission, wrong signer, expiry
+and modified calldata denials; those are not new on-chain denials.
+The previous native revert-case evidence remains unchanged.
+OWS 1.4.5 MIT license and exact full packages are in the shared workspace.
+No production wallet UI, external deployment or multiple-node finality claim.

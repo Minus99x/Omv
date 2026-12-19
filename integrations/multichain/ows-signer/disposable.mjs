@@ -1,6 +1,6 @@
 // Test-only, no user keys, no broadcast. Import a disposable key into an
 // encrypted ephemeral upstream wallet; retain only the opaque wallet handle.
-import {importWalletPrivateKey,signTransaction} from '@open-wallet-standard/core';
+import {importWalletPrivateKey,importWalletMnemonic,signTransaction} from '@open-wallet-standard/core';
 import {mkdtempSync,rmSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
@@ -15,16 +15,22 @@ export function disposableOws(){
   let closed=false;
   return Object.freeze({
     add(chain,secret,address){
-      if(closed||!['solana','cosmos','ton'].includes(chain)||!(secret instanceof Uint8Array)||secret.length!==32||accounts.has(address))
+      if(closed||!['solana','cosmos','ton','tron'].includes(chain)||!(secret instanceof Uint8Array)||secret.length!==32||accounts.has(address))
         throw Error('Expected unique disposable native signer');
       const record=importWalletPrivateKey('omega-'+accounts.size,Buffer.from(secret).toString('hex'),password,home,chain);
       if(!record.accounts.some(a=>a.chainId.startsWith(chain+':')&&(chain==='ton'?Address.parse(a.address).toRawString()===address:a.address===address)))throw Error('OWS native address mismatch');
       accounts.set(address,{id:record.id,chain});
     },
+    addCosmosMnemonic(mnemonic,address){
+      if(closed||typeof mnemonic!=='string'||accounts.has(address))throw Error('Expected unique disposable Cosmos mnemonic');
+      const record=importWalletMnemonic('omega-'+accounts.size,mnemonic,password,0,home);
+      if(!record.accounts.some(a=>a.chainId.startsWith('cosmos:')&&a.address===address))throw Error('OWS Cosmos derivation mismatch');
+      accounts.set(address,{id:record.id,chain:'cosmos'});
+    },
     sign(address,request){
       const account=accounts.get(address);
       if(closed||!account||!request?.chainId?.startsWith(account.chain+':')||
-        !['solana:localnet','cosmos:ov-cosmos-policy-local-1','ton:localnet'].includes(request.chainId))throw Error('Unexpected disposable signer scope');
+        !['solana:localnet','cosmos:ov-cosmos-policy-local-1','ton:localnet','tron:localnet'].includes(request.chainId))throw Error('Unexpected disposable signer scope');
       return signTransaction(account.id,request.chainId,request.unsignedHex,password,0,home).signature;
     },
     dispose(){closed=true;accounts.clear();cleanup();process.removeListener('exit',cleanup);}

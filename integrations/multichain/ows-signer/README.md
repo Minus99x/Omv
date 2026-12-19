@@ -19,7 +19,7 @@ only the OWS recovery ID. No custom cryptographic algorithms.
 `disposable.mjs` is a test-only native OWS fixture, with disposable random
 keys and an encrypted temporary wallet; no network submission. The wallet
 derives multiple family addresses when importing a disposable key. Only the
-explicit local Solana, Cosmos and TON scopes are permitted here. Do not reuse this
+explicit local Solana, Cosmos, TON and TRON scopes are permitted here. Do not reuse this
 fixture for user secrets or claim mainnet readiness.
 
 ## Evidence
@@ -53,3 +53,24 @@ From integrations/multichain (after installing its existing lock):
   Retained output: ../../ton/vault-ows-v5r1-evidence-20261218.json.
   This is actual TVM execution but not independently verified validator
   consensus or public wallet transport.
+
+- The actual Cosmos native Gaia v29.2.1 run now also uses OWS through
+  the reviewed SignDoc path for all positive post-enrollment actions.
+  The previous read-fixture result is not the ledger evidence: the new
+  indexed native results (12 positive, 9 denied, 1,000,000 stake units
+  paid) are in ../../cosmos/omega-policy/gaia-ows-evidence-20261218.json.
+  Earlier signed-byte replay and canonical policy are independently
+  exercised again through this changed integration path. Setup and
+  enrollment retain CosmJS native signing.
+
+- TRON: native transaction review uses TronWeb's protobuf transaction
+  encoding and signer recovery; OWS signs raw_data bytes (not the
+  already-hashed transaction ID), returning the actual compact signature.
+  The verified reader rejects changed native policy, sender/contract,
+  calldata, owner permission and expiration. Confirmed Java-Tron
+  v4.8.2.4 local execution via status-ows produced eight successful
+  indexed native actions, exact 1,000,000 SUN recovery and owner
+  cancellation, and native duplicate transaction rejection. See
+  ../tron-policy/ows-ledger-evidence-20261218.json. The focused permission
+  and signing regression includes fixture state, not additional native
+  reverts; previous TVM denial evidence is retained.

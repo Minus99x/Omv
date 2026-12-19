@@ -120,3 +120,29 @@ loopback up. The new detached path is therefore SDK-tested, ledger-unverified.
 CosmJS amino/crypto 0.37.1 are now explicit runtime dependencies already
 present in the locked tree (Apache-2.0); exact package versions, integrity
 and existing licenses are retained.
+
+### Independent OWS signer on disposable Gaia
+
+After installing the separate lock at ../multichain/ows-signer, run
+`OMEGAVAULT_COSMOS_OWS=1 bash integrations/cosmos/run-policy-disposable.sh /path/to/gaiad /path/to/policy.wasm`
+from the repository root. The test imports only freshly generated disposable
+validator/guardian mnemonics into the encrypted OWS test fixture; the expected
+native Cosmos accounts must match the independent derivation. Setup, funding
+and enrollment use the existing CosmJS signer; all successful reviewed
+approval, reset, recovery and cancellation actions use actual OWS direct
+signatures, validated against the exact native SignDoc and current vault.
+
+New isolated Gaia v29.2.1 native execution confirmed 12 successful and 9
+denied indexed transactions, including actual 1,000,000 stake payout,
+heartbeat reset, owner cancellation and signed-byte replay denial. Wrong
+external signer, changed SignDoc and consumed review were rejected before
+broadcast. Recovery was confirmed at height 57:
+77EF2F1ABD8F30B382DFEEA81B5DD601388FF189664063800E4DECA88D730841.
+Evidence: omega-policy/gaia-ows-evidence-20261218.json. The locally compiled
+Wasm used for this result was
+065023c3fef64afc2f0d73b6b1761cd13169c2e0a7f2916d8fabecd48e32a8e1,
+different from the earlier verified binary, now accepted and executed by
+Gaia. Byte-for-byte reproducibility of the older binary is not established.
+OWS 1.4.5 is pinned MIT, license and registry integrity retained in the
+shared signer workspace. No external wallet browser or production network
+scope is claimed.

@@ -1,0 +1,69 @@
+{
+  "genesisId": "000000000000000082325e0b3c71c83b73a85dc10a03106d62d7dbf17dc76743",
+  "vault": "TXqKyr2PopSLmPiErX8G3n8ruQ73icmGZf",
+  "receipts": {
+    "enroll": {
+      "txID": "4c25ab35c0e6e29402ff9904d61619061bb93a37c1271c1d4daa021b3a54d290",
+      "blockNumber": 5,
+      "blockID": "00000000000000057e79d9cf12bd50173a9ff597a23baf949bb1d495e7d052ff",
+      "status": "SUCCESS"
+    },
+    "approveBeforeReset": {
+      "txID": "b860ca46df2a4c0c47d8595ae1aa820857a2edc339bafd734b4c95735953dff6",
+      "blockNumber": 12,
+      "blockID": "000000000000000cbf81c77a5fdda042f9a9632c958c0ab9cb83e8e0ebacbf43",
+      "status": "SUCCESS"
+    },
+    "heartbeat": {
+      "txID": "75a95828d38d5e0b64eb5d1730355c920e2cb0344ccf13959f1df845b4c6590e",
+      "blockNumber": 15,
+      "blockID": "000000000000000f60c804c4f0619cb2f72998e1447827972d51dce99e31b422",
+      "status": "SUCCESS"
+    },
+    "approve1": {
+      "txID": "22e2f728f3582fad927f054db4f1d7214cacdaa0946672dccab9bafaadfb0f94",
+      "blockNumber": 22,
+      "blockID": "0000000000000016dd0f538187c36ccea7067c12225a900cc9ae5e791d113512",
+      "status": "SUCCESS"
+    },
+    "approve2": {
+      "txID": "a865f027dcf8d6e4b0efdff9fe88fdc2ef1aa0e85b7681c6e736edacfa36af51",
+      "blockNumber": 25,
+      "blockID": "0000000000000019152714a6b8e97fcfb7b9ade0a7250dbef6fd001ee1f13291",
+      "status": "SUCCESS"
+    },
+    "recover": {
+      "txID": "cbbcb128acf3f7e450a74b47ae5b7cd3988b70fd38386be7591cad7f20a4046b",
+      "blockNumber": 28,
+      "blockID": "000000000000001c0cf4e6055b612c164a7ae1eb8218777edae289fa33e5e442",
+      "status": "SUCCESS"
+    },
+    "enrollCancel": {
+      "txID": "9b627dc424ad6742e1976a6a83a000330f3958d4018cdc839c898c2cbbd14592",
+      "blockNumber": 31,
+      "blockID": "000000000000001fee5e2af6ac8a8625d70737a5ba8a0de6354bd51634e72452",
+      "status": "SUCCESS"
+    },
+    "cancel": {
+      "txID": "cc1f7a5d32e4048c28cf66fe0e7c67d5d06341b8b08eebb3cd2f465a74831018",
+      "blockNumber": 34,
+      "blockID": "0000000000000022d4fdcc2d001c0d70958643bbbc2eea2fb39488be9101c3e3",
+      "status": "SUCCESS"
+    }
+  },
+  "runtimeVerified": true,
+  "exactGuardianList": true,
+  "independentSigner": "open-wallet-standard-1.4.5",
+  "signedReplayCode": "DUP_TRANSACTION_ERROR",
+  "canceledVault": "TNQk71PtLw7QLC6c8QPe5kZHT7uxvEUFRA",
+  "cancelReturnedSun": "1000000",
+  "wrongAmountRejected": true,
+  "wrongGenesisRejected": true,
+  "wrongCodeRejected": true,
+  "unauthorizedCancelRejected": true,
+  "heartbeatReset": true,
+  "nonApprovingGuardianExecuted": true,
+  "receivedSun": "1000000",
+  "closedVaultRejected": true,
+  "reopenedReadOnly": true
+}

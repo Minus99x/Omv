@@ -1,0 +1,10 @@
+✔ OWS signs exact Cosmos DIRECT vault action; SDK denies wrong signer, altered document, stale state and replay (1731.518535ms)
+✔ native TRON OWS signatures commit exact policy calldata, actor, ledger, permission and expiration (1906.01524ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2961.319022

@@ -10,6 +10,9 @@ assert.equal(chainId,'ov-cosmos-policy-local-1');
 const endpoint=localEndpoint(rpc),denom='stake',amount='1000000',delay=15;
 const keys=[await DirectSecp256k1HdWallet.fromMnemonic(readFileSync(0,'utf8').trim(),{prefix:'cosmos'}),...await Promise.all(Array.from({length:4},()=>DirectSecp256k1HdWallet.generate(24,{prefix:'cosmos'})))];
 const [owner,g1,g2,outsider,destination]=await Promise.all(keys.map(async w=>(await w.getAccounts())[0].address));
+const useOws=process.env.OMEGAVAULT_COSMOS_OWS==='1',ows=useOws?(await import('../multichain/ows-signer/disposable.mjs')).disposableOws():null;
+const {cosmosOwsRequest,acceptCosmosOws}=useOws?await import('../multichain/ows-signer/public-review.mjs'):{};
+if(ows)for(const [i,address] of [owner,g1,g2,outsider].entries())ows.addCosmosMnemonic(keys[i].mnemonic,address);
 const [oc,c1,c2,cx]=await Promise.all(keys.slice(0,4).map(w=>SigningCosmWasmClient.connectWithSigner(endpoint,w,{broadcastPollIntervalMs:200})));
 const fee={gas:'1000000',amount:[{denom,amount:'1000000'}]},uploadFee={gas:'12000000',amount:[{denom,amount:'12000000'}]};
 const verified=new Map();
@@ -34,6 +37,15 @@ async function detached(contract,kind,sender){
   const wallet=keys[[owner,g1,g2,outsider,destination].indexOf(sender)];
   const [{pubkey}]=await wallet.getAccounts();
   const review=await verified.get(contract).review(kind,sender,{publicKey:pubkey,fee,ttlBlocks:40});
+  if(ows){
+    const request=cosmosOwsRequest(review),signature=ows.sign(sender,request);
+    await assert.rejects(acceptCosmosOws(review,pubkey,{...request,unsignedHex:'00'},signature),/review changed/);
+    const wrong=ows.sign(sender===g1?g2:g1,request);
+    await assert.rejects(acceptCosmosOws(review,pubkey,request,wrong),/Invalid native signature/);
+    const tx=await acceptCosmosOws(review,pubkey,request,signature);
+    await assert.rejects(acceptCosmosOws(review,pubkey,request,signature),/closed/);
+    return tx;
+  }
   const response=await wallet.signDirect(sender,review.signDoc());
   return review.accept(response);
 }
@@ -105,5 +117,5 @@ try{
   const ownerBefore=await bal(owner);
   await action('ownerCancel',oc,owner,canceled,'cancel',0);assert.equal(await bal(owner)-ownerBefore,BigInt(amount)-BigInt(fee.amount[0].amount));assert.equal(await bal(canceled),0n);
   await action('canceledRecovery',c1,g1,canceled,'recover',0,/vault closed/);
-  console.log('OMEGAVAULT_COSMOS_POLICY '+JSON.stringify({chainId,wasmSha256:createHash('sha256').update(wasm).digest('hex'),codeId:up.codeId,contract,canceled,received:amount,denom,heartbeatReset:true,signedReplayRejected:true,firstBlockId,verifiedCode:true,wrongLedgerRejected:true,wrongCodeRejected:true,wrongPolicyRejected:true,verifiedStatus:true,receipts,denials}));
-}finally{for(const v of verified.values())v.close();for(const c of [oc,c1,c2,cx])c.disconnect()}
+  console.log('OMEGAVAULT_COSMOS_POLICY '+JSON.stringify({chainId,wasmSha256:createHash('sha256').update(wasm).digest('hex'),codeId:up.codeId,contract,canceled,received:amount,denom,heartbeatReset:true,signedReplayRejected:true,firstBlockId,verifiedCode:true,wrongLedgerRejected:true,wrongCodeRejected:true,wrongPolicyRejected:true,verifiedStatus:true,...(ows?{independentSigner:'open-wallet-standard-1.4.5',detachedWrongSignerRejected:true,detachedChangedDocumentRejected:true,detachedReplayRejected:true}:{}),receipts,denials}));
+}finally{ows?.dispose();for(const v of verified.values())v.close();for(const c of [oc,c1,c2,cx])c.disconnect()}

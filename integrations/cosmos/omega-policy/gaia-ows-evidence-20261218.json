@@ -1,0 +1,118 @@
+{
+  "chainId": "ov-cosmos-policy-local-1",
+  "wasmSha256": "065023c3fef64afc2f0d73b6b1761cd13169c2e0a7f2916d8fabecd48e32a8e1",
+  "codeId": 1,
+  "contract": "cosmos14hj2tavq8fpesdwxxcu44rty3hh90vhujrvcmstl4zr3txmfvw9s4hmalr",
+  "canceled": "cosmos1suhgf5svhu4usrurvxzlgn54ksxmn8gljarjtxqnapv8kjnp4nrs2zhgh2",
+  "received": "1000000",
+  "denom": "stake",
+  "heartbeatReset": true,
+  "signedReplayRejected": true,
+  "firstBlockId": "78C5BC547BB27FB6CD86C21A44725BC698A8D0A6A7DB8B1CE1788E32A947AF45",
+  "verifiedCode": true,
+  "wrongLedgerRejected": true,
+  "wrongCodeRejected": true,
+  "wrongPolicyRejected": true,
+  "verifiedStatus": true,
+  "independentSigner": "open-wallet-standard-1.4.5",
+  "detachedWrongSignerRejected": true,
+  "detachedChangedDocumentRejected": true,
+  "detachedReplayRejected": true,
+  "receipts": {
+    "fund-cosmos14fgz48th78qzgc6x2dydau3hd9ztddnrhv5pn5": {
+      "hash": "61D38C1217C2943A8362D896F901F02F5AC0B46E343E8EC7D583369E37863401",
+      "height": 7
+    },
+    "fund-cosmos1fsf7gvft0rku5zm0ch995l7rmkssdwmyf8grrx": {
+      "hash": "B6D6B0D3C3F4327873DB810E8BA0354E676600DED9D3B9AAB37024A91206D227",
+      "height": 8
+    },
+    "fund-cosmos1950sh0a3cq5up9wztfhptya788a3g69ha6740r": {
+      "hash": "21FBA7F47F23E921D9D2695E2F2A795D62B50D1A652509424160FEEB75464726",
+      "height": 9
+    },
+    "upload": {
+      "hash": "8FDE91A186DC7B9BA36A475ACA55DEAEEFDC01356C1D4240BF77EA8DBD6F2990",
+      "height": 10
+    },
+    "enroll": {
+      "hash": "42E065BEE4209A65ADF42BB7D726A046A2704FA96816D9A1EC387BE42A554F0D",
+      "height": 11
+    },
+    "approvalBeforeHeartbeat": {
+      "hash": "5C1C2648BF6ACD5816647B5FF724FEC1C26C6249717CB684BA2DD5D27464943B",
+      "height": 27
+    },
+    "heartbeat": {
+      "hash": "8B5CA2CBB0D9161CA028CF6FA22C91A9FB289B44286B0682B54B1C1E74BF08A5",
+      "height": 33
+    },
+    "approve1": {
+      "hash": "AAE3D30BBCC57D2FBD6F43800AFBB6FF11CA1D6DE80C645A54F648651E1E75B8",
+      "height": 49
+    },
+    "approve2": {
+      "hash": "8246C39A7E9CF4331C773B0276203F33767CF93B86C2F74DE7A4D9D90338E3DF",
+      "height": 53
+    },
+    "recover": {
+      "hash": "77EF2F1ABD8F30B382DFEEA81B5DD601388FF189664063800E4DECA88D730841",
+      "height": 57
+    },
+    "enrollCancellation": {
+      "hash": "F97B8C57B67D6D95C4E05292F833F8B23475A42ABD9792989E382D5247D492E3",
+      "height": 61
+    },
+    "ownerCancel": {
+      "hash": "60B629616C538DF19959A906E7B67099EC7203F51F3B1ED8BEBCBB076BA5086C",
+      "height": 63
+    }
+  },
+  "denials": {
+    "early": {
+      "hash": "C1B18493F899A3FF9CDB627E09CFF306F05BBAB2074B8F077AF28252ECF2461B",
+      "height": 12,
+      "code": 5
+    },
+    "outsiderHeartbeat": {
+      "hash": "2CF86DCE98780840CD5E8695F67D409EFE0BFC69804FA87580538144C059E7AF",
+      "height": 13,
+      "code": 5
+    },
+    "duplicate": {
+      "hash": "F97CE20704FF6334E327AE28D6234F2FD85B8267DA853132D7080A2150AAD8FA",
+      "height": 30,
+      "code": 5
+    },
+    "underQuorum": {
+      "hash": "14D999B1C9FEC5B5CDD3FD3F416E5C0335D57714FBEFF0A6CC69977773FD7914",
+      "height": 31,
+      "code": 5
+    },
+    "stale": {
+      "hash": "C08424AB520E47F75639C8C6337F579C1B4DB0F8725C19BD14A7602004941CDB",
+      "height": 36,
+      "code": 5
+    },
+    "resetInactivity": {
+      "hash": "4CEE905B935DB2F960897F67BE53D9B75E2C314022D177DA976565103FAA59E1",
+      "height": 37,
+      "code": 5
+    },
+    "closedReplay": {
+      "hash": "E1C2F37141B4E38BC090D0500DD0E67C7F7F46DB148B3611F8DCEE441823C429",
+      "height": 60,
+      "code": 5
+    },
+    "guardianCancel": {
+      "hash": "EA14146D231FBA7D9C870E2420E13F986148B396ED5F823C1A8FD19224ECB66C",
+      "height": 62,
+      "code": 5
+    },
+    "canceledRecovery": {
+      "hash": "14DD0CB1946681F2BA3B27E046B534B78CF6DF50EF6B1D89206383E16DB8CB8D",
+      "height": 66,
+      "code": 5
+    }
+  }
+}
