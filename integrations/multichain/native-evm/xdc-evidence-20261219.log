@@ -1,0 +1,13 @@
+XDC
+Version: 2.7.1-stable
+Architecture: amd64
+Protocol Versions: [100 63 62]
+Network Id: 0
+Go Version: go1.23.12
+Operating System: linux
+GOPATH=
+GOROOT=/tmp/omega-phase-a/go-release/go
+OMEGAVAULT_PHASE_A_EVM {"network":"XDC","runtime":"XDC/v2.7.1-stable/linux-amd64/go1.23.12","chainId":19880,"genesis":"0xa139aa4949285957b3731dbb709d7e242d945034b67703ef83f7ef048780c84d","funding":"0x8c7a6dc0e14d5a257aa9c629c185e00afb05aa8c05dbf1a13db6dbd23aa3bd9c","transactionHash":"0x102cb2cca773c62370e3492592ec64b4a74778beac3ac8ba24d37f664c687064","blockHash":"0x6e76a22acb2a4ce3c4810c98e859528c3eb517542bae019820ce528f41abb3ca","blockNumber":5,"status":1,"successorBlocks":2,"recipientWei":"1000000000000000000","ownerProof":true,"wrongOwnerRejected":true,"changedChallengeRejected":true,"wrongChainRejected":"invalid sender","wrongSignerRejected":"insufficient funds for gas * price + value","replayRejected":"nonce too low","peerCount":0}
+INFO [12-19|22:50:39.002] Successfully commit and confirm block from continuous 3 blocks num=3 round=3 hash=908b51..7be25a
+INFO [12-19|22:50:41.002] Successfully commit and confirm block from continuous 3 blocks num=4 round=4 hash=0d8b03..0f721b
+INFO [12-19|22:50:43.003] Successfully commit and confirm block from continuous 3 blocks num=5 round=5 hash=6e76a2..abb3ca
