@@ -1,0 +1,8 @@
+{
+  "name": "omegavault-ows-signer",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@open-wallet-standard/core": "1.4.5"
+  }
+}

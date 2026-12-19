@@ -1,0 +1,42 @@
+# External native wallet signing
+
+Reuse the complete Open Wallet Standard core and platform-native binding
+`@open-wallet-standard/core@1.4.5`; exact upstream source
+https://github.com/open-wallet-standard/core/commit/947f5627cb71299951cd3163b178f1c2b1e9c850.
+MIT, © 2026 MoonPay, Inc. (LICENSE-OWS.txt); package-lock.json pins registry
+integrities including all supported platform bindings. Package includes the
+official CLI. No affiliation, OWS services, policy delegation or custodial
+account integration is implied.
+
+Install by running `npm ci --ignore-scripts` in this directory. The public
+review adapter never receives private keys: it exports exact reviewed bytes
+and accepts OWS raw public signatures through the existing native SDK
+verification paths. Solana uses the upstream unsigned wire transaction
+encoder, not raw message bytes. Cosmos uses native SIGN_MODE_DIRECT sign
+document bytes; the SDK verifies the resulting compact signature, dropping
+only the OWS recovery ID. No custom cryptographic algorithms.
+
+`disposable.mjs` is a test-only native OWS fixture, with disposable random
+keys and an encrypted temporary wallet; no network submission. The wallet
+derives multiple family addresses when importing a disposable key. Only the
+explicit local Solana and Cosmos scopes are permitted here. Do not reuse this
+fixture for user secrets or claim mainnet readiness.
+
+## Evidence
+
+From integrations/multichain (after installing its existing lock):
+- `node solana-policy/ledger-check.mjs solana-policy/target/sbpfv1-solana-solana/release/omega_solana_policy.so --ows`
+  executes eight positive transactions and twelve denied native instructions
+  using the existing compiled Solana policy in LiteSVM 1.6.4 with signature
+  verification and blockhash checks. Positive enrollment, owner and guardian
+  actions and separate fee payer signatures originate from native OWS. Real
+  principal payout: 1,000,000 lamports. See
+  ../solana-policy/evidence-ows-20261218.json, which includes indexed receipts,
+  native denial logs, and ELF SHA256. This run is an in-process native SVM,
+  not a new independent validator execution.
+- `node --test ows-signer/public-review.test.mjs` verifies Cosmos SIGN_MODE_DIRECT
+  native signatures and exact TxRaw through the existing review boundary,
+  including wrong signer, altered bytes, stale policy and replay denial.
+  Actual output: cosmos-direct-evidence-20261218.log. This uses a local
+  state fixture, not a new wasmd recovery receipt; live review and submission
+  still require a verified disposable Cosmos endpoint.

@@ -121,3 +121,15 @@ Same ELF SHA-256 and unchanged MIT Solana Kit 8.6.0 / MIT LiteSVM
 1.6.4; no new dependency. The changed detached adapter ran in LiteSVM,
 not on the previous standalone Agave validator; that independent proof
 remains unchanged and is not attributed to this modified client.
+
+### Independent external OWS signer
+
+Install the separate exact lock at ../ows-signer and append `--ows` to
+the existing LiteSVM ledger-check command. The OWS path uses its native
+wallet for every successful enrollment, actor and fee payer signature; the
+same immutable vault reader checks the policy, review snapshot and native
+signatures before composing the transaction. The native VM confirms eight
+successful actions and denies twelve invalid actions. The retained
+evidence-ows-20261218.json is the new isolated native SVM execution, not a
+validator or production network result. The previous Agave validator evidence
+remains unchanged. See ../ows-signer/README.md for the license and limits.
