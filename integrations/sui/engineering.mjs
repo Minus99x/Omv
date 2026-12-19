@@ -16,6 +16,30 @@ function run(command, args, timeout) {
   return spawnSync(command, args, {cwd, timeout, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024});
 }
 function check() {
+  if (process.argv[2] === '--asset-ledger') {
+    const result=run(process.execPath,['asset-ledger.mjs'],150000);
+    console.log(result.stdout);
+    if(result.stderr||result.error)console.error(result.stderr||result.error);
+    const line=result.stdout?.split('\n').find(l=>l.startsWith('OMEGAVAULT_ASSET_LEDGER '));
+    const prior=readFileSync(process.argv[3],'utf8').split('\n').find(l=>l.startsWith('OMEGAVAULT_VAULT '));
+    if(result.status!==0||!line||!prior)return decide('repair-typed-asset-ledger',false,'Missing typed asset ledger result');
+    const proof=JSON.parse(line.slice('OMEGAVAULT_ASSET_LEDGER '.length)),ledger=JSON.parse(prior.slice('OMEGAVAULT_VAULT '.length));
+    const good=['publish','publishFixture','enroll','first','heartbeat','newFirst','newSecond','recover','enrollCancel','cancel'];
+    const denied=['early','underQuorum','stale','resetEarly','duplicate','resetQuorum','unauthorizedCancel'];
+    const digests=[...good.map(k=>proof.receipts?.[k]),...denied.map(k=>proof.denials?.[k])];
+    if(proof.sha!==(process.env.GITHUB_SHA||'local')||proof.chainIdentifier!==ledger.chainIdentifier||
+      proof.deployment?.immutable!==true||proof.deployment.packageId!==proof.packageId||
+      proof.deployment.publishDigest!==proof.receipts?.publish||proof.fixturePackageId===proof.packageId||
+      proof.coinType!==proof.fixturePackageId+'::omega_test_asset::OMEGA_TEST_ASSET'||
+      proof.receivedBaseUnits!=='713'||proof.cancelledBaseUnits!=='911'||proof.recovered?.enrolledBaseUnits!=='713'||proof.cancelled?.enrolledBaseUnits!=='911'||
+      proof.recovered.coinType!==proof.coinType||proof.cancelled.coinType!==proof.coinType||
+      proof.recovered.digest!==proof.receipts.recover||proof.cancelled.digest!==proof.receipts.cancel||
+      proof.recovered.vault===proof.cancelled.vault||proof.recovered.coin===proof.cancelled.coin||
+      proof.recovered.recipient===proof.cancelled.recipient||proof.replayUnchanged!==true||proof.wholeCoinProofs!==true||proof.heartbeatReset!==true||
+      !digests.every(d=>typeof d==='string'&&d.length>30)||new Set(digests).size!==digests.length)
+      return decide('repair-typed-asset-ledger',false,'Typed asset receipt, genesis or policy evidence mismatch');
+    return decide('verify-enrollment-ui-and-wallet-provider',true,'Non-SUI native receipt confirms whole-coin enrollment, recovery, cancellation, heartbeat and replay invariants');
+  }
   if (process.argv[2] === '--browser-ledger') {
     const result=run(process.execPath,['browser-ledger-check.cjs',process.argv[3]],200000);
     console.log(result.stdout);

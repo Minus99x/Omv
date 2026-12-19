@@ -1,10 +1,9 @@
-import {bcs} from '@mysten/sui/bcs';
+import {SUI_TYPE,coinType,vaultCoinType,coinObjectType} from './coin-type.mjs';
 import {GrpcTypes} from '@mysten/sui/grpc';
 import {isValidSuiAddress,isValidTransactionDigest,normalizeStructTag,normalizeSuiAddress} from '@mysten/sui/utils';
-import {vaultLayout} from './vault-state.mjs';
+import {vaultLayout,coinLayout} from './vault-state.mjs';
 
 const ownerKind=GrpcTypes.Owner_OwnerKind;
-const coinLayout=bcs.struct('Coin',{id:bcs.Address,balance:bcs.u64()});
 async function historicalObject(client,id,version,digest){
   if(!version||!isValidTransactionDigest(digest??''))throw Error('Missing object version or digest');
   const {response}=await client.ledgerService.getObject({objectId:id,version:BigInt(version),
@@ -31,7 +30,8 @@ export async function readHistoricalClosure(client,chainIdentifier,packageId,vau
   if(deleted?.idOperation!=='Deleted'||deleted.inputState!=='Exists'||deleted.outputState!=='DoesNotExist'||
      deleted.inputOwner?.$kind!=='Shared')throw Error('No consumed vault in transaction');
   const prior=await historicalObject(client,id,deleted.inputVersion,deleted.inputDigest);
-  if(normalizeStructTag(prior.objectType)!==pkg+'::omega_policy::Vault'||prior.owner?.kind!==ownerKind.SHARED)
+  const asset=vaultCoinType(pkg,prior.objectType);
+  if(prior.owner?.kind!==ownerKind.SHARED)
     throw Error('Unexpected historical vault type or owner');
   const state=vaultLayout.parse(prior.contents.value);
   if(state.id!==id||state.owner===state.destination||BigInt(state.funds.balance)<=0n)throw Error('Invalid historical vault');
@@ -41,13 +41,13 @@ export async function readHistoricalClosure(client,chainIdentifier,packageId,vau
   const kind=recipient===state.destination?'recover':recipient===state.owner?'cancel':null;
   if(!kind)throw Error('Vault payout mismatch');
   const coin=await historicalObject(client,state.funds.id,payout.outputVersion,payout.outputDigest);
-  if(normalizeStructTag(coin.objectType)!==normalizeStructTag('0x2::coin::Coin<0x2::sui::SUI>')||
+  if(normalizeStructTag(coin.objectType)!==coinObjectType(asset)||
      coin.owner?.kind!==ownerKind.ADDRESS||coin.owner.address!==recipient||coin.previousTransaction!==digest)
     throw Error('Payout object mismatch');
   const funds=coinLayout.parse(coin.contents.value);
   if(funds.id!==state.funds.id||funds.balance!==state.funds.balance||
      (await client.getChainIdentifier()).chainIdentifier!==chainIdentifier)throw Error('Payout amount or ledger mismatch');
-  return Object.freeze({kind,chainIdentifier,digest,vault:id,coin:funds.id,recipient,enrolledMist:funds.balance,
+  return Object.freeze({kind,chainIdentifier,digest,vault:id,coin:funds.id,recipient,coinType:asset,enrolledBaseUnits:funds.balance,...(asset===SUI_TYPE?{enrolledMist:funds.balance}:{}),
     vaultVersion:deleted.inputVersion,coinVersion:payout.outputVersion});
 }
 
@@ -70,7 +70,8 @@ export async function readClosure(client,chainIdentifier,digest,state,kind){
      !changes.some(c=>c.objectId===coin && c.outputOwner?.$kind==='AddressOwner' &&
        c.outputOwner.AddressOwner===recipient))
     throw Error('Vault or payout mismatch');
-  return Object.freeze({kind,chainIdentifier,digest,vault:id,coin,recipient,enrolledMist:String(balance)});
+  const asset=coinType(state.coinType);
+  return Object.freeze({kind,chainIdentifier,digest,vault:id,coin,recipient,coinType:asset,enrolledBaseUnits:String(balance),...(asset===SUI_TYPE?{enrolledMist:String(balance)}:{})});
 }
 
 // Only present a successful closure after reading effects from the selected ledger.
@@ -93,11 +94,12 @@ export function renderClosure(view,result){
   const title=document.createElement('strong');
     title.textContent=result.kind==='recover'?'Recovery confirmed':'Cancellation confirmed';
     const list=document.createElement('dl');
-    for(const [label,key] of [['Enrolled MIST','enrolledMist'],['Recipient','recipient'],['Vault','vault'],
+    const asset=coinType(result.coinType);
+  for(const [label,key] of [[asset===SUI_TYPE?'Enrolled MIST':'Enrolled base units','enrolledBaseUnits'],['Coin type','coinType'],['Recipient','recipient'],['Vault','vault'],
       ['Coin','coin'],['Transaction','digest'],['Local ledger','chainIdentifier']]){
       const term=document.createElement('dt'), value=document.createElement('dd');
       term.textContent=label;
-      value.textContent=result[key];
+      value.textContent=result[key]??(key==='enrolledBaseUnits'?result.enrolledMist:asset);
       value.style.cssText='margin:0 0 12px;overflow-wrap:anywhere;font-family:monospace';
       list.append(term,value);
     }

@@ -1,3 +1,4 @@
+import {SUI_TYPE} from './coin-type.mjs';
 import {acceptSuiCliReview} from './cli-review.mjs';
 import {disposableCliSigner} from './disposable-cli-signer.mjs';
 import {immutablePublication,verifyImmutableDeployment} from './immutable-deployment.mjs';
@@ -63,7 +64,7 @@ async function checkClosed(label,state,initialSharedVersion,key,kind,round=0n) {
   const vaultRef=tx.sharedObjectRef({objectId:state.id,initialSharedVersion,mutable:true});
   const args=[vaultRef];
   if(kind==='recover') args.push(tx.pure.u64(round),tx.object.clock());
-  tx.moveCall({target:pkg+'::omega_policy::'+kind,arguments:args});
+  tx.moveCall({target:pkg+'::omega_policy::'+kind,arguments:args,typeArguments:[SUI_TYPE]});
   const {objects:coins}=await client.listCoins({owner:sender});
   const gas=coins.find(c=>c.objectId!==objectId && BigInt(c.balance)>=2000000000n);
   assert(gas,'Fresh gas coin required');

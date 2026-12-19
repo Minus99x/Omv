@@ -9,7 +9,7 @@ const state={id,funds:{id:coin,balance:'100'},owner,destination,guardians:[guard
 const clock=bcs.struct('Clock',{id:bcs.Address,timestamp_ms:bcs.u64()});
 function client(time,{wrongClock=false,wrongChain=false,approvals=state.approvals}={}){
   return {network:'localnet',getChainIdentifier:async()=>({chainIdentifier:wrongChain?'other':'expected'}),async getObject({objectId}){
-    return objectId===id?{object:{owner:{$kind:'Shared'},type:packageId+'::omega_policy::Vault',content:vaultLayout.serialize({...state,approvals}).toBytes()}}:
+    return objectId===id?{object:{owner:{$kind:'Shared'},type:packageId+'::omega_policy::Vault<0x2::sui::SUI>',content:vaultLayout.serialize({...state,approvals}).toBytes()}}:
       {object:{owner:{$kind:'Shared'},type:'0x2::clock::Clock',content:clock.serialize({id:wrongClock?addr('7'):addr('6'),timestamp_ms:String(time)}).toBytes()}};
   }};
 }

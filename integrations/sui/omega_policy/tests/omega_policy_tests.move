@@ -22,7 +22,7 @@ fun advance(s: &mut Scenario, delta: u64) {
 
 fun vote(s: &mut Scenario, actor: address, round: u64) {
     s.next_tx(actor);
-    let mut v = s.take_shared<Vault>();
+    let mut v = s.take_shared<Vault<SUI>>();
     policy::approve(&mut v, round, clock::borrow(), s.ctx());
     scenario::return_shared(v);
 }
@@ -41,7 +41,7 @@ fun fixed_destination_after_quorum() {
     vote(&mut s, @0xC, 0);
     vote(&mut s, @0xE, 0);
     s.next_tx(@0xF);
-    policy::recover(s.take_shared<Vault>(), 0, clock::borrow());
+    policy::recover(s.take_shared<Vault<SUI>>(), 0, clock::borrow());
     finish(s, @0xB);
 }
 
@@ -51,7 +51,7 @@ fun owner_cancels_after_approval() {
     advance(&mut s, 99);
     vote(&mut s, @0xC, 0);
     s.next_tx(@0xA);
-    policy::cancel(s.take_shared<Vault>(), s.ctx());
+    policy::cancel(s.take_shared<Vault<SUI>>(), s.ctx());
     finish(s, @0xA);
 }
 
@@ -62,21 +62,21 @@ fun deny(case: u64) {
     vote(&mut s, @0xC, 0);
     if (case == 2) {
         s.next_tx(@0xF);
-        policy::cancel(s.take_shared<Vault>(), s.ctx());
+        policy::cancel(s.take_shared<Vault<SUI>>(), s.ctx());
         abort 101
     };
     if (case == 3) vote(&mut s, @0xF, 0);
     if (case == 6) vote(&mut s, @0xC, 0);
     if (case == 4 || case >= 8) {
         s.next_tx(if (case == 10) @0xF else @0xA);
-        let mut v = s.take_shared<Vault>();
+        let mut v = s.take_shared<Vault<SUI>>();
         policy::heartbeat(&mut v, clock::borrow(), s.ctx());
         scenario::return_shared(v);
         if (case != 9) advance(&mut s, 99);
         vote(&mut s, @0xD, if (case == 4) 0 else 1);
     };
     s.next_tx(@0xF);
-    policy::recover(s.take_shared<Vault>(), if (case >= 8) 1 else 0, clock::borrow());
+    policy::recover(s.take_shared<Vault<SUI>>(), if (case >= 8) 1 else 0, clock::borrow());
     finish(s, @0xB);
 }
 #[test, expected_failure(abort_code = 1, location = omega_policy::omega_policy)]
@@ -99,3 +99,26 @@ fun reset_clears_votes() { deny(8) }
 fun reset_restarts_delay() { deny(9) }
 #[test, expected_failure(abort_code = 2, location = omega_policy::omega_policy)]
 fun foreign_heartbeat() { deny(10) }
+
+// A second distinct coin type takes the identical native policy path.
+public struct TEST_ASSET has drop {}
+#[test]
+fun typed_asset_recovery() {
+    let mut s = scenario::begin(@0xA);
+    let coin = coin::mint_for_testing<TEST_ASSET>(713, s.ctx());
+    policy::enroll(coin, @0xB, vector[@0xC, @0xD], 2, 100, clock::borrow(), s.ctx());
+    advance(&mut s, 99);
+    s.next_tx(@0xC);
+    let mut v = s.take_shared<Vault<TEST_ASSET>>();
+    policy::approve(&mut v, 0, clock::borrow(), s.ctx());
+    scenario::return_shared(v);
+    s.next_tx(@0xD);
+    let mut v = s.take_shared<Vault<TEST_ASSET>>();
+    policy::approve(&mut v, 0, clock::borrow(), s.ctx());
+    scenario::return_shared(v);
+    s.next_tx(@0xF);
+    policy::recover(s.take_shared<Vault<TEST_ASSET>>(), 0, clock::borrow());
+    s.next_tx(@0xB);
+    assert!(coin::burn_for_testing(s.take_from_sender<Coin<TEST_ASSET>>()) == 713, 102);
+    s.end();
+}

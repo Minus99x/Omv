@@ -1,3 +1,4 @@
+import {amountLabel} from './coin-type.mjs';
 import {parseLocalDelay,formatLocalDelay} from './delay.mjs';
 import {prepareLocalReview} from './wallet-review.mjs';
 import {vaultAction} from './vault-actions.mjs';
@@ -23,12 +24,14 @@ export function mountVaultPanel(host,{packageId,account,client,review,chainIdent
     [hidden]{display:none}</style>
     <section><header><strong>OmegaVault</strong><small>SUI · LOCALNET ONLY</small></header>
     <h2>Recovery vault</h2><output id="account"></output>
-    <form><label>Action<select name="kind"><option value="enroll">Enroll test SUI</option>
+    <form><label>Action<select name="kind"><option value="enroll">Enroll test coin</option>
     <option value="heartbeat">Reset timer and clear approvals</option>
     <option value="approve">Approve this recovery round</option>
     <option value="recover">Recover to fixed destination</option>
     <option value="cancel">Cancel and return funds to owner</option></select></label>
-    <fieldset><label>Amount in MIST<input name="amountMist" required pattern="[0-9]+"></label>
+    <fieldset><label><span id="enroll-unit">Amount in MIST</span><input name="amountMist" required pattern="[0-9]+"></label>
+    <label id="asset-type" hidden>Coin type<input name="coinType" readonly disabled></label>
+    <label id="asset-id" hidden>Whole owned coin ID<input name="coinId" readonly disabled></label>
     <label>Fixed recovery destination<input name="destination" required></label>
     <label>Guardian addresses, one per line<textarea rows="3" name="guardians" required></textarea></label>
     <label>Required approvals<input name="threshold" required pattern="[0-9]+"></label>
@@ -62,7 +65,14 @@ export function mountVaultPanel(host,{packageId,account,client,review,chainIdent
   if(!allowEnrollment){fields.kind.querySelector('[value=enroll]').remove();fields.kind.value='heartbeat';updateForm();}
   if(enrollmentPolicy){
     const p=enrollmentPolicy;
-    fields.amountMist.value=p.scope.amountMist;fields.destination.value=p.destination;
+    fields.amountMist.value=p.scope.amountMist??p.scope.amountBaseUnits;
+    if(p.scope.coinType){
+      root.getElementById('enroll-unit').textContent='Amount in base units';
+      root.getElementById('asset-type').hidden=root.getElementById('asset-id').hidden=false;
+      fields.coinType.disabled=fields.coinId.disabled=false;
+      fields.coinType.value=p.scope.coinType;fields.coinId.value=p.scope.coinId;
+    }
+    fields.destination.value=p.destination;
     fields.guardians.value=p.guardians.join('\n');fields.threshold.value=String(p.threshold);
     const delay=formatLocalDelay(p.delayMs);
     fields.days.value=delay.value;fields.delayUnit.value=delay.unit;fields.delayUnit.disabled=true;
@@ -84,7 +94,7 @@ export function mountVaultPanel(host,{packageId,account,client,review,chainIdent
         v.quorum?'Guardian quorum met':'Guardian quorum not yet met',
         v.recoverable?'Recovery conditions met at read':'Recovery conditions not met at read',
         'Selected wallet: '+v.role+(v.role==='Guardian'?(v.approved?' (already approved)':' (not approved)'):''),
-        'Fixed destination '+state.destination,'Amount '+state.funds.balance+' MIST',
+        'Fixed destination '+state.destination,'Amount '+amountLabel(state.funds.balance,state.coinType),
         'Snapshot only. The chain rechecks all conditions at execution.'
       ].join('\n');
     }catch{if(current===revision)snapshot.textContent='Could not read the exact local vault and Clock.';}
@@ -103,14 +113,16 @@ export function mountVaultPanel(host,{packageId,account,client,review,chainIdent
     try {
       const state=f.kind==='enroll'?null:await readVault(client,packageId,f.vault.trim());
       if (current!==revision) return;
-      const action=state?{kind:f.kind,vault:state.id,round:BigInt(state.round)}:
-        {kind:f.kind,amountMist:BigInt(f.amountMist),destination:f.destination.trim(),
+      const action=state?{kind:f.kind,vault:state.id,round:BigInt(state.round),coinType:state.coinType}:
+        {kind:f.kind,...(enrollmentPolicy?.scope.coinType?{coinType:f.coinType,coinId:f.coinId,amountBaseUnits:BigInt(f.amountMist)}:{amountMist:BigInt(f.amountMist)}),destination:f.destination.trim(),
          guardians:f.guardians.trim().split(/\s+/),threshold:BigInt(f.threshold),
          delayMs:parseLocalDelay(f.days,fields.delayUnit.value)};
-      const tx=f.kind==='enroll'&&prepareEnrollment?prepareEnrollment(action):vaultAction(packageId,account,action);
+      const tx=f.kind==='enroll'&&prepareEnrollment?await prepareEnrollment(action):vaultAction(packageId,account,action);
+      if(current!==revision)return;
       const details=[
         'Action    '+f.kind,
-        'Amount    '+(state?.funds.balance ?? action.amountMist)+' MIST',
+        'Amount    '+amountLabel(state?.funds.balance ?? action.amountMist ?? action.amountBaseUnits,state?.coinType??action.coinType),
+        ...(action.coinId?['Whole coin    '+action.coinId]:[]),
         'Owner    '+(state?.owner ?? account),
         'Recovery destination    '+(state?.destination ?? action.destination),
         'Required approvals    '+(state?.threshold ?? action.threshold),

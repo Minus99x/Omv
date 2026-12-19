@@ -30,7 +30,9 @@ export async function mountRecoveryApp(host,{client,packageId,chainIdentifier,re
   <header><h2>OmegaVault recovery</h2><small>Disposable Sui localnet only</small></header>
   <section><h3>Connect and select a wallet</h3><div id="providers"></div><div id="accounts"></div><output id="selected">No account selected.</output><button type="button" id="disconnect" hidden>Disconnect selected wallet</button></section>
   <section><h3>New recovery enrollment</h3><form id="policy">
-    <label>Amount in MIST<input name="amount" required pattern="[0-9]+"></label>
+    <label><span id="amount-unit">Amount in MIST</span><input name="amount" required pattern="[0-9]+"></label>
+    <label>Non-SUI coin type (optional)<input name="coinType" spellcheck="false" placeholder="0x…::module::COIN"></label>
+    <label>Whole owned coin ID (required for non-SUI)<input name="coinId" spellcheck="false"></label>
     <label>Fixed rescue address<input name="destination" required></label>
     <label>Guardian addresses, one per line<textarea name="guardians" required></textarea></label>
     <label>Required approvals<input name="threshold" required pattern="[0-9]+"></label>
@@ -127,7 +129,7 @@ export async function mountRecoveryApp(host,{client,packageId,chainIdentifier,re
     }
   };
   $('reset').onclick=e=>{if(e.isTrusted)discard();};
-  $('policy').oninput=()=>{if(session)discard();};
+  $('policy').oninput=()=>{$('amount-unit').textContent=$('policy').elements.coinType.value.trim()?'Amount in base units':'Amount in MIST';if(session)discard();};
   $('policy').onsubmit=e=>{
     e.preventDefault();if(!e.isTrusted)return;
     const external=e.submitter?.id==='external-enroll-start';
@@ -141,7 +143,9 @@ export async function mountRecoveryApp(host,{client,packageId,chainIdentifier,re
       const threshold=Number(f.get('threshold'));
       session=createLocalSuiEnrollment({origin:location.origin,chainIdentifier,packageId,owner:actor,
         destination:String(f.get('destination')).trim(),guardians:String(f.get('guardians')).trim().split(/\s+/),
-        threshold,delayMs:parseLocalDelay(f.get('days'),f.get('delayUnit')),amountMist:BigInt(f.get('amount'))});
+        threshold,delayMs:parseLocalDelay(f.get('days'),f.get('delayUnit')),...(String(f.get('coinType')).trim()
+          ?{coinType:String(f.get('coinType')).trim(),coinId:String(f.get('coinId')).trim(),amountBaseUnits:BigInt(f.get('amount'))}
+          :{amountMist:BigInt(f.get('amount')),...(String(f.get('coinId')).trim()?{coinId:String(f.get('coinId')).trim()}:{})})});
       updateProof();
     }catch{externalOwner=undefined;$('progress').textContent='Invalid enrollment policy. Check addresses, amounts and quorum.';}
   };

@@ -25,7 +25,7 @@ export function reviewEnrollmentChallenge(message,{origin,chainIdentifier,packag
   const expires=Number(lines[10]),now=Date.now();
   if(expires<=now||expires>now+300000||String(expires)!==lines[10])throw Error('Challenge expired or invalid');
   const raw=lines[7].slice('Enrollment policy '.length),p=JSON.parse(raw);
-  const policy=localSuiEnrollmentPolicy({origin,chainIdentifier,packageId,amountMist:positive(p.scope?.amountMist),
+  const policy=localSuiEnrollmentPolicy({origin,chainIdentifier,packageId,...(p.scope?.coinType?{coinType:p.scope.coinType,coinId:p.scope.coinId,amountBaseUnits:positive(p.scope.amountBaseUnits)}:{amountMist:positive(p.scope?.amountMist)}),
     owner:p.owner,destination:p.destination,guardians:p.guardians,threshold:p.threshold,delayMs:positive(p.delayMs)});
   const role=policy.owner===account?'owner':policy.guardians.includes(account)?'guardian':null;
   if(!role||lines[6]!=='Signing role '+role||JSON.stringify(policy)!==raw||hashPolicy(raw)!==lines[8])

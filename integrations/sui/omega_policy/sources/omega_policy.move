@@ -1,9 +1,8 @@
-/// Experimental native SUI vault. Only the coin explicitly enrolled is covered.
+/// Experimental typed coin vault. Only the coin explicitly enrolled is covered.
 module omega_policy::omega_policy;
 
 use sui::clock::Clock;
 use sui::coin::Coin;
-use sui::sui::SUI;
 use sui::vec_set::{Self, VecSet};
 
 const EConfig: u64 = 1;
@@ -16,9 +15,9 @@ const EQuorum: u64 = 7;
 
 // Keep the original coin ID through recovery and cancellation.
 #[allow(lint(coin_field))]
-public struct Vault has key {
+public struct Vault<phantom T> has key {
     id: UID,
-    funds: Coin<SUI>,
+    funds: Coin<T>,
     owner: address,
     destination: address,
     guardians: VecSet<address>,
@@ -29,8 +28,8 @@ public struct Vault has key {
     approvals: VecSet<address>,
 }
 
-public fun enroll(
-    funds: Coin<SUI>, destination: address, guardians: vector<address>,
+public fun enroll<T>(
+    funds: Coin<T>, destination: address, guardians: vector<address>,
     threshold: u64, delay_ms: u64, clock: &Clock, ctx: &mut TxContext,
 ) {
     let owner = ctx.sender();
@@ -48,19 +47,19 @@ public fun enroll(
     });
 }
 
-public fun heartbeat(v: &mut Vault, clock: &Clock, ctx: &TxContext) {
+public fun heartbeat<T>(v: &mut Vault<T>, clock: &Clock, ctx: &TxContext) {
     assert!(ctx.sender() == v.owner, EOwner);
     v.round = v.round + 1;
     v.eligible_ms = clock.timestamp_ms() + v.delay_ms;
     v.approvals = vec_set::empty();
 }
 
-fun check_round(v: &Vault, round: u64, clock: &Clock) {
+fun check_round<T>(v: &Vault<T>, round: u64, clock: &Clock) {
     assert!(round == v.round, EStale);
     assert!(clock.timestamp_ms() >= v.eligible_ms, EActive);
 }
 
-public fun approve(v: &mut Vault, round: u64, clock: &Clock, ctx: &TxContext) {
+public fun approve<T>(v: &mut Vault<T>, round: u64, clock: &Clock, ctx: &TxContext) {
     check_round(v, round, clock);
     let guardian = ctx.sender();
     assert!(v.guardians.contains(&guardian), EGuardian);
@@ -69,7 +68,7 @@ public fun approve(v: &mut Vault, round: u64, clock: &Clock, ctx: &TxContext) {
 }
 
 /// Anyone can relay once eligible. No caller can supply a different recipient.
-public fun recover(v: Vault, round: u64, clock: &Clock) {
+public fun recover<T>(v: Vault<T>, round: u64, clock: &Clock) {
     check_round(&v, round, clock);
     assert!(v.approvals.length() >= v.threshold, EQuorum);
     let destination = v.destination;
@@ -77,13 +76,13 @@ public fun recover(v: Vault, round: u64, clock: &Clock) {
 }
 
 /// Owner exits enrollment and retrieves the coin before recovery executes.
-public fun cancel(v: Vault, ctx: &TxContext) {
+public fun cancel<T>(v: Vault<T>, ctx: &TxContext) {
     let owner = v.owner;
     assert!(ctx.sender() == owner, EOwner);
     close(v, owner);
 }
 
-fun close(v: Vault, recipient: address) {
+fun close<T>(v: Vault<T>, recipient: address) {
     let Vault { id, funds, .. } = v;
     id.delete();
     transfer::public_transfer(funds, recipient);

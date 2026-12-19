@@ -3,7 +3,7 @@ import {mountVaultPanel} from './vault-panel.mjs';
 import {mountWalletConsent} from './wallet-consent.mjs';
 import {localSubmission,mountLocalSubmission} from './local-submission.mjs';
 import {showClosure} from './recovery-receipt.mjs';
-import {prepareSuiEnrollment} from './sui-enrollment-transaction.mjs';
+import {prepareSuiEnrollment,prepareSuiAssetEnrollment} from './sui-enrollment-transaction.mjs';
 import {snapshotSelection} from './wallet-account.mjs';
 
 // Mount one panel for the explicitly connected disposable wallet account.
@@ -26,13 +26,15 @@ export function mountLocalVaultWorkflow({panelHost,consentHost,submitHost,receip
   const dispose=mountVaultPanel(panelHost,{packageId,account,client,chainIdentifier,
     onInvalidate:clear,allowEnrollment,
     ...(enrollmentSession?{enrollmentPolicy:enrollmentSession.policy}:{}),
-    ...(enrollmentSession?{prepareEnrollment(action){
+    ...(enrollmentSession?{async prepareEnrollment(action){
       const p=enrollmentSession.policy, selected=[...action.guardians].sort();
       if(action.destination!==p.destination||action.threshold!==BigInt(p.threshold)||
         action.delayMs!==BigInt(p.delayMs)||selected.length!==p.guardians.length||
         selected.some((key,i)=>key!==p.guardians[i]))throw Error('Form differs from verified enrollment');
-      const transaction=prepareSuiEnrollment(enrollmentSession,{account,chainIdentifier,
-        packageId,amountMist:action.amountMist,policyHash:enrollmentSession.policyHash});
+      const args={account,chainIdentifier,packageId,policyHash:enrollmentSession.policyHash};
+      const transaction=p.scope.coinType
+        ?await prepareSuiAssetEnrollment(enrollmentSession,{...args,client,coinType:action.coinType,coinId:action.coinId,amountBaseUnits:action.amountBaseUnits})
+        :prepareSuiEnrollment(enrollmentSession,{...args,amountMist:action.amountMist});
       onEnrollmentConsumed?.();
       return transaction;
     }}:{}),

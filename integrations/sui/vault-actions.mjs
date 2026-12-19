@@ -1,3 +1,4 @@
+import {coinType,SUI_TYPE} from './coin-type.mjs';
 import {Transaction} from '@mysten/sui/transactions';
 import {isValidSuiAddress, normalizeSuiAddress} from '@mysten/sui/utils';
 
@@ -20,6 +21,7 @@ export function vaultAction(packageId, sender, action) {
   const actor = address(sender);
   tx.setSender(actor);
   const {kind} = action;
+  const asset=coinType(action.coinType);
   let args;
   if (kind === 'enroll') {
     const guardians = action.guardians.map(address);
@@ -27,7 +29,16 @@ export function vaultAction(packageId, sender, action) {
     if (destination === actor || guardians.includes(actor) ||
         new Set(guardians).size !== guardians.length ||
         uint(action.threshold, 1n) > BigInt(guardians.length)) throw new Error('Invalid policy');
-    const [coin] = tx.splitCoins(tx.gas, [uint(action.amountMist, 1n)]);
+    let coin;
+    if(asset===SUI_TYPE){
+      if(action.coinRef||action.amountBaseUnits!==undefined)throw Error('Unexpected SUI coin reference');
+      [coin]=tx.splitCoins(tx.gas,[uint(action.amountMist,1n)]);
+    }else{
+      if(action.amountMist!==undefined||!action.coinRef||!action.coinRef.version||!action.coinRef.digest)
+        throw Error('Exact owned non-SUI coin reference required');
+      uint(action.amountBaseUnits,1n);
+      coin=tx.objectRef({...action.coinRef,objectId:address(action.coinRef.objectId)});
+    }
     args = [coin, tx.pure.address(destination), tx.pure.vector('address', guardians),
       tx.pure.u64(action.threshold), tx.pure.u64(uint(action.delayMs, 1n)), tx.object.clock()];
   } else {
@@ -37,6 +48,6 @@ export function vaultAction(packageId, sender, action) {
     if (kind === 'approve' || kind === 'recover') args.push(tx.pure.u64(uint(action.round)));
     if (kind !== 'cancel') args.push(tx.object.clock());
   }
-  tx.moveCall({target:address(packageId)+'::omega_policy::'+kind, arguments:args});
+  tx.moveCall({target:address(packageId)+'::omega_policy::'+kind, arguments:args,typeArguments:[asset]});
   return tx;
 }

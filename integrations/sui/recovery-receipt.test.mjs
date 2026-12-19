@@ -26,7 +26,7 @@ function historyFixture(){
   const old={id:vault,funds:{id:coin,balance:'9007199254740993'},owner,destination:dest,
     guardians:[guardian],threshold:'1',delay_ms:'1',eligible_ms:'2',round:'1',approvals:[guardian]};
   const objects={
-    [vault]:{objectId:vault,version:4n,digest:priorDigest,owner:{kind:3},objectType:pkg+'::omega_policy::Vault',
+    [vault]:{objectId:vault,version:4n,digest:priorDigest,owner:{kind:3},objectType:pkg+'::omega_policy::Vault<0x2::sui::SUI>',
       contents:{value:vaultLayout.serialize(old).toBytes()}},
     [coin]:{objectId:coin,version:5n,digest:coinDigest,owner:{kind:1,address:dest},previousTransaction:txDigest,
       objectType:'0x2::coin::Coin<0x2::sui::SUI>',contents:{value:vaultLayout.serialize(old).toBytes().slice(32,72)}}
@@ -51,7 +51,7 @@ test('historical receipt reads exact consumed and payout versions with no wallet
 test('historical lookup rejects wrong scope, unconfirmed deletion, divergent historical object and redirected payout',async()=>{
   const f=historyFixture(),read=()=>readHistoricalClosure(f.client,'local',pkg,vault,txDigest);
   await assert.rejects(readHistoricalClosure(f.client,'other',pkg,vault,txDigest),/Ledger mismatch/);
-  await assert.rejects(readHistoricalClosure(f.client,'local',owner,vault,txDigest),/Unexpected historical/);
+  await assert.rejects(readHistoricalClosure(f.client,'local',owner,vault,txDigest),/Unexpected vault type/);
   await assert.rejects(readHistoricalClosure(f.client,'local',pkg,owner,txDigest),/consumed vault/);
   f.objects[vault].version=9n;await assert.rejects(read(),/Historical object mismatch/);f.objects[vault].version=4n;
   f.effects.status.success=false;await assert.rejects(read(),/Unconfirmed/);f.effects.status.success=true;

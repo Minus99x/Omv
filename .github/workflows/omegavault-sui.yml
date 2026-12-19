@@ -47,11 +47,14 @@ jobs:
             -v "$tmp/framework:/framework:ro" -v "$tmp/sui:/usr/local/bin/sui:ro" -v "$PWD:/work:ro" -w /work \
             mcr.microsoft.com/playwright:v1.58.2-noble bash -ec '
               cp -R omega_policy /tmp/policy
+              cp -R omega_test_asset /tmp/test-asset
               # Resolve the pinned dependencies from the verified archive without network access.
               sed -i -E "s|^([a-z]+) = .*subdir = \\\"crates/sui-framework/packages/([^\\\"]+)\\\".*|\\1 = { local = \\\"/framework/\\2\\\" }|" /tmp/policy/Move.toml
               (cd /tmp/policy && sui move test > /tmp/results 2>&1) || { tail -50 /tmp/results; exit 1; }
               grep "Test result: OK" /tmp/results
               (cd /tmp/policy && sui move build)
+              sed -i -E "s|^([a-z]+) = .*subdir = \\\"crates/sui-framework/packages/([^\\\"]+)\\\".*|\\1 = { local = \\\"/framework/\\2\\\" }|" /tmp/test-asset/Move.toml
+              (cd /tmp/test-asset && sui move build)
               sui start --force-regenesis --with-faucet=127.0.0.1:9123 >/tmp/sui.log 2>&1 &
               pid=$!
               for i in {1..90}; do
@@ -63,6 +66,8 @@ jobs:
               timeout 90 node localnet.mjs
               set -o pipefail
               node engineering.mjs --ledger | tee /tmp/vault-run.log
+              node engineering.mjs --asset-ledger /tmp/vault-run.log
+              node engineering.mjs --browser
               node engineering.mjs --browser-ledger /tmp/vault-run.log
             '
           echo "OMEGAVAULT_LEDGER $HEAD_SHA confirmed"

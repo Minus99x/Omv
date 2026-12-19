@@ -16,7 +16,7 @@ const assert=require('node:assert/strict');
         destination:addr(5),guardians:[addr(3),addr(4)],threshold:'2',delay_ms:'86400000',
         eligible_ms:'1700000000000',round:'5',approvals:[addr(4)]}).toBytes();
       const client={network:'localnet',getObject:async()=>({object:{
-        type:addr(1)+'::omega_policy::Vault',owner:{$kind:'Shared'},content}})};
+        type:addr(1)+'::omega_policy::Vault<0x2::sui::SUI>',owner:{$kind:'Shared'},content}})};
       const host=document.getElementById('host');
       Omega.mountVaultPanel(host,{packageId:addr(1),account:addr(2),client,review:({transaction})=>{
         window.prepared.push(transaction.getData().commands.at(-1).MoveCall.function);
