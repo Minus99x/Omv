@@ -133,3 +133,48 @@ successful actions and denies twelve invalid actions. The retained
 evidence-ows-20261218.json is the new isolated native SVM execution, not a
 validator or production network result. The previous Agave validator evidence
 remains unchanged. See ../ows-signer/README.md for the license and limits.
+
+### Detached application authorization against the real Agave validator (Dec 19)
+
+`rpc-vault.mjs` checks the separately pinned local genesis, executable
+program/ProgramData account, absent upgrade authority and reviewed ELF digest,
+then reads the actual vault and Clock sysvar together through the native RPC.
+It validates all stored policy fields, native rent reserve, owner/guardian
+role, round, inactivity and quorum before compiling exact unsigned v0
+transactions. The enrollment review requires a separate owner, new vault
+account and fee payer signature set; subsequent reviews require the actor
+and payer. No key material or broadcast is accepted by the reader.
+The native Kit signatures and blockhash validity/height checks are repeated
+before accepting or assembling a single-use reviewed transaction. This is
+only for the isolated loopback validator; the RPC and enrollment record are
+trusted local inputs, not independent remote endpoint authentication.
+
+Agave 2.3.13's test-validator initializes a ProgramData authority even when
+`--bpf-program` is used. The launcher now assigns a disposable real authority
+and invokes the official CLI `program set-upgrade-authority --final`; the
+application refuses any remaining authority, including a default pubkey.
+The same existing reviewed ELF is executed without rebuilding.
+
+Executed from integrations/multichain:
+```sh
+bash solana-policy/run-validator-disposable.sh /tmp/agave-2.3.13.tar.bz2 \
+  solana-policy/target/sbpfv1-solana-solana/release/omega_solana_policy.so --ows
+```
+
+Eight actual validator-confirmed detached OWS 1.4.5 transactions (including
+both enrollments), twelve native program denials and unchanged principal
+after replay. The real native RPC verified a 1,000,000-lamport recovery to
+the fixed recipient, independent owner cancellation, heartbeat reset and
+closed terminal accounts. Wrong genesis, program hash, expected policy,
+wrong-key and modified signatures, duplicate acceptance and stale reviews
+were refused by the application. Actual receipts and output:
+`evidence-validator-ows-20261219.json`, `validator-ows-20261219.log`.
+The exact recovery signature is
+`2tNkDybc7g9ZESYEZmXD3koy8bdpgAjotJQaijheoxBj8VSenhHkA1RGsncnoFR3HvjpNu5XFP1D66bxGWEm3hwz`.
+The official @solana/sysvars 8.6.0 (MIT, original Solana Labs notice preserved
+in its package) was already locked transitively; now explicitly pinned for
+the upstream Clock decoder. Its unchanged tarball integrity is
+`sha512-oAIVThVcZr2qDwdvc3Fx+CKCbG1d4VwwRDXbu/tDKVDUIZXDWoTP//BX0u1FimkuirMHHW9Sl+AsSGFba0KPew==`.
+No consensus, wallet crypto or serialization primitive reimplemented.
+Still a single-node isolated test, not public deployment, production browser
+wallet integration or security audit.

@@ -23,6 +23,7 @@
     "@polkadot/util-crypto": "14.0.3",
     "@safe-global/protocol-kit": "8.0.13",
     "@solana/kit": "8.6.0",
+    "@solana/sysvars": "8.6.0",
     "@stellar/stellar-sdk": "17.5.0",
     "@ton/core": "0.63.1",
     "@ton/crypto": "3.3.0",
