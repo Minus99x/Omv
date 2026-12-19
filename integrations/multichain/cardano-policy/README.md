@@ -142,3 +142,31 @@ This is a CIP-30-style detached witness workflow tested with disposable
 in-process wallet sessions, not an installed CIP-30 browser extension,
 remote wallet transport or native Cardano node verification. The unsigned
 CBOR still needs independent wallet review; no service holds signing keys.
+
+### Independent native wallet signatures (OWS 1.4.5)
+
+The complete MIT OWS core package and native bindings are pinned in
+../ows-signer. This adapter converts the upstream Cardano tagged verification
+key witness list into a native transaction witness set using existing CML.
+It accepts only one payment-key witness, verifies the body hash and actual
+native signature against the expected payment credential, and uses the
+existing independent witness exchange for recovery, including fresh tip checks.
+The test-only wallet imports 96-byte disposable Ed25519-BIP32 keys; no user key
+is used and no service signs or broadcasts. The app adapter sees only reviewed
+unsigned CBOR and detached witness bytes.
+
+```sh
+cd integrations/multichain
+node cardano-policy/emulator-check.mjs --multiasset --ows
+```
+
+Exited zero with 11 emulator-confirmed transactions (including four collateral
+transactions and a mint), all positive signatures created by OWS, and actual
+Plutus V3 evaluation on signed CBOR. Evidence: ows-multiasset-evidence-20261218.json.
+Recovery delivers 20,000,000 lovelace plus 3 native test tokens; cancellation
+returns the separate vault assets. Native evaluator denies early, under-quorum,
+redirected, partial/omitted asset and unauthorized cancellation transactions;
+spent input replay is rejected by the emulator. Changed review, wrong native
+signer, stale/duplicate/insufficient witnesses and owner provenance checks also
+passed at the integration boundary. No Cardano node or CIP-30 browser provider
+was executed; production enrollment provenance remains an application check.

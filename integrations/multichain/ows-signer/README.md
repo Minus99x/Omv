@@ -19,7 +19,7 @@ only the OWS recovery ID. No custom cryptographic algorithms.
 `disposable.mjs` is a test-only native OWS fixture, with disposable random
 keys and an encrypted temporary wallet; no network submission. The wallet
 derives multiple family addresses when importing a disposable key. Only the
-explicit local Solana, Cosmos, TON, TRON and XRPL scopes are permitted here. Do not reuse this
+explicit local Solana, Cosmos, TON, TRON, XRPL and Cardano scopes are permitted here. Do not reuse this
 fixture for user secrets or claim mainnet readiness.
 
 ## Evidence
@@ -84,3 +84,13 @@ From integrations/multichain (after installing its existing lock):
   native quorum key rotation. See ../xrpl-policy/ows-evidence-20261218.json.
   Native inactivity and an immutable destination are not enforced; the
   arbitrary-key rotation in the same run demonstrates this limitation.
+
+- Cardano: OWS 1.4.5 returns a tagged native verification-key witness list
+  for unsigned transaction CBOR; existing CML verifies the payment credential
+  and transaction hash, and the verified vault witness exchange assembles
+  distinct guardian witnesses. `node cardano-policy/emulator-check.mjs --multiasset --ows`
+  passed with 11 emulator-confirmed transactions, actual signed Plutus V3
+  evaluation, 20,000,000 lovelace and three native tokens recovered, separate
+  owner cancellation and consumed-input replay rejection. See
+  ../cardano-policy/ows-multiasset-evidence-20261218.json. This is not a full
+  Cardano node or browser wallet receipt.
