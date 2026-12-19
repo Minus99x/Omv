@@ -28,3 +28,18 @@ which are not in the complete release zip; available Python is 3.12.16/3.13.
 No local validator was started. Do not count unchanged TVM emulator evidence
 as a consensus ledger result. Acquire compatible official local-net tooling
 and confirm actual ordinary wallet transfer on isolated network next.
+
+## Polygon partial native Heimdall consensus — Dec 19
+
+The exact Heimdall binary extracted from its SHA256-verified package has SHA256
+`293462878daa91b1f47e79c684427e99109a29e397abac2ac881ce81d761441b`. The upstream `create-testnet --v 1 --n 0 --chain local`
+command successfully generated an isolated Heimdall genesis, including a Bor
+span, with new disposable validator material. The
+`probe-heimdall-local.sh` runner uses explicit loopback endpoints, disables the
+bridge, verifies the native CometBFT status and deletes temporary keys/state.
+Actual height 1 and block hash are retained in
+[heimdall-partial-evidence-20261219.log](heimdall-partial-evidence-20261219.log).
+It logged connection refused to absent local Bor endpoint. This establishes
+the Heimdall component's native startup/consensus only; no Polygon POL
+transaction, actual Bor span pairing, L1 checkpoint, or ownership proof
+is claimed by this probe.

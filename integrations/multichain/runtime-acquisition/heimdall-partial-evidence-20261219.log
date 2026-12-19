@@ -1,0 +1,3 @@
+0.14.4
+OMEGAVAULT_HEIMDALL_PARTIAL {"network": "omega-heimdall-local", "height": "1", "blockHash": "8F7655E0E6A2A14C5DC4A41FAE6ADDAE0589FC50C33D3E7EF592D97C13A842AC", "appHash": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855", "borPaired": false, "scope": "standalone Heimdall consensus only"}
+2026-12-19T22:58:45.328Z ERR unable to connect to bor chain error="Post \"http://127.0.0.1:18548\": dial tcp 127.0.0.1:18548: connect: connection refused"

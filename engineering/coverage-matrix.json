@@ -2,7 +2,7 @@
   "schema": "omegavault.coverage-matrix.v1",
   "asOf": "2026-12-19",
   "controllingDirective": "a657a092e448e7ef80485025c5c304888e2647e3",
-  "cumulativeParent": "eb423bec9fe3f82fb9a4285a4565e9751e8df275",
+  "cumulativeParent": "048c8ab5dc7f63e316f557ee751e51fe33ede8ea",
   "phase": "A",
   "gate": "No Phase B or C until every non-frozen row is Phase A COMPLETE; COMPLETE refers only to verified native infrastructure boundaries on stated disposable environment. No claim of production readiness or novel recovery completion.",
   "inventorySources": [
@@ -130,7 +130,7 @@
           "transactionHash": "0x102cb2cca773c62370e3492592ec64b4a74778beac3ac8ba24d37f664c687064"
         }
       ],
-      "evidenceCommit": "SELF",
+      "evidenceCommit": "048c8ab5dc7f63e316f557ee751e51fe33ede8ea",
       "blockers": [],
       "nextMissingOperation": "Phase B gated by all other non-frozen Phase A targets"
     },
@@ -180,22 +180,29 @@
       ],
       "integrationPaths": [
         "integrations/multichain/enrollment.mjs",
-        "integrations/multichain/safe.mjs"
+        "integrations/multichain/safe.mjs",
+        "integrations/multichain/runtime-acquisition/probe-heimdall-local.sh"
       ],
-      "nativeRuntime": "Official complete Bor and Heimdall packages acquired and verified, both version commands succeed. Native paired local ledger not integrated.",
+      "nativeRuntime": "Bor2.13.0 plus Heimdall-v2 0.14.4 pinned verified; actual isolated single-validator Heimdall CometBFT finalized block, Bor not paired",
       "evidence": [
         {
           "path": "integrations/multichain/runtime-acquisition/README.md",
           "scope": "Binary acquisition and version execution only",
           "positive": "Official asset SHA256 matched, native version commands successful",
           "negative": "No native ledger transaction attempted"
+        },
+        {
+          "path": "integrations/multichain/runtime-acquisition/heimdall-partial-evidence-20261219.log",
+          "scope": "Standalone actual Heimdall block production only",
+          "positive": "Native CometBFT RPC height 1, hash 8F7655E0E6A2A14C5DC4A41FAE6ADDAE0589FC50C33D3E7EF592D97C13A842AC",
+          "negative": "Local Bor RPC 18548 connection refused; no pairing or Polygon transfer"
         }
       ],
-      "evidenceCommit": "eb423bec9fe3f82fb9a4285a4565e9751e8df275",
+      "evidenceCommit": "SELF",
       "blockers": [
-        "Native chain-specific genesis / validator pairing and SDK submission/confirmation not established. Exact package compatibility unverified."
+        "Actual native Heimdall single-validator startup works. Bor genesis requires compatible validator/span/contract configuration and paired native chain; local Bor RPC not listening, no POL receipt."
       ],
-      "nextMissingOperation": "Integrate native paired Bor/Heimdall local network using official release tooling; verify signed POL transfer"
+      "nextMissingOperation": "Obtain legally reusable chain-specific Bor genesis generation tooling and pair with Heimdall validator; verify signed native transfer"
     },
     {
       "network": "BNB Smart Chain",
@@ -1191,7 +1198,7 @@
       "network": "Polkadot",
       "family": "polkadot",
       "targetSource": "December 19 execution specification mandatory inventory",
-      "phaseA": "INCOMPLETE",
+      "phaseA": "COMPLETE",
       "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
@@ -1243,28 +1250,49 @@
           "license": "GPL-3.0-only",
           "sha256": "c13404c56157f68a1c544dfe556e0e92affb597ab664237df41f590d57cd507c",
           "source": "same release"
+        },
+        {
+          "name": "Official chain-spec-builder",
+          "version": "polkadot-stable2611",
+          "license": "GPL-3.0-only SDK release",
+          "sha256": "75437af445d34a6e0193013816f73dbeac3c4dc9c363a0272bc971f7e66df302",
+          "source": "https://github.com/paritytech/polkadot-sdk/releases/tag/polkadot-stable2611"
+        },
+        {
+          "name": "Polkadot Fellowship complete relay runtime WASM",
+          "version": "v2.7.2/spec 2007002",
+          "license": "GPL-3.0 (tag LICENSE)",
+          "sha256": "b8b17f8acd1dbd26658ed723f6bc61beedac5bbb88d2ee58199787a8c862b8a5",
+          "source": "https://github.com/polkadot-fellows/runtimes/releases/tag/v2.7.2"
         }
       ],
       "integrationPaths": [
         "integrations/multichain/substrate-native.mjs",
         "integrations/multichain/polkadot-policy/README.md",
-        "integrations/multichain/polkadot-policy/run-disposable.sh"
+        "integrations/multichain/polkadot-policy/run-disposable.sh",
+        "integrations/multichain/native-polkadot/transfer.mjs",
+        "integrations/multichain/native-polkadot/run-disposable.sh",
+        "integrations/multichain/native-polkadot/README.md"
       ],
-      "nativeRuntime": "Actual Rococo development runtime, not specifically Polkadot relay runtime",
+      "nativeRuntime": "Official Polkadot relay runtime spec 2007002, built from official WASM development preset with chain-spec-builder; BABE/GRANDPA finalized, one public disposable development validator, zero peers; not Rococo",
       "evidence": [
         {
           "path": "integrations/multichain/polkadot-policy/evidence-20261218.json",
           "scope": "Rococo development runtime",
           "positive": "12 included successful extrinsics and finalized transfer",
           "negative": "10 included dispatch denials, native replay rejection"
+        },
+        {
+          "path": "integrations/multichain/native-polkadot/evidence-20261219.log",
+          "scope": "Actual isolated Polkadot relay-native ledger",
+          "positive": "Owner proof plus funding, signed balances.transferKeepAlive, independent finalized block 5 and exact 100000000000 planck delta",
+          "negative": "Wrong owner/changed challenge, bad signature from wrong genesis, unfunded signer, exact replay temporarily banned and alternate payload old nonce invalid/outdated",
+          "transactionHash": "0x1f011945ac3a61288f1e2c272366c78066cf86a5836aa0a3a1b4738774349232"
         }
       ],
-      "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
-      "blockers": [
-        "Polkadot relay-specific native account/transfer confirmation not established by Rococo proof",
-        "Official polkadot-stable2611 node source polkadot/cli/src/command.rs:145 explicitly rejects polkadot-* non-JSON chain specs since Polkadot native runtime no longer part of node. Generic --dev selects Rococo, not Polkadot."
-      ],
-      "nextMissingOperation": "Acquire authoritative compatible Polkadot Wasm runtime and disposable custom chain specification; verify relay-native account transfer"
+      "evidenceCommit": "SELF",
+      "blockers": [],
+      "nextMissingOperation": "Phase B gated by all other non-frozen Phase A targets"
     },
     {
       "network": "Sui",

@@ -1,0 +1,13 @@
+polkadot: OK
+polkadot-prepare-worker: OK
+polkadot-execute-worker: OK
+polkadot 1.26.0-ab6dc25243a
+
+curl: (7) Failed to connect to 127.0.0.1 port 9945 after 0 ms: Could not connect to server
+curl: (7) Failed to connect to 127.0.0.1 port 9945 after 0 ms: Could not connect to server
+curl: (7) Failed to connect to 127.0.0.1 port 9945 after 0 ms: Could not connect to server
+2026-12-19 22:56:58        RPC-CORE: submitExtrinsic(extrinsic: Extrinsic): Hash:: 1010: Invalid Transaction: Transaction has a bad signature
+2026-12-19 22:56:58        RPC-CORE: submitExtrinsic(extrinsic: Extrinsic): Hash:: 1010: Invalid Transaction: Inability to pay some fees , e.g. account balance too low
+2026-12-19 22:57:18        RPC-CORE: submitExtrinsic(extrinsic: Extrinsic): Hash:: 1012: Transaction is temporarily banned
+2026-12-19 22:57:18        RPC-CORE: submitExtrinsic(extrinsic: Extrinsic): Hash:: 1010: Invalid Transaction: Transaction is outdated
+OMEGAVAULT_PHASE_A_POLKADOT {"chain":"OmegaPolkadotLocal","runtime":"polkadot","specVersion":2007002,"transactionVersion":26,"genesis":"0xf841c996b53f1966326cf483f6750c14547cdb5d2ecf7b347fa2eb5d3dd34c95","fundingHash":"0x6a0adc94b07600e3e075b1828b485667ebe6cff2bc389e174366812a3dee000b","transactionHash":"0x1f011945ac3a61288f1e2c272366c78066cf86a5836aa0a3a1b4738774349232","blockHash":"0xe90e23757d85ae9a1804fd1f27478d66e2262f94f6208b85e175a5e6946ac66e","blockNumber":5,"finalizedHead":"0xe90e23757d85ae9a1804fd1f27478d66e2262f94f6208b85e175a5e6946ac66e","recipientPlanck":"100000000000","ownerProof":true,"wrongOwnerRejected":true,"changedChallengeRejected":true,"wrongGenesisRejected":"1010: Invalid Transaction: Transaction has a bad signature","wrongSignerRejected":"1010: Invalid Transaction: Inability to pay some fees , e.g. account balance too low","replayRejected":"1012: Transaction is temporarily banned","consumedNonceRejected":"1010: Invalid Transaction: Transaction is outdated","peerCount":0}
