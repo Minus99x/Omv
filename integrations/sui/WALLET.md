@@ -285,3 +285,16 @@ the isolated browser-ledger gate checks real enrollment, approvals, heartbeat,
 recovery and cancellation. A passing run is required before claiming ledger
 verification. Independent third-party browser extension verification remains
 separate, and this is not a production deployment.
+
+External OWS enrollment is available from the standalone application without
+a connected wallet: enter an external owner, start external owner and
+guardian proofs, select each participant, export their exact challenge and
+import the public OWS proof JSON. The owner and every guardian must sign
+their own domain-separated challenge; the UI rejects mismatched participants,
+messages, expired sessions and consumed proofs. The challenge itself grants
+no transfer or recovery authority. After all proofs are verified the owner
+reviews the immutable policy and signs the separate native enrollment
+transaction through the same explicit detached transaction and submission
+gates. Editing the enrollment or switching signer paths invalidates the
+session. Only the verified disposable ledger may be submitted to. This
+does not add OWS browser-extension discovery.

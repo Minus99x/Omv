@@ -6,6 +6,7 @@ import {mountLocalVaultWorkflow} from './local-workflow.mjs';
 import {localAccounts} from './local-wallet.mjs';
 import {currentWalletAccount} from './wallet-account.mjs';
 import {readHistoricalClosure,renderClosure} from './recovery-receipt.mjs';
+import {mountExternalEnrollmentProof} from './external-enrollment-proof.mjs';
 import {mountEnrollmentExchange} from './enrollment-exchange-ui.mjs';
 
 const connect='standard:connect',events='standard:events';
@@ -35,8 +36,10 @@ export async function mountRecoveryApp(host,{client,packageId,chainIdentifier,re
     <label>Required approvals<input name="threshold" required pattern="[0-9]+"></label>
     <label>Inactivity period<input name="days" required pattern="[0-9]+"></label>
     <label>Inactivity unit<select name="delayUnit"><option value="days">Days</option><option value="seconds">Seconds (localnet)</option></select></label>
-    <button type="submit">Start owner and guardian proofs</button></form>
-    <button type="button" id="reset">Discard enrollment</button><output id="progress" role="status"></output><div id="proof"></div>
+    <label>External owner address (only for external signing)<input name="externalOwner" spellcheck="false" pattern="0x[a-f0-9]{64}"></label>
+    <button type="submit">Start owner and guardian proofs</button>
+    <button type="submit" id="external-enroll-start">Start external owner and guardian proofs</button></form>
+    <button type="button" id="reset">Discard enrollment</button><output id="progress" role="status"></output><div id="proof"></div><div id="external-proof"></div>
   </section><section id="exchange"></section><section><h3>Vault transaction</h3><form id="detached"><label>External CLI signer address<input name="actor" required pattern="0x[a-f0-9]{64}" spellcheck="false"></label><button type="submit">Open external CLI vault actions</button></form><button type="button" id="existing">Open existing vault actions</button>
     <button type="button" id="enroll">Prepare verified enrollment</button><output id="workflow-status"></output>
     <div id="panel"></div><div id="consent"></div><div id="submit"></div><div id="receipt"></div></section>
@@ -46,7 +49,7 @@ export async function mountRecoveryApp(host,{client,packageId,chainIdentifier,re
     <button type="submit">Verify historical receipt</button>
   </form><div id="historical-result" role="status"></div></section>`;
   const $=id=>root.getElementById(id),listeners=new Map(),unsubscribers=[];
-  let selected,session,disposeProof,disposeWorkflow,disposed=false,revision=0;
+  let selected,session,externalOwner,externalProof,disposeProof,disposeWorkflow,disposed=false,revision=0;
   const exchange=mountEnrollmentExchange($('exchange'),{scope:{origin:location.origin,chainIdentifier,packageId},
     getSession:()=>session,getSelection:()=>connected()?selected:undefined,onVerified:()=>showProgress()});
   let historicalRevision=0;
@@ -64,17 +67,21 @@ export async function mountRecoveryApp(host,{client,packageId,chainIdentifier,re
     }
   };
   const clearWorkflow=()=>{disposeWorkflow?.();disposeWorkflow=undefined;$('workflow-status').textContent='';};
-  const clearProof=()=>{disposeProof?.();disposeProof=undefined;};
+  const clearProof=()=>{disposeProof?.();disposeProof=undefined;externalProof?.();externalProof=undefined;};
   const clearSelection=()=>{revision++;clearWorkflow();clearProof();selected=undefined;exchange.reset();$('selected').textContent='No account selected.';$('disconnect').hidden=true;};
   function connected(){return selected&&currentWalletAccount(selected,SuiSignTransaction,'signTransaction');}
   function showProgress(){
     const p=session?.status();
     $('progress').textContent=p?`Owner: ${p.ownerVerified?'verified':'pending'} · Guardians: ${p.guardiansVerified}/${session.policy.guardians.length} · ${p.active?'Active':'Closed or expired'}`:'No enrollment session.';
-    $('enroll').disabled=!p?.allKeysVerified||!connected()||selected.identity.address!==session.policy.owner;
+    $('enroll').disabled=!p?.allKeysVerified||!(externalOwner===session?.policy.owner||connected()&&selected.identity.address===session?.policy.owner);
     exchange.refresh();
   }
   function updateProof(){
     clearProof();showProgress();
+    if(externalOwner&&session?.status().active){
+      externalProof=mountExternalEnrollmentProof($('external-proof'),session,{origin:location.origin,chainIdentifier,packageId},showProgress);
+      return;
+    }
     if(!session?.status().active||!connected()||!proofCapable(selected))return;
     if(![session.policy.owner,...session.policy.guardians].includes(selected.identity.address))return;
     disposeProof=mountEnrollmentProof($('proof'),selected,session,showProgress);
@@ -99,12 +106,12 @@ export async function mountRecoveryApp(host,{client,packageId,chainIdentifier,re
       finally{if(!disposed)b.disabled=false;}
     });
     for(const row of localAccounts(wallets))button($('accounts'),row.wallet.name+' · '+row.identity.address,()=>{
-      clearSelection();selected=row;$('selected').textContent='Selected '+row.identity.address;$('disconnect').hidden=false;$('disconnect').textContent=typeof row.wallet.features['standard:disconnect']?.disconnect==='function'?'Disconnect selected wallet':'Clear selected account';updateProof();
+      if(externalOwner)discard();clearSelection();selected=row;$('selected').textContent='Selected '+row.identity.address;$('disconnect').hidden=false;$('disconnect').textContent=typeof row.wallet.features['standard:disconnect']?.disconnect==='function'?'Disconnect selected wallet':'Clear selected account';updateProof();
     });
     if(!wallets.length)$('providers').textContent='No eligible localnet Wallet Standard provider detected.';
     showProgress();
   }
-  function discard(){clearWorkflow();clearProof();session?.cancel();session=undefined;exchange.reset();showProgress();}
+  function discard(){clearWorkflow();clearProof();session?.cancel();session=undefined;externalOwner=undefined;exchange.reset();showProgress();}
   $('disconnect').onclick=async e=>{
     if(!e.isTrusted||!selected)return;
     const wallet=selected.wallet;
@@ -122,21 +129,28 @@ export async function mountRecoveryApp(host,{client,packageId,chainIdentifier,re
   $('reset').onclick=e=>{if(e.isTrusted)discard();};
   $('policy').oninput=()=>{if(session)discard();};
   $('policy').onsubmit=e=>{
-    e.preventDefault();if(!e.isTrusted||!connected()||!proofCapable(selected))return;
+    e.preventDefault();if(!e.isTrusted)return;
+    const external=e.submitter?.id==='external-enroll-start';
+    if(!external&&(!connected()||!proofCapable(selected)))return;
+    const f=new FormData(e.currentTarget);
+    const actor=external?String(f.get('externalOwner')).trim():selected.identity.address;
+    if(external){if(!/^0x[a-f0-9]{64}$/.test(actor)||/^0x0+$/.test(actor)){$('progress').textContent='Enter an external owner address.';return;}}
     discard();
+    if(external){clearSelection();externalOwner=actor;}
     try{
-      const f=new FormData(e.currentTarget),threshold=Number(f.get('threshold'));
-      session=createLocalSuiEnrollment({origin:location.origin,chainIdentifier,packageId,owner:selected.identity.address,
+      const threshold=Number(f.get('threshold'));
+      session=createLocalSuiEnrollment({origin:location.origin,chainIdentifier,packageId,owner:actor,
         destination:String(f.get('destination')).trim(),guardians:String(f.get('guardians')).trim().split(/\s+/),
         threshold,delayMs:parseLocalDelay(f.get('days'),f.get('delayUnit')),amountMist:BigInt(f.get('amount'))});
       updateProof();
-    }catch{$('progress').textContent='Invalid enrollment policy. Check addresses, amounts and quorum.';}
+    }catch{externalOwner=undefined;$('progress').textContent='Invalid enrollment policy. Check addresses, amounts and quorum.';}
   };
   const openWorkflow=withEnrollment=>{
-    if(!connected()||withEnrollment&&(!session?.status().allKeysVerified||session.policy.owner!==selected.identity.address))return;
+    const detached=withEnrollment&&externalOwner===session?.policy.owner&&!!externalOwner;
+    if(!detached&&!connected()||withEnrollment&&(!session?.status().allKeysVerified||session.policy.owner!==(detached?externalOwner:selected?.identity.address)))return;
     clearWorkflow();clearProof();
     disposeWorkflow=mountLocalVaultWorkflow({panelHost:$('panel'),consentHost:$('consent'),submitHost:$('submit'),
-      receiptHost:$('receipt'),selection:selected,packageId,client,chainIdentifier,
+      receiptHost:$('receipt'),...(detached?{detachedAccount:externalOwner}:{selection:selected}),packageId,client,chainIdentifier,
       allowEnrollment:withEnrollment,onEnrollmentConsumed:showProgress,...(withEnrollment?{enrollmentSession:session}:{})});
     $('workflow-status').textContent=withEnrollment?'Verified policy loaded. Review and sign the exact transaction.':'Select an existing vault and action.';
   };
@@ -145,7 +159,7 @@ export async function mountRecoveryApp(host,{client,packageId,chainIdentifier,re
     e.preventDefault();if(!e.isTrusted||disposed)return;
     const actor=String(new FormData(e.currentTarget).get('actor')).trim();
     if(!/^0x[a-f0-9]{64}$/.test(actor)||/^0x0+$/.test(actor))return;
-    clearSelection();showProgress();
+    if(externalOwner)discard();clearSelection();showProgress();
     disposeWorkflow=mountLocalVaultWorkflow({panelHost:$('panel'),consentHost:$('consent'),submitHost:$('submit'),
       receiptHost:$('receipt'),detachedAccount:actor,packageId,client,chainIdentifier,allowEnrollment:false});
     $('workflow-status').textContent='External CLI signing for existing vaults. No connected wallet or private key required.';

@@ -30,3 +30,20 @@ test('independent native OWS signer authorizes exact genesis-bound enrollment an
     await assert.rejects(acceptSuiCliReview(request,response),/closed/);
   }finally{signer.dispose();}
 });
+
+test('external browser enrollment proof imports exact participant, nonce, origin and policy only once',async()=>{
+  const {acceptExternalEnrollmentProof}=await import('./external-enrollment-proof.mjs');
+  const keys=Array.from({length:3},()=>new Ed25519Keypair()),[owner,g1,g2]=keys.map(k=>k.toSuiAddress());
+  const signer=disposableOwsSigner(keys),scope={origin:'http://127.0.0.1:8765',chainIdentifier:'disposable',packageId:'0x'+'8'.repeat(64)};
+  try{
+    const session=createLocalSuiEnrollment({...scope,owner,destination:new Ed25519Keypair().toSuiAddress(),guardians:[g1,g2],threshold:2,delayMs:1000n,amountMist:1000000n});
+    const good=signer.proofResponse(owner,session.message(owner));
+    assert.equal(await acceptExternalEnrollmentProof(session,scope,owner,signer.proofResponse(g1,session.message(owner))),false);
+    assert.equal(await acceptExternalEnrollmentProof(session,{...scope,origin:'http://127.0.0.1:8888'},owner,good),false);
+    assert.equal(await acceptExternalEnrollmentProof(session,scope,owner,good,()=>false),false);
+    assert.equal(await acceptExternalEnrollmentProof(session,scope,owner,good),true);
+    assert.equal(await acceptExternalEnrollmentProof(session,scope,owner,good),false);
+    for(const actor of [g1,g2])assert.equal(await acceptExternalEnrollmentProof(session,scope,actor,signer.proofResponse(actor,session.message(actor))),true);
+    assert(session.status().allKeysVerified);
+  }finally{signer.dispose();}
+});

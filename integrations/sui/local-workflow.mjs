@@ -11,10 +11,11 @@ import {snapshotSelection} from './wallet-account.mjs';
 export function mountLocalVaultWorkflow({panelHost,consentHost,submitHost,receiptHost,selection,detachedAccount,packageId,client,chainIdentifier,enrollmentSession,allowEnrollment=Boolean(enrollmentSession),onEnrollmentConsumed}){
   if(new Set([panelHost,consentHost,submitHost,receiptHost]).size!==4||!chainIdentifier||client.network!=='localnet')
     throw Error('Separate hosts and disposable ledger required');
-  if(allowEnrollment&&(!enrollmentSession||detachedAccount))throw Error('Verified Wallet Standard enrollment session required');
+  if(allowEnrollment&&!enrollmentSession?.status().allKeysVerified)throw Error('Verified enrollment session required');
   if(detachedAccount){if(selection||!/^0x[a-f0-9]{64}$/.test(detachedAccount)||/^0x0+$/.test(detachedAccount))throw Error('Invalid detached account');}
   else selection=snapshotSelection(selection);
   const account=detachedAccount??selection.identity.address;
+  if(allowEnrollment&&enrollmentSession.policy.owner!==account)throw Error('Enrollment owner mismatch');
   let closeConsent,closeSubmission,revision=0;
   const clear=()=>{
     revision++;

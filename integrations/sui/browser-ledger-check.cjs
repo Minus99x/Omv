@@ -244,11 +244,6 @@ const {setTimeout:sleep}=require('node:timers/promises');
     const {disposableCliSigner}=await import('./disposable-cli-signer.mjs');
     const {vaultAction}=await import('./vault-actions.mjs');
     const {disposableOwsSigner}=await import('./disposable-ows-signer.mjs');
-    const {createLocalSuiEnrollment}=await import('./sui-enrollment-session.mjs');
-    const {prepareSuiEnrollment}=await import('./sui-enrollment-transaction.mjs');
-    const {prepareLocalReview}=await import('./wallet-review.mjs');
-    const {acceptSuiCliReview}=await import('./cli-review.mjs');
-    const {localSubmission}=await import('./local-submission.mjs');
     async function externalCase(factory,ows=false){
     const cliKeys=Array.from({length:3},()=>new Ed25519Keypair());
     const [cliOwner,cliG1,cliG2]=cliKeys.map(k=>k.toSuiAddress());
@@ -263,17 +258,52 @@ const {setTimeout:sleep}=require('node:timers/promises');
     try{
       async function fixtureVault(label){
         if(ows){
-          const session=createLocalSuiEnrollment({origin:host.origin,chainIdentifier,packageId,amountMist:1000000n,
-            owner:cliOwner,destination:cliDestination,guardians:[cliG1,cliG2],threshold:2,delayMs:1000n});
-          assert.equal(await session.submit(cliOwner,cli.proof(cliG1,session.message(cliOwner))),false);
-          for(const actor of [cliOwner,cliG1,cliG2])assert.equal(await session.submit(actor,cli.proof(actor,session.message(actor))),true);
-          assert.equal(session.status().allKeysVerified,true);
-          const tx=prepareSuiEnrollment(session,{account:cliOwner,policyHash:session.policyHash,packageId,amountMist:1000000n,chainIdentifier});
-          const request=await prepareLocalReview({client,transaction:tx,account:cliOwner,chainIdentifier});
-          const payload=await acceptSuiCliReview(request,cli.sign(cliOwner,request.bytes));
-          const record=await localSubmission({client,request,payload}).submit();
-          cliReceipts[label]=record.digest;enrollmentProofs[label]={allKeysVerified:true,wrongSignerRejected:true,policyHash:session.policyHash};
-          return shared(await confirmed(record.digest));
+          const policy=p.locator('#policy'),before=executed();
+          await policy.getByLabel('External owner address (only for external signing)').fill(cliOwner);
+          await policy.getByLabel('Amount in MIST').fill('1000000');
+          await policy.getByLabel('Fixed rescue address').fill(cliDestination);
+          await policy.getByLabel('Guardian addresses, one per line').fill([cliG1,cliG2].join('\n'));
+          await policy.getByLabel('Required approvals').fill('2');
+          await policy.getByLabel('Inactivity period').fill('1');
+          await policy.getByLabel('Inactivity unit').selectOption('seconds');
+          await policy.getByRole('button',{name:'Start external owner and guardian proofs'}).click();
+          const proof=p.locator('#external-proof'),participant=proof.getByLabel('Proof participant'),
+            challenge=proof.getByLabel('External enrollment challenge'),response=proof.getByLabel('External signed enrollment JSON'),
+            accept=proof.getByRole('button',{name:'Import external key proof'});
+          await participant.waitFor();
+          const ownerMessage=await challenge.inputValue();
+          await response.fill(cli.proofResponse(cliG1,ownerMessage));await accept.click();
+          await proof.getByText('External key proof rejected. Check signer, scope and expiration.').waitFor();
+          let ownerResponse;
+          for(const actor of [cliOwner,cliG1,cliG2]){
+            await participant.selectOption(actor);
+            const message=await challenge.inputValue(),signed=cli.proofResponse(actor,message);
+            if(actor===cliOwner)ownerResponse=signed;
+            await response.fill(signed);await accept.click();
+            await proof.getByText('External key proof verified. No transaction sent.').waitFor();
+          }
+          await participant.selectOption(cliOwner);await response.fill(ownerResponse);await accept.click();
+          await proof.getByText('External key proof rejected. Check signer, scope and expiration.').waitFor();
+          await p.getByText('Owner: verified · Guardians: 2/2 · Active').waitFor();
+          assert.equal(executed(),before);
+          await p.getByRole('button',{name:'Prepare verified enrollment'}).click();
+          assert.equal(await panel.locator('[name=kind]').inputValue(),'enroll');
+          await panel.getByRole('button',{name:'Prepare unsigned transaction'}).click();
+          const reviewed=p.getByLabel('Reviewed BCS transaction');await reviewed.waitFor();
+          const bytes=await reviewed.inputValue();
+          await p.getByText('Open Wallet Standard (OWS) 1.4.5',{exact:true}).click();
+          assert.equal(await p.getByLabel('Reviewed transaction hex').inputValue(),Buffer.from(bytes,'base64').toString('hex'));
+          await importSignature(cli.sign(cliOwner,bytes));
+          await p.getByText('Signed. Not submitted.').waitFor();assert.equal(executed(),before);
+          const digest=(await p.locator('#submit p').textContent()).match(/Transaction ([1-9A-HJ-NP-Za-km-z]+)/)?.[1];assert(digest);
+          await p.getByRole('button',{name:'Submit signed local transaction'}).click();
+          await p.getByText('Local transaction confirmed.',{exact:true}).waitFor({timeout:25000});
+          assert.equal(executed(),before+1);
+          cliReceipts[label]=digest;enrollmentProofs[label]={allKeysVerified:true,wrongSignerRejected:true,replayRejected:true,policyHash:ownerMessage.split('\n')[8],browserEnrolled:true};
+          const id=shared(await confirmed(digest)),state=await readVault(client,packageId,id);
+          assert.equal(state.owner,cliOwner);assert.equal(state.destination,cliDestination);
+          assert.deepEqual([...state.guardians].sort(),[cliG1,cliG2].sort());assert.equal(state.threshold,'2');assert.equal(state.funds.balance,'1000000');
+          return id;
         }
         const tx=vaultAction(packageId,cliOwner,{kind:'enroll',destination:cliDestination,
           guardians:[cliG1,cliG2],threshold:2n,delayMs:1000n,amountMist:1000000n});

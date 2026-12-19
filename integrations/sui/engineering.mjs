@@ -46,12 +46,12 @@ function check() {
     if(proof.owsProvider!=='open-wallet-standard-1.4.5'||proof.owsReceivedMist!=='1000000'||
       proof.owsWrongSignerRejected!==true||proof.owsEditedReviewInvalidated!==true||proof.owsHeartbeatReset!==true||
       !['enroll','enrollCancel'].every(label=>proof.owsEnrollmentProofs?.[label]?.allKeysVerified===true&&
-        proof.owsEnrollmentProofs[label].wrongSignerRejected===true&&typeof proof.owsEnrollmentProofs[label].policyHash==='string')||
+        proof.owsEnrollmentProofs[label].wrongSignerRejected===true&&proof.owsEnrollmentProofs[label].replayRejected===true&&proof.owsEnrollmentProofs[label].browserEnrolled===true&&typeof proof.owsEnrollmentProofs[label].policyHash==='string')||
       !owsLabels.every(label=>typeof proof.owsReceipts?.[label]==='string'&&proof.owsReceipts[label].length>30)||
       new Set(owsLabels.map(label=>proof.owsReceipts[label])).size!==owsLabels.length||
       owsLabels.some(label=>[...Object.values(proof.receipts),...Object.values(proof.cliReceipts)].includes(proof.owsReceipts[label])))
       return decide('repair-ows-browser-ledger',false,'Missing independent OWS signing and recovery evidence');
-    return decide('verify-independent-wallet-standard-provider',true,'Independent Open Wallet Standard native signer, official CLI, installed disposable Wallet Standard extension, and native policy recovery confirmed; independent Wallet Standard browser extension remains unverified');
+    return decide('verify-independent-wallet-standard-provider',true,'Independent Open Wallet Standard native signer with browser-enrolled key proofs, official CLI, installed disposable Wallet Standard extension, and native policy recovery confirmed; independent Wallet Standard browser extension remains unverified');
   }
   if (process.argv[2] === '--browser') {
     const result=run(process.execPath,['recovery-app-check.cjs'],120000);

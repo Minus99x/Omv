@@ -35,6 +35,11 @@ export function disposableOwsSigner(keys){
       const signature=signTransaction(id,'sui:localnet',toHex(fromBase64(bytes)),passphrase,0,home).signature;
       return JSON.stringify({format:'ows-1.4.5',suiAddress:address,rawTxData:bytes,publicKeyHex,rawSignatureHex:signature});
     },
+    proofResponse(address,message){
+      const {id,publicKeyHex}=record(address);
+      const rawSignatureHex=signMessage(id,'sui:localnet',toHex(new TextEncoder().encode(message)),passphrase,'hex',0,home).signature;
+      return JSON.stringify({format:'ows-1.4.5',account:address,message,publicKeyHex,rawSignatureHex});
+    },
     proof(address,message){
       const {id,publicKeyHex}=record(address);
       const rawSignatureHex=signMessage(id,'sui:localnet',toHex(new TextEncoder().encode(message)),passphrase,'hex',0,home).signature;
