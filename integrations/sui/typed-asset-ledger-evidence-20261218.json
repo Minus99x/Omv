@@ -1,0 +1,64 @@
+{
+  "sha": "local",
+  "chainIdentifier": "Fzno8bCSquMavdZfXeDEjbkgm6g3zBQkhY4Fx4B5WCjR",
+  "packageId": "0x2e69fa9de232491730425bd53632bec8dd684dada59d2f9b66dba08b2c7978af",
+  "fixturePackageId": "0x13923efe5ad3f437a1fa40069c838dda8226cd875066e9ab99ca586cd98f6e04",
+  "coinType": "0x13923efe5ad3f437a1fa40069c838dda8226cd875066e9ab99ca586cd98f6e04::omega_test_asset::OMEGA_TEST_ASSET",
+  "receivedBaseUnits": "713",
+  "cancelledBaseUnits": "911",
+  "deployment": {
+    "chainIdentifier": "Fzno8bCSquMavdZfXeDEjbkgm6g3zBQkhY4Fx4B5WCjR",
+    "packageId": "0x2e69fa9de232491730425bd53632bec8dd684dada59d2f9b66dba08b2c7978af",
+    "publishDigest": "73qfHbtR6dx4njvm7m9BbiennCWhDpVWjtgUj3kfdTeP",
+    "moduleSha256": "3f64d75777c5a6551e269528f592f4785b7ac4f43836974b07cea62cf93cb715",
+    "immutable": true
+  },
+  "recovered": {
+    "kind": "recover",
+    "chainIdentifier": "Fzno8bCSquMavdZfXeDEjbkgm6g3zBQkhY4Fx4B5WCjR",
+    "digest": "Fc6Qu12StFHXW1WRNZKo42QMgLNwE6DZTGMQ3FEgBNru",
+    "vault": "0xb5bad5c1043116fd64f9fe4a25315e95a829ab04afbb9b74913e6e870aa75813",
+    "coin": "0x90b3f55f4297d789bfaf5ed9e25d3b7e1f6f6938234141b635b1f1d086fdc837",
+    "recipient": "0x318fd2795ab4d868f93c6b7dfed7ac9b8980dc3a8d54d0b1c17f6dcfe4670d88",
+    "coinType": "0x13923efe5ad3f437a1fa40069c838dda8226cd875066e9ab99ca586cd98f6e04::omega_test_asset::OMEGA_TEST_ASSET",
+    "enrolledBaseUnits": "713",
+    "vaultVersion": "659",
+    "coinVersion": "673"
+  },
+  "cancelled": {
+    "kind": "cancel",
+    "chainIdentifier": "Fzno8bCSquMavdZfXeDEjbkgm6g3zBQkhY4Fx4B5WCjR",
+    "digest": "GtDPpzRbGSUVyXV9HitD1b6snrArDCpn3Fya7xfyB2eC",
+    "vault": "0x4b0a057a8edabfe7219bae6a4d666d93aa4e891bd1a2979e1c3c35559ace25c5",
+    "coin": "0x2c09affd95bb5c9bcace297fb16f6c959ad945dbad7f01d0498a5c7d70e815d0",
+    "recipient": "0x2b03dc7d53579159f12a0a214573f9e66a8620d139252d81f84b5325815904c2",
+    "coinType": "0x13923efe5ad3f437a1fa40069c838dda8226cd875066e9ab99ca586cd98f6e04::omega_test_asset::OMEGA_TEST_ASSET",
+    "enrolledBaseUnits": "911",
+    "vaultVersion": "686",
+    "coinVersion": "687"
+  },
+  "receipts": {
+    "publish": "73qfHbtR6dx4njvm7m9BbiennCWhDpVWjtgUj3kfdTeP",
+    "publishFixture": "9hVNMGqKvVRouhscq1PYfBnVEsJD4YjKGSVuoY7rrS1R",
+    "enroll": "DQXRbvfwS9n68RWWrMnQqCB51R9eN9UHFe7N6VZagBUi",
+    "first": "9qsyB4HWhDoKizhgQqtqXXzTBrAwj6BmXcicjFHme2y4",
+    "heartbeat": "EGru7eUQdgW5QM3y7apGN5jAAA19chACJiKJPitGsz7K",
+    "newFirst": "mtTJScKAnVd1UxmosAKNngsR5g6tyVFtsrmjizUgFSo",
+    "newSecond": "4K8HaV946a8fV12TEt4VBQawFrHjzFq6xqHJLmMPHdfi",
+    "recover": "Fc6Qu12StFHXW1WRNZKo42QMgLNwE6DZTGMQ3FEgBNru",
+    "enrollCancel": "DJfFUH1yfeLkuaQ6hkaEvPXVpAjowFBnBRtiNE2jW6D7",
+    "cancel": "GtDPpzRbGSUVyXV9HitD1b6snrArDCpn3Fya7xfyB2eC"
+  },
+  "denials": {
+    "early": "4AhNTBwQWQQTxQd1EXCmUgDsrnwt4RexRuwQtNLxyHbq",
+    "underQuorum": "6i2mwAZndafPG43jLt8Yk2MQ5Mt1BYLS6w23y6qTtFAG",
+    "stale": "CH1jKmvRNWFJ6kffWmfJuJjknd66cpb5y43D7PXMzV1N",
+    "resetEarly": "J281xfT85RM9eVCji9aUyJXbrwkXHgj9wUUUP2Y8LxpU",
+    "duplicate": "DUKmFwXqQpiwxYFk3dAgFwJPqwkCaWFQDNYwYg1sjyty",
+    "resetQuorum": "CxEnB14JBdE6hoBXwMGELYxdSpgboWTEQit9oXa4865d",
+    "unauthorizedCancel": "FbNekUT3SYekAq9groUKeDRWJqGCUjrYTeFRpJZyYTPS"
+  },
+  "replayUnchanged": true,
+  "wholeCoinProofs": true,
+  "heartbeatReset": true
+}

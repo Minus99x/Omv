@@ -1,0 +1,95 @@
+{
+  "runtime": "LiteSVM 1.6.4",
+  "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+  "threshold": "2 of 3",
+  "receipts": {
+    "mint": "33kMdEZwJvGUXNJZnuoHy4NkB9fMxNFHGWeRj3caLm61LzxUPcFJixU596H6BpnL1mdeuNGs9JVWrQCs2KpDFxgi",
+    "accounts": "389w6YguNtSSBeaZeys6JMnmie95pT5xJzqmXhk9TximodNutRfJNezMieFkkq4Zo3kQWwLLjEQHtuNe5i19br1G",
+    "fund": "5jy4U4EVxBZTjYmMVQrxYuX8yauDHVeUQ6N8r11wc8jaBj9AXGiKFy3uwD2zn2tE1gwcdsg4GpVTGS64ffo8bwZt",
+    "quorum": "3Usog5jSLYLYhtLmi1B9XBPeoUDajzptkd7wfQj6aSbypQbY2STpdUptsAocNPQo7R7LLYMYirZ69ZAs4Mda72XH",
+    "owner enrollment": "2CTJhvb99NzXfRsVEDNXQoaocaWy3rzikVA2pH2fKM4eTfRL1E7dm5MmYPFYQnkVJNBVP5EhApPvLyjLEbXxJsrN",
+    "quorum authority transition": "5J86xgS7QH4R1RiUY8tScSLk8KZdZaoE4ifA8d7QLDc72kgoTopUSRQNmphG6dNXSsPHX81wPqPatgsjSbZnn1Ym",
+    "recovered spending": "4BRqDYDRWkkUqnb5UC1YVfhKfAVk2qWiidQWyV5i5JHpk9LCeXh3rZX6jyac5vqwRT7mieUqu3wWHC4u7S997ZXC",
+    "limitation arbitrary destination": "5vG5zH3oj4AJ5tn3BEA7WdARMXJEcJKuNQdca9rcH9NHEhd8ExbM73fiZc3f8qJFdGZFy5onVjWWG4QLV1erYX8v"
+  },
+  "denials": {
+    "non-owner enrollment": {
+      "digest": "fz4Vsn3vA75jcnriUsQmedqfAoY228CJnQXczKdoRLUsCwCHWysew1WKRP3RPWRx7tnLWnC8NrYFQ55ntbLLNLZ",
+      "logs": [
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [1]",
+        "Program log: Error: owner does not match",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 238 of 200000 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA failed: custom program error: 0x4"
+      ]
+    },
+    "single guardian": {
+      "digest": "3zjCPUHciRuJe9YftirRqPLpHb86cPXxfVMvWuUstDrU8yvyvG8PLrxyzhZTcA47oGuZGY8Mg3tK7VCHJF3yDWZL",
+      "logs": [
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [1]",
+        "Program log: Error: MissingRequiredSignature",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 364 of 200000 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA failed: missing required signature for instruction"
+      ]
+    },
+    "guardian and outsider": {
+      "digest": "4GHk61hGtSiUT76yzk4eGM3u4JCqYdiLxP9QvBajpcLgDbwpp7HDSDsV3kfvt7nGUFej5zh7AA766fiz7y1FUrgz",
+      "logs": [
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [1]",
+        "Program log: Error: MissingRequiredSignature",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 402 of 200000 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA failed: missing required signature for instruction"
+      ]
+    },
+    "duplicate guardian": {
+      "digest": "8w19SEqynjsob4e8uDU3DWGi9T5bXjh9hQCaUwsLWzSERYkFVa5B5pfbTNYp2hZTDXD4NdVGdgf9A46WcsGfyN6",
+      "logs": [
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [1]",
+        "Program log: Error: MissingRequiredSignature",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 418 of 200000 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA failed: missing required signature for instruction"
+      ]
+    },
+    "old owner bypass": {
+      "digest": "5JSMYHq2GP2u1W7VvaB6X7NtvNQQBDB7znHdoZJrVYTjsWUaRKgQhRCtcN4GR1LvbaJJn6TMMYGs6Ankea5mpySZ",
+      "logs": [
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [1]",
+        "Program log: Error: owner does not match",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 238 of 200000 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA failed: custom program error: 0x4"
+      ]
+    },
+    "immediate replay": {
+      "digest": "5J86xgS7QH4R1RiUY8tScSLk8KZdZaoE4ifA8d7QLDc72kgoTopUSRQNmphG6dNXSsPHX81wPqPatgsjSbZnn1Ym",
+      "error": "FailedTransactionMetadata(FailedTransactionMetadata { err: AlreadyProcessed, meta: TransactionMetadata { signature: 1111111111111111111111111111111111111111111111111111111111111111, logs: [], inner_instructions: [], compute_units_consumed: 0, return_data: TransactionReturnData { program_id: 11111111111111111111111111111111, data: [] }, fee: 0, loaded_accounts_data_size: 0 } })"
+    },
+    "stale authority fresh transaction": {
+      "digest": "3bFdUdX4UmiHzPGNH7sD3k86uZdQC6eUuEugVWx1hqGweJzAkBXPk21tSDSqLq4MxjFNBTDQnywjr9j6SSJfS5DU",
+      "logs": [
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [1]",
+        "Program log: Error: owner does not match",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 266 of 200000 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA failed: custom program error: 0x4"
+      ]
+    },
+    "exact transaction replay": {
+      "digest": "5J86xgS7QH4R1RiUY8tScSLk8KZdZaoE4ifA8d7QLDc72kgoTopUSRQNmphG6dNXSsPHX81wPqPatgsjSbZnn1Ym",
+      "error": "FailedTransactionMetadata(FailedTransactionMetadata { err: BlockhashNotFound, meta: TransactionMetadata { signature: 1111111111111111111111111111111111111111111111111111111111111111, logs: [], inner_instructions: [], compute_units_consumed: 0, return_data: TransactionReturnData { program_id: 11111111111111111111111111111111, data: [] }, fee: 0, loaded_accounts_data_size: 0 } })"
+    }
+  },
+  "limitations": {
+    "unrestrictedQuorumRotation": true,
+    "clockBefore": "0",
+    "clockAfter": "0",
+    "inactivityEnforced": false,
+    "heartbeatEnforced": false,
+    "ownerVetoEnforced": false
+  },
+  "policyHash": "027457e5c1a9bb4592d3d57a48f13f0bd65c45646713540762759cead4db988a",
+  "result": {
+    "token": "2dr5eBNj27yYfRMGfB64XkWTUJtoQqWs76qtQ3ThXmeM",
+    "recipient": "FinCAax8ZcbFogjdDLFhYmgGEjoHdqhPJj7ZF8MAQd4x",
+    "rescueOwner": "7EfQGJhXDJqRzim9jg7FQsmWjjgnT57y4FovBd8uwsxL",
+    "sourceBalance": "0",
+    "recipientBalance": "100"
+  }
+}
