@@ -1,0 +1,117 @@
+{
+  "chainId": 4,
+  "module": "0x0dcb4e5f5d9f0cb2b496e4d36ff02890e9b4acf0d64e14a58cdfc64a3498c7ef::vault",
+  "receivedOctas": "1000000",
+  "heartbeatReset": true,
+  "signedReplayRejected": true,
+  "genesisHash": "0xc01bbbcfbd4992df791fd5485d7017fe8cd20ae32d583a8f8f9f741771902b48",
+  "moduleSha256": "7ff36f2cf51f5b4982bed9fa6f932f71be5c8cc98a39ead2a289b0575dc980b4",
+  "verifiedDeployment": true,
+  "wrongGenesisRejected": true,
+  "wrongModuleRejected": true,
+  "wrongPublishRejected": true,
+  "readOnlyResume": true,
+  "verifiedNativeStatus": true,
+  "detachedNativeAuthorization": true,
+  "timing": {
+    "early": {
+      "executedSeconds": "1797648784",
+      "eligibleSeconds": "1797648804"
+    },
+    "resetEarly": {
+      "executedSeconds": "1797648848",
+      "eligibleSeconds": "1797648875"
+    }
+  },
+  "delaySeconds": 30,
+  "receipts": {
+    "publish": {
+      "hash": "0xdc4947af235b5b274711f2481374721a5372c8cf84c66d41597015f9681de6e9",
+      "version": "66"
+    },
+    "enroll": {
+      "hash": "0xf3531cca9493a339dd57931e237048eda5800b073389938b1095d1df2ce6c27d",
+      "version": "84"
+    },
+    "priorApproval": {
+      "hash": "0xf2f13968952aece29d10c39784a1aded6e7571a405eec9774a940bfcc06420a9",
+      "version": "135"
+    },
+    "heartbeat": {
+      "hash": "0xb3a1da6d0401df5d6e7616476021eaa70c447afcc3507fa85bea128e34a5705c",
+      "version": "162"
+    },
+    "approve1": {
+      "hash": "0x9c37b537cd4693c6d98ea197a69408abfb79f3863ca8cfb2d1f2d31f2522e73f",
+      "version": "217"
+    },
+    "approve2": {
+      "hash": "0x4e9d2967a667d3a3ef995ceaa8880da4584f1c6882ded14f9ce384802434c7a4",
+      "version": "232"
+    },
+    "recover": {
+      "hash": "0x9b62e675020e8067e1c8112dfdcfbfda3300149bc302f7a1d3298798dae11bd1",
+      "version": "249"
+    },
+    "enrollCancel": {
+      "hash": "0x86336e9cc42879e7442acf5952bfcfbbc63c0eb67e97dd90014d81241b15a799",
+      "version": "269"
+    },
+    "cancel": {
+      "hash": "0x1de2c83d259683a589c5ed7d25f6cd8cf1d6414fa9ec43d3f3bfe2f5c3c06540",
+      "version": "289"
+    }
+  },
+  "denied": {
+    "invalidDuplicate": {
+      "hash": "0x1f4d4d42a507170621ec6db6d07fc43490602a0c032d57307412d6495d9500f3",
+      "version": "75",
+      "status": "Move abort in 0xdcb4e5f5d9f0cb2b496e4d36ff02890e9b4acf0d64e14a58cdfc64a3498c7ef::vault: E_POLICY(0x1): "
+    },
+    "early": {
+      "hash": "0x29d24cb19a3362b42a21d552cec0f0d95b6c85807f0d2a233f2611b326cc3803",
+      "version": "95",
+      "status": "Move abort in 0xdcb4e5f5d9f0cb2b496e4d36ff02890e9b4acf0d64e14a58cdfc64a3498c7ef::vault: E_EARLY(0x7): "
+    },
+    "unauthorizedHeartbeat": {
+      "hash": "0xff2ac0e1952b02391af21ca19e1543cfab7dfbd3bc368bb8ac07dc3f05f23058",
+      "version": "100",
+      "status": "Move abort in 0xdcb4e5f5d9f0cb2b496e4d36ff02890e9b4acf0d64e14a58cdfc64a3498c7ef::vault: E_OWNER(0x4): "
+    },
+    "duplicate": {
+      "hash": "0x2bc25da74c4ad9352ab69eff7742b7395a3100e978d356af4d7b7a99cdeaddfc",
+      "version": "140",
+      "status": "Move abort in 0xdcb4e5f5d9f0cb2b496e4d36ff02890e9b4acf0d64e14a58cdfc64a3498c7ef::vault: E_DUPLICATE(0x8): "
+    },
+    "underQuorum": {
+      "hash": "0x80a4c681c719722a2dd3d8b9074a7e4b8f4cff572c8fa2bd42de9bf52c2d1da8",
+      "version": "145",
+      "status": "Move abort in 0xdcb4e5f5d9f0cb2b496e4d36ff02890e9b4acf0d64e14a58cdfc64a3498c7ef::vault: E_QUORUM(0x9): "
+    },
+    "stale": {
+      "hash": "0x714445dfdc1200c9759553ee9b116f8e6e4b825b8a58aa5a527c696e5fc0244e",
+      "version": "167",
+      "status": "Move abort in 0xdcb4e5f5d9f0cb2b496e4d36ff02890e9b4acf0d64e14a58cdfc64a3498c7ef::vault: E_STALE(0x6): "
+    },
+    "resetEarly": {
+      "hash": "0x4ecd2593de65bac999afef33192f652503822bf5cd98a311a92f18018c310f9e",
+      "version": "172",
+      "status": "Move abort in 0xdcb4e5f5d9f0cb2b496e4d36ff02890e9b4acf0d64e14a58cdfc64a3498c7ef::vault: E_EARLY(0x7): "
+    },
+    "closedReplay": {
+      "hash": "0xd95eb3e968140182d6fc957f67b0b2c27843ab9150f75f5e9595f9a767b2a10b",
+      "version": "258",
+      "status": "Move abort in 0xdcb4e5f5d9f0cb2b496e4d36ff02890e9b4acf0d64e14a58cdfc64a3498c7ef::vault: E_CLOSED(0x3): "
+    },
+    "guardianCancel": {
+      "hash": "0x466c0157ce5a559f9a618371523a5f05358a9d5c681c926cd9eeb3dccf9821a1",
+      "version": "274",
+      "status": "Move abort in 0xdcb4e5f5d9f0cb2b496e4d36ff02890e9b4acf0d64e14a58cdfc64a3498c7ef::vault: E_OWNER(0x4): "
+    },
+    "canceledRecovery": {
+      "hash": "0x4a0d35c9a3ac63996b308e701938d150fdef225b38adae77af1519b773091b35",
+      "version": "294",
+      "status": "Move abort in 0xdcb4e5f5d9f0cb2b496e4d36ff02890e9b4acf0d64e14a58cdfc64a3498c7ef::vault: E_CLOSED(0x3): "
+    }
+  }
+}

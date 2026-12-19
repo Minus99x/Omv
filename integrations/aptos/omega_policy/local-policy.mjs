@@ -20,7 +20,7 @@ const build=spawnSync(cli,['move','compile','--package-dir',packageDir,'--named-
 assert.equal(build.status,0,build.stderr||build.error);console.log('APTOS_MOVE_COMPILE',build.stdout.trim());
 const built=packageDir+'/build/OmegaVaultPolicy';
 for(const acct of [publisher,owner,g1,g2,outsider,rescue,owner2])await aptos.fundAccount({accountAddress:acct.accountAddress,amount:1000000000,options:{waitForIndexer:false}});
-const receipts={},denied={};
+const receipts={},denied={},timing={};
 const confirm=async(label,hash,success,code)=>{
   // A pending response is not a receipt. Read the indexed user transaction.
   await aptos.waitForTransaction({transactionHash:hash,options:{checkSuccess:false}});
@@ -44,7 +44,9 @@ await assert.rejects(openVerifiedAptosPolicy({...trusted,genesisHash:'0x'+'0'.re
 await assert.rejects(openVerifiedAptosPolicy({...trusted,moduleSha256:'0'.repeat(64)}),/Unexpected immutable module/);
 await assert.rejects(openVerifiedAptosPolicy({...trusted,publishHash:genesisHash}),/Publication receipt mismatch/);
 const state=async a=>await policy.state(address(a));
-const amount=1000000,delay=8;
+// Leave ample chain-time for negative admission after indexed reads. Judge
+// the early denial by the executed ledger timestamp, not wall-clock sleeps.
+const amount=1000000,delay=30;
 const action=async(label,actor,fn,args,code)=>{
   // Deliberately malformed calls still go directly to the real ledger to exercise
   // native denial rather than relying on client validation.
@@ -65,17 +67,17 @@ const action=async(label,actor,fn,args,code)=>{
     await assert.rejects(review.accept({transactionBcs:review.review.transactionBcs,authenticatorBcs:detached}),/consumed/);
   }
   const result=await aptos.transaction.submit.simple({transaction,senderAuthenticator:authenticator});
-  await confirm(label,result.hash,code===undefined,code);
-  return {transaction,authenticator};
+  const execution=await confirm(label,result.hash,code===undefined,code);
+  return {transaction,authenticator,execution};
 };
 const actionArgs=(who,round)=>[address(who),round];
 const waitEligible=async who=>{
   const v=await state(who);const eligible=BigInt(v[4]);
-  for(let i=0;i<90;i++){const info=await aptos.getLedgerInfo();if(BigInt(info.ledger_timestamp)/1000000n>=eligible)return;await sleep(500)}
+  for(let i=0;i<180;i++){const info=await aptos.getLedgerInfo();if(BigInt(info.ledger_timestamp)/1000000n>=eligible)return;await sleep(500)}
   throw Error('Inactivity not reached');
 };
 const enrollArgs=[address(rescue),[address(g1),address(g2)],2,delay,amount];
-await assert.rejects(policy.enrollment(address(owner),{destination:address(rescue),guardians:[address(g1),address(g1)],threshold:2n,delaySeconds:8n,amountOctas:1000000n}));
+await assert.rejects(policy.enrollment(address(owner),{destination:address(rescue),guardians:[address(g1),address(g1)],threshold:2n,delaySeconds:BigInt(delay),amountOctas:1000000n}));
 await assert.rejects(policy.action(address(g1),{kind:'cancel',owner:address(owner),round:0n}));
 await action('invalidDuplicate',owner,'enroll',[address(rescue),[address(g1),address(g1)],2,delay,amount],1);
 await action('enroll',owner,'enroll',enrollArgs);
@@ -84,7 +86,9 @@ await assert.rejects(verified.prepare(address(g1),{kind:'cancel',owner:address(o
 await assert.rejects(verified.prepare(address(g1),{kind:'recover',owner:address(owner)}),/Recovery conditions not met/);
 const initial=await state(owner);assert.equal(parseLedgerAddress(initial[0]),address(rescue));assert.equal(initial[7],String(amount));assert.equal(initial[8],false);
 const before=await balance(rescue);
-await action('early',g1,'approve',actionArgs(owner,0),7);
+const early=await action('early',g1,'approve',actionArgs(owner,0),7);
+timing.early={executedSeconds:String(BigInt(early.execution.timestamp)/1000000n),eligibleSeconds:initial[4]};
+assert(BigInt(timing.early.executedSeconds)<BigInt(timing.early.eligibleSeconds));
 await action('unauthorizedHeartbeat',outsider,'heartbeat',actionArgs(owner,0),4);
 await waitEligible(owner);
 await action('priorApproval',g1,'approve',actionArgs(owner,0));
@@ -94,7 +98,9 @@ await action('heartbeat',owner,'heartbeat',actionArgs(owner,0));
 const statusReset=await verified.status(address(owner),address(g1));assert.equal(statusReset.round,1n);assert.deepEqual(statusReset.approvals,[]);assert.equal(statusReset.approved,false);
 const reset=await state(owner);assert.equal(reset[5],'1');assert.deepEqual(reset[6],[]);assert(BigInt(reset[4])>BigInt(initial[4]));
 await action('stale',g2,'approve',actionArgs(owner,0),6);
-await action('resetEarly',g2,'approve',actionArgs(owner,1),7);
+const resetEarly=await action('resetEarly',g2,'approve',actionArgs(owner,1),7);
+timing.resetEarly={executedSeconds:String(BigInt(resetEarly.execution.timestamp)/1000000n),eligibleSeconds:reset[4]};
+assert(BigInt(timing.resetEarly.executedSeconds)<BigInt(timing.resetEarly.eligibleSeconds));
 await waitEligible(owner);
 await action('approve1',g1,'approve',actionArgs(owner,1));
 await action('approve2',g2,'approve',actionArgs(owner,1));
@@ -114,4 +120,4 @@ assert.equal(await balance(owner2)-ownerBefore,BigInt(amount)-BigInt(cancelRecei
 assert.equal((await state(owner2))[8],true);
 await action('canceledRecovery',g1,'recover',actionArgs(owner2,0),3);
 assert.equal(await balance(rescue)-before,BigInt(amount));
-console.log('OMEGAVAULT_APTOS_POLICY '+JSON.stringify({chainId:ledger.chain_id,module:mod,receivedOctas:String(amount),heartbeatReset:true,signedReplayRejected:true,genesisHash,moduleSha256,verifiedDeployment:true,wrongGenesisRejected:true,wrongModuleRejected:true,wrongPublishRejected:true,readOnlyResume:true,verifiedNativeStatus:true,receipts,denied}));
+console.log('OMEGAVAULT_APTOS_POLICY '+JSON.stringify({chainId:ledger.chain_id,module:mod,receivedOctas:String(amount),heartbeatReset:true,signedReplayRejected:true,genesisHash,moduleSha256,verifiedDeployment:true,wrongGenesisRejected:true,wrongModuleRejected:true,wrongPublishRejected:true,readOnlyResume:true,verifiedNativeStatus:true,detachedNativeAuthorization:true,timing,delaySeconds:delay,receipts,denied}));

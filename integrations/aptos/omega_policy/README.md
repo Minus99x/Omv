@@ -111,3 +111,27 @@ invocation**: the authorized isolated runtime was unavailable. Prior
 unchanged Move policy and local-ledger receipts remain separate evidence.
 No dependency or contract changes. See
 `aptos-detached-signing-evidence-20261218.log`.
+
+### Detached authorization: native validator follow-up (2026-12-18)
+
+The previously unexecuted harness now passed against an isolated Aptos
+CLI 7.8.1 local validator (loopback-only kernel network namespace, no proxy
+credentials). Exact command from repository root:
+
+```sh
+bash integrations/aptos/omega_policy/run-disposable.sh aptos-cli-7.8.1-Linux-x86_64.zip framework-v7.8.1.tar.gz
+```
+
+The first local attempt expired the test's 8-second inactivity window before
+the early-denial transaction landed. The harness now uses 30 seconds and
+checks each early-denial transaction's actual ledger timestamp against its
+recorded native eligibility time. Nine successful and ten denied confirmed
+transactions, including initial and post-heartbeat early denial at 20 and
+27 seconds before eligibility respectively, duplicate guardian, stale round,
+under-quorum, unauthorized cancellation and terminal replay. The SDK 4.0.0
+detached native account authenticator was used for every successful vault
+transaction. Fixed-destination recovery delivered 1,000,000 octas; the second
+deposit returned to its owner. Exact hashes and transaction versions:
+`aptos-detached-ledger-evidence-20261218.json`. Local receipts are not
+public-chain transactions or independent production security qualification.
+CLI/framework hashes remain unchanged; no new dependency or Move code.
