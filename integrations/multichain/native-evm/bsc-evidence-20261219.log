@@ -1,0 +1,10 @@
+Geth
+Version: 1.8.3
+Git Commit: 51bc0a1158d93e30c02113d188dab676c4dd1c7f
+Git Commit Date: 20261217
+Architecture: amd64
+Go Version: go1.25.14
+Operating System: linux
+GOPATH=
+GOROOT=
+OMEGAVAULT_PHASE_A_EVM {"network":"BNB Smart Chain","runtime":"Geth/v1.8.3-51bc0a11-20261217/linux-amd64/go1.25.14","chainId":714,"genesis":"0x24ee72b4b5ace8183dbd3979312a395f8f06a611582d0926ad6971a92f4c33f4","funding":"0x0576c49dde0d6f4df7bd87e466a5e24e58de0b26b15888a3743fc3f6780162f4","transactionHash":"0x1a83f5fae5122ba3b270e1d06a1bba6fc1f0e6dad3adaef0334959bd9461d90f","blockHash":"0xdad46d23ce946704426da2e2d80e6b17402bb165872ea72d978a4b27f718e221","blockNumber":3,"status":1,"recipientWei":"1000000000000000000","ownerProof":true,"wrongOwnerRejected":true,"changedChallengeRejected":true,"wrongChainRejected":"invalid chain id for signer: have 715 want 714","wrongSignerRejected":"insufficient funds for gas * price + value: balance 0, tx cost 1000001050000000000, overshot 1000001050000000000","replayRejected":"nonce too low: next nonce 1, tx nonce 0","peerCount":0}

@@ -2,7 +2,7 @@
   "schema": "omegavault.coverage-matrix.v1",
   "asOf": "2026-12-19",
   "controllingDirective": "a657a092e448e7ef80485025c5c304888e2647e3",
-  "cumulativeParent": "8a1049b270e59fc1001eacdde9dbdf4096eb485e",
+  "cumulativeParent": "379e8c13a293eb77d52b566e4b055f92b31dc944",
   "phase": "A",
   "gate": "No Phase B or C until every non-frozen row is Phase A COMPLETE; COMPLETE refers only to verified native infrastructure boundaries on stated disposable environment. No claim of production readiness or novel recovery completion.",
   "inventorySources": [
@@ -136,26 +136,46 @@
           "license": "MIT",
           "integrity": "sha512-Ly6SlsVJ3mj+b18W3R8gNufB7dTICT105fJhodGAGgyC2oqnBAhqSiNDJ8V8DLY05cCz81GLI0CU5vNYA1EC/w==",
           "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "Bor full amd64 deb",
+          "version": "2.13.0",
+          "license": "GPL-3.0/LGPL-3.0",
+          "sha256": "fded87a459b6445709a3d32ff74109a9495997816406d2b778bc052e3e70e66a",
+          "source": "https://github.com/0xPolygon/bor/releases/tag/v2.13.0"
+        },
+        {
+          "name": "Heimdall-v2 full amd64 deb",
+          "version": "0.14.4",
+          "license": "GPL-3.0",
+          "sha256": "97cbe7e5b786dd51176226ec166194e21783732e9579b578d8c2a28ef1135724",
+          "source": "https://github.com/0xPolygon/heimdall-v2/releases/tag/v0.14.4"
         }
       ],
       "integrationPaths": [
         "integrations/multichain/enrollment.mjs",
         "integrations/multichain/safe.mjs"
       ],
-      "nativeRuntime": "Bor + Heimdall required; not integrated",
-      "evidence": [],
-      "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
-      "blockers": [
-        "No verified chain-native runtime or submission/receipt integration located.",
-        "Shared EVM SDKs are not evidence of this network's functionality"
+      "nativeRuntime": "Official complete Bor and Heimdall packages acquired and verified, both version commands succeed. Native paired local ledger not integrated.",
+      "evidence": [
+        {
+          "path": "integrations/multichain/runtime-acquisition/README.md",
+          "scope": "Binary acquisition and version execution only",
+          "positive": "Official asset SHA256 matched, native version commands successful",
+          "negative": "No native ledger transaction attempted"
+        }
       ],
-      "nextMissingOperation": "Acquire verified complete chain-specific toolchain and build disposable account + native transfer path"
+      "evidenceCommit": "SELF",
+      "blockers": [
+        "Native chain-specific genesis / validator pairing and SDK submission/confirmation not established. Exact package compatibility unverified."
+      ],
+      "nextMissingOperation": "Integrate native paired Bor/Heimdall local network using official release tooling; verify signed POL transfer"
     },
     {
       "network": "BNB Smart Chain",
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
-      "phaseA": "INCOMPLETE",
+      "phaseA": "COMPLETE",
       "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
@@ -186,13 +206,37 @@
           "license": "GPL-3.0 / LGPL-3.0",
           "sha256": "d00197e25c924fe4f5a472e36b4e903d98c9fc427624f248de66c683abbd6195",
           "source": "https://github.com/bnb-chain/bsc/releases/tag/v1.8.3"
+        },
+        {
+          "name": "Official Parlia local genesis",
+          "version": "BSC v1.8.3",
+          "license": "Source tag license; public local test data, not redistributed",
+          "sha256": "b1c12045497e2b183cfc99f2c0cfa3395834503ef9d0336f3be7e56f651ec096",
+          "source": "https://raw.githubusercontent.com/bnb-chain/bsc/v1.8.3/tests/truffle/storage/genesis.json"
+        },
+        {
+          "name": "Official public local validator fixture",
+          "version": "BSC v1.8.3",
+          "license": "Source tag license; public local test data, not redistributed",
+          "sha256": "14a4ab34776aa33195327fd9872c371b146b682a55e3db4e92c8d997b8291a0f",
+          "source": "https://raw.githubusercontent.com/bnb-chain/bsc/v1.8.3/tests/truffle/storage/keystore/UTC--2023-12-07T03-21-00.035782000Z--03735c2ed70a56cd221e0024eb4bf90243c9d6e9"
+        },
+        {
+          "name": "Official public local funder fixture",
+          "version": "BSC v1.8.3",
+          "license": "Source tag license; public local test data, not redistributed",
+          "sha256": "13f34e0902be658622eaad6bb7f3a7c53b33ebbec37b2dcba5eb56ea47028d6f",
+          "source": "https://raw.githubusercontent.com/bnb-chain/bsc/v1.8.3/tests/truffle/init-holders/0x59b02d4d2f94ea5c55230715a58ebb0b703bcd4b"
         }
       ],
       "integrationPaths": [
         "integrations/multichain/enrollment.mjs",
-        "integrations/multichain/safe.mjs"
+        "integrations/multichain/safe.mjs",
+        "integrations/multichain/native-evm/run-bsc-local.sh",
+        "integrations/multichain/native-evm/bsc-transfer.mjs",
+        "integrations/multichain/native-evm/BSC.md"
       ],
-      "nativeRuntime": "Official BSC native node artifact acquired, verified SHA256, version execution confirmed; BSC-specific local ledger not integrated",
+      "nativeRuntime": "Actual BSC v1.8.3 Parlia single-validator truffle-test local genesis, chain ID 714; not generic Geth dev",
       "evidence": [
         {
           "path": "integrations/multichain/native-evm/bsc-acquisition-20261219.log",
@@ -200,13 +244,18 @@
           "scope": "Verified complete node executable version only",
           "positive": "Exact official SHA256 matched; binary reports BSC release 1.8.3",
           "negative": "No native transaction attempted"
+        },
+        {
+          "path": "integrations/multichain/native-evm/bsc-evidence-20261219.log",
+          "sha256": "7a73a596fa7d68f69b86db81e1bd5031011effcfc7194bb0e8ddad4f4608370b",
+          "scope": "Native BSC Parlia local ledger",
+          "positive": "Actual signed enrollment challenge, native signed transfer of 1 BNB mined block 3, independent receipt and balance",
+          "negative": "Wrong owner/challenge, native wrong chain/unfunded signer/replay rejected"
         }
       ],
       "evidenceCommit": "SELF",
-      "blockers": [
-        "Older v1.5.7 release lacked digest; resolved artifact acquisition with v1.8.3. Native Parlia genesis and isolated validator configuration missing; dev Ethereum-like consensus is not BSC-specific evidence."
-      ],
-      "nextMissingOperation": "Acquire official native BSC development genesis/system contracts and run disposable Parlia node; verify native BSC signing and transfer"
+      "blockers": [],
+      "nextMissingOperation": "Phase B gated; only official local fork schedule and disposable native BNB path; not public BSC finality"
     },
     {
       "network": "Arbitrum",
@@ -382,7 +431,7 @@
           "scope": "Native Avalanche C-Chain local network"
         }
       ],
-      "evidenceCommit": "SELF",
+      "evidenceCommit": "379e8c13a293eb77d52b566e4b055f92b31dc944",
       "blockers": [],
       "nextMissingOperation": "Phase B gated; no new policy work"
     },
@@ -686,7 +735,7 @@
       "network": "Stellar",
       "family": "stellar",
       "targetSource": "engineering/network-families.json (target inventory)",
-      "phaseA": "INCOMPLETE",
+      "phaseA": "COMPLETE",
       "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
@@ -698,30 +747,56 @@
           "lock": "integrations/multichain/package-lock.json"
         },
         {
-          "name": "Stellar Core",
+          "name": "Stellar Core amd64 deb",
           "version": "23.0.2-2778.ae0667f05.noble",
           "license": "Apache-2.0",
-          "integrity": "Exact package SHA256s in integrations/multichain/stellar-policy/core-runtime.sh"
+          "sha256": "90357f663df3b79ac267de4b3070b78a8cc9c2b60083e0dba241f464dca98ef7",
+          "source": "https://apt.stellar.org/pool/noble/s/st/stellar-core_23.0.2-2778.ae0667f05.noble_amd64.deb"
+        },
+        {
+          "name": "Stellar RPC amd64 deb",
+          "version": "23.0.2-133",
+          "license": "Apache-2.0",
+          "sha256": "66fa27758067b6517dc684a0dc8ce05ccff63027866d2e3fe144ced962c1d7ed",
+          "source": "https://apt.stellar.org/pool/jammy/s/st/stellar-rpc_23.0.2-133_amd64.deb"
         },
         {
           "name": "Core utilities",
           "version": "0.2-10",
           "license": "Apache-2.0",
-          "integrity": "Exact SHA256 in core-runtime.sh"
+          "sha256": "57296cd604d7951b503b25648c0776d8282d646b850b7a6439fecfadbc76e598",
+          "source": "https://apt.stellar.org/pool/noble/s/st/stellar-core-utils_0.2-10_amd64.deb"
         },
         {
-          "name": "Soroban SDK + host",
-          "version": "23.5.3 / 23.0.1",
-          "license": "Apache-2.0",
-          "integrity": "Cargo.lock published crate checksums"
+          "name": "libc++1-19",
+          "version": "1:19.1.7-3+b1",
+          "license": "Apache-2.0 with LLVM exceptions and additional component notices",
+          "sha256": "02caf4050500bee68288172433d639986ae9ec609a30fc1cf53e0e25eea0dcdf",
+          "source": "https://deb.debian.org/debian/pool/main/l/llvm-toolchain-19/"
+        },
+        {
+          "name": "libc++abi1-19",
+          "version": "1:19.1.7-3+b1",
+          "license": "Apache-2.0 with LLVM exceptions and additional component notices",
+          "sha256": "586dfba17aa2d5722d1b60b4beafa987b02441905cbb1bc1a3548651062854e8",
+          "source": "https://deb.debian.org/debian/pool/main/l/llvm-toolchain-19/"
+        },
+        {
+          "name": "libunwind-19",
+          "version": "1:19.1.7-3+b1",
+          "license": "Apache-2.0 with LLVM exceptions and additional component notices",
+          "sha256": "8473b38395b7e2d754146750a9ad71a699bb09e1f958f06a7e6804eda37f45c6",
+          "source": "https://deb.debian.org/debian/pool/main/l/llvm-toolchain-19/"
         }
       ],
       "integrationPaths": [
         "integrations/multichain/stellar-policy/README.md",
         "integrations/multichain/stellar-policy/core-runtime.sh",
-        "integrations/multichain/enrollment.mjs"
+        "integrations/multichain/enrollment.mjs",
+        "integrations/multichain/native-stellar/run-disposable.sh",
+        "integrations/multichain/native-stellar/transfer.mjs"
       ],
-      "nativeRuntime": "Native Core CLI and Soroban host available; full validator/RPC unverified",
+      "nativeRuntime": "Actual isolated Stellar Core protocol 23 validator and compatible captive Core RPC, single-validator local history",
       "evidence": [
         {
           "path": "integrations/multichain/stellar-policy/core-signing-evidence-20261218.log",
@@ -734,13 +809,18 @@
           "scope": "Native Soroban host",
           "positive": "8 invocations",
           "negative": "12 denied; no validator receipts"
+        },
+        {
+          "path": "integrations/multichain/native-stellar/evidence-20261219.log",
+          "sha256": "f7a303d2e9291c9bdbe8d3b5b1ef301a77aa495a5ec94ad1a952dd7509bee83c",
+          "scope": "Native standalone Core / RPC",
+          "positive": "Signed native accounts funded ledger 12, ordinary XLM payment ledger 13 independently confirmed; 10,000,000 stroops",
+          "negative": "Wrong key/tampered challenge; native txBadAuth and txBadSeq replay"
         }
       ],
-      "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
-      "blockers": [
-        "Protocol-compatible RPC and isolated Core validator not integrated; historical public-testnet evidence is not current path verification"
-      ],
-      "nextMissingOperation": "Execute ordinary owner-authorized native payment on isolated matching Core and query confirmed ledger"
+      "evidenceCommit": "SELF",
+      "blockers": [],
+      "nextMissingOperation": "Phase B gated; historical native Soroban host evidence separate; no new policy/UI work"
     },
     {
       "network": "Cardano",
@@ -904,6 +984,13 @@
           "license": "MIT",
           "integrity": "sha512-CWsQo54/RfjsEN3N5mr1jxL9g/qiNVfOCozf5gv9Fa/rafZHmYwYhWlzcUKQFXP6vID4jhJNsvS94NqNB3zAKg==",
           "lock": "integrations/ton/package-lock.json"
+        },
+        {
+          "name": "Complete TON Linux x86_64 release zip",
+          "version": "v2026.11",
+          "license": "Validator GPL-2.0-or-later with OpenSSL exception; libraries LGPL v2 notices",
+          "sha256": "fe521e96f230132564032773f6aa6d07ad4cb333e527a186892c70cc931253b0",
+          "source": "https://github.com/ton-blockchain/ton/releases/tag/v2026.11"
         }
       ],
       "integrationPaths": [
@@ -911,20 +998,27 @@
         "integrations/ton/README.md",
         "integrations/ton/local-smoke.mjs"
       ],
-      "nativeRuntime": "Actual native TVM sandbox; not full node",
+      "nativeRuntime": "Native validator-engine/lite-client AppImage extracted and version verified; existing actual TVM emulator; native local validator not started",
       "evidence": [
         {
           "path": "integrations/ton/native-evidence-20261217.json",
           "scope": "Upstream TVM sandbox",
           "positive": "Signed Wallet V4 seqno advanced, exact internal message delivered",
           "negative": "Wrong signature and stale seqno rejected"
+        },
+        {
+          "path": "integrations/multichain/runtime-acquisition/README.md",
+          "scope": "Full release package SHA256 and native version output, not consensus",
+          "positive": "AppImage extracted; validator-engine and lite-client versions confirmed",
+          "negative": "No ledger execution; missing native net setup tooling"
         }
       ],
-      "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
+      "evidenceCommit": "SELF",
       "blockers": [
-        "Full node and independently confirmed native ledger integration missing; incompatible zod dependency advisory retained"
+        "FUSE absent; official --appimage-extract resolved version execution. Exact v2026.11 local-net benchmark harness requires Python >=3.14 (installed 3.12/3.13) and non-release bench-state-gen/bench-spam tools; current full node path unverified.",
+        "Existing incompatible zod range remains release blocker for pinned TON wallet SDK."
       ],
-      "nextMissingOperation": "Acquire isolated official TON node/runtime and compatible SDK; native wallet transfer and confirmation"
+      "nextMissingOperation": "Acquire compatible official local TON network setup tools, execute native wallet transfer and confirmation"
     },
     {
       "network": "Aptos",
