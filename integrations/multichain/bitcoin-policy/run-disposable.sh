@@ -12,4 +12,4 @@ if (echo >/dev/tcp/127.0.0.1/18443) 2>/dev/null;then exit 2;fi
 tmp="$(mktemp -d)";trap 'rm -rf "$tmp"' EXIT
 mkdir "$tmp/home"
 tar -xzf "$archive" -C "$tmp"
-env -i PATH="$tmp/bitcoin-28.0/bin:$PATH" HOME="$tmp/home" python "$here/regtest-recovery.py"
+env -i PATH="$tmp/bitcoin-28.0/bin:$PATH" HOME="$tmp/home" OMEGA_BTC_DETACHED="${OMEGA_BTC_DETACHED:-0}" python "$here/regtest-recovery.py"

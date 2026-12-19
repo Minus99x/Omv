@@ -17,7 +17,7 @@ def require(condition, message):
         raise AssertionError(message)
 
 
-def exercise(datadir):
+def exercise(datadir, signer=None, review=None):
     def rpc(method, *args, wallet=None):
         command = ['bitcoin-cli', '-regtest', f'-datadir={datadir}']
         if wallet:
@@ -60,7 +60,21 @@ def exercise(datadir):
         public = rpc('getaddressinfo', addr, wallet=name)['pubkey']
         return public, private
 
-    keys = [keypair(name) for name in ('owner', 'guardian1', 'guardian2', 'guardian3')]
+    def call_worker(worker, message):
+        worker.stdin.write(json.dumps(message) + '\n')
+        worker.stdin.flush()
+        result = json.loads(worker.stdout.readline())
+        require('error' not in result, 'Detached PSBT: ' + result.get('error', ''))
+        return result
+
+    if signer:
+        identity = json.loads(signer.stdout.readline())
+        keys = [(pub, None) for pub in identity['keys']]
+        require(len(set(identity['keys'])) == 4, 'Unique disposable public keys required')
+        evidence['detachedNativePSBT'] = True
+        evidence['detachedSignatureChecks'] = 0
+    else:
+        keys = [keypair(name) for name in ('owner', 'guardian1', 'guardian2', 'guardian3')]
 
     def descriptor(signers=()):
         o, a, b, c = [pair[int(i in signers)] for i, pair in enumerate(keys)]
@@ -81,11 +95,40 @@ def exercise(datadir):
         return {'txid': txid, 'vout': output['n']}
 
     def spend(point, target, sequence, signers):
-        amount = rpc('gettxout', point['txid'], point['vout'])['value']
-        raw = rpc('createpsbt', [dict(point, sequence=sequence)], [{target: round(amount-FEE, 8)}])
+        utxo = rpc('gettxout', point['txid'], point['vout'])
+        amount = utxo['value']
+        raw = rpc('createpsbt', [dict(point, sequence=sequence)], [{target: round(amount-FEE, 8)}], 0, False)
         # Each signer receives the same unsigned PSBT; combine only their partial signatures.
-        partials = [rpc('descriptorprocesspsbt', raw, [descriptor((i,))], 'ALL', True, False)['psbt']
-                    for i in signers]
+        if signer:
+            enriched = rpc('descriptorprocesspsbt', raw, [public], 'ALL', False, False)['psbt']
+            scope = dict(psbt=enriched, genesis=evidence['genesis'], txid=point['txid'], vout=point['vout'],
+                         valueSatoshis=str(round(amount*100_000_000)), feeSatoshis=str(round(FEE*100_000_000)),
+                         inputScript=utxo['scriptPubKey']['hex'], target=target, sequence=sequence)
+            if 'reviewScopeDenials' not in evidence:
+                changes = [{'target': alternate if target != alternate else destination},
+                           {'txid': '00'*32}, {'vout': point['vout']+1},
+                           {'valueSatoshis': str(round(amount*100_000_000)+1)},
+                           {'feeSatoshis': str(round(FEE*100_000_000)+1)},
+                           {'sequence': sequence+1}, {'inputScript': '0020'+'00'*32},
+                           {'genesis': '00'*32}]
+                for change in changes:
+                    msg = {'scope': dict(scope, publicKey=keys[signers[0]][0])}
+                    msg['scope'].update(change)
+                    review.stdin.write(json.dumps(msg) + '\n')
+                    review.stdin.flush()
+                    require('error' in json.loads(review.stdout.readline()), 'Tampered Bitcoin review accepted')
+                evidence['reviewScopeDenials'] = len(changes)
+            partials = []
+            for i in signers:
+                reviewed = call_worker(review, {'scope': dict(scope, publicKey=keys[i][0])})['request']
+                signed = call_worker(signer, {'index': i, 'request': reviewed})
+                accepted = call_worker(review, {'response': signed, 'negative': True})
+                require(accepted['negativeChecked'], 'Missing changed-response checks')
+                evidence['detachedSignatureChecks'] += 1
+                partials.append(accepted['signed'])
+        else:
+            partials = [rpc('descriptorprocesspsbt', raw, [descriptor((i,))], 'ALL', True, False)['psbt']
+                        for i in signers]
         return rpc('finalizepsbt', rpc('combinepsbt', partials) if len(partials) > 1 else partials[0])
 
     def allowed(tx):
@@ -113,16 +156,20 @@ def exercise(datadir):
     require(not allowed(early), 'Premature guardian recovery accepted')
     evidence['denials']['early'] = rpc('testmempoolaccept', [early['hex']])[0]
     print('PASS: quorum cannot spend an immature UTXO', flush=True)
-    owner_regular = rpc('getnewaddress', wallet='owner')
-    rpc('sendtoaddress', owner_regular, AMOUNT, wallet='funder')
-    rpc('generatetoaddress', 1, miner)
-    before_age = rpc('gettxout', point['txid'], point['vout'])['confirmations']
-    activity = rpc('sendtoaddress', alternate, 0.1, wallet='owner')
-    activity_block = rpc('generatetoaddress', 1, miner)[0]
-    require(rpc('gettxout', point['txid'], point['vout'])['confirmations'] == before_age+1,
-            'Unrelated owner spend reset enrolled outpoint age')
-    evidence['ownerUnrelatedActivity'] = {'txid': activity, 'blockHash': activity_block, 'beforeAge': before_age, 'afterAge': before_age+1}
-    rpc('generatetoaddress', DELAY-3, miner)
+    if signer:
+        rpc('generatetoaddress', DELAY-1, miner)
+        evidence['ordinaryWalletActivityTest'] = 'unchanged previous Core-wallet baseline; not rerun'
+    else:
+        owner_regular = rpc('getnewaddress', wallet='owner')
+        rpc('sendtoaddress', owner_regular, AMOUNT, wallet='funder')
+        rpc('generatetoaddress', 1, miner)
+        before_age = rpc('gettxout', point['txid'], point['vout'])['confirmations']
+        activity = rpc('sendtoaddress', alternate, 0.1, wallet='owner')
+        activity_block = rpc('generatetoaddress', 1, miner)[0]
+        require(rpc('gettxout', point['txid'], point['vout'])['confirmations'] == before_age+1,
+                'Unrelated owner spend reset enrolled outpoint age')
+        evidence['ownerUnrelatedActivity'] = {'txid': activity, 'blockHash': activity_block, 'beforeAge': before_age, 'afterAge': before_age+1}
+        rpc('generatetoaddress', DELAY-3, miner)
     require(not spend(point, destination, DELAY, (1,))['complete'], 'Single guardian signed a complete spend')
     evidence['denials']['singleGuardianIncomplete'] = True
     require(allowed(early), 'Mature quorum spend rejected')
@@ -148,12 +195,13 @@ def exercise(datadir):
     # own normal address; previously signed guardian spending cannot replay.
     point = fund()
     pending = spend(point, destination, DELAY, (2, 3))
-    owner_destination = rpc('getnewaddress', wallet='owner')
+    owner_destination = identity['ownerAddress'] if signer else rpc('getnewaddress', wallet='owner')
     confirm(spend(point, owner_destination, 0xffffffff, (0,)), point, owner_destination, 'ownerCancel')
     require(not allowed(pending), 'Canceled input still spendable')
     evidence['denials']['cancelledOutpoint'] = rpc('testmempoolaccept', [pending['hex']])[0]
     evidence['nativeArbitraryRecipient'] = True
-    evidence['ordinaryWalletActivityDoesNotResetUTXOAge'] = True
+    if not signer:
+        evidence['ordinaryWalletActivityDoesNotResetUTXOAge'] = True
     evidence['fixedRecipientUnsupported'] = True
     print('OMEGAVAULT_BITCOIN_RECOVERY '+json.dumps(evidence), flush=True)
 
@@ -173,7 +221,21 @@ def main():
             subprocess.run(['bitcoin-cli', '-regtest', f'-datadir={datadir}', '-rpcwait',
                             '-rpcwaittimeout=30', 'getblockchaininfo'], check=True, timeout=40,
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            exercise(datadir)
+            detached = os.environ.get('OMEGA_BTC_DETACHED') == '1'
+            signer = review = None
+            try:
+                if detached:
+                    here = Path(__file__).resolve().parent
+                    signer = subprocess.Popen(['node', str(here/'disposable-psbt-signer.mjs')],
+                                              stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+                    review = subprocess.Popen(['node', str(here/'psbt-review-worker.mjs')],
+                                              stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+                exercise(datadir, signer, review)
+            finally:
+                for worker in (signer, review):
+                    if worker:
+                        worker.terminate()
+                        worker.wait(timeout=10)
         finally:
             if node.poll() is None:
                 node.terminate()

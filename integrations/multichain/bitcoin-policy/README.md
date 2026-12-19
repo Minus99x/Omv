@@ -46,3 +46,45 @@ enforced by Bitcoin consensus. Cancellation consumes the output without
 renewal. This is an actual native regtest recovery building block, not
 canonical OmegaVault fixed-destination functionality, not live assets
 or production qualification. No assumed covenant or hypothetical opcode.
+
+### Detached PSBT wallet review on actual Core regtest (2026-12-18)
+
+The new public-only `prepareBitcoinPsbtReview` accepts the native Core
+public-descriptor-enriched PSBT, exact regtest genesis, outpoint, consensus
+P2WSH script, satoshis, expected sequence, selected recipient, fee and
+authorized public key. It rejects mismatches and already signed/finalized
+inputs; reconstructs a minimal one-input/one-output PSBT using the
+upstream library; verifies the returned native SIGHASH_ALL partial
+signature against the exact reviewed PSBT and key; and consumes consent
+once. It neither holds any signing key nor broadcasts. The prospective
+recipient and fee are explicitly approved **by the wallet**; this cannot
+add a covenant to Bitcoin. Regtest, single-input P2WSH, a single output
+and SIGHASH_ALL only. Caller must supply independently trusted live
+outpoint state and policy; network access, wallet distribution and
+production approval UI are not implemented here.
+
+All dependencies already exist in the shared pinned lock: bitcoinjs-lib
+7.0.5, ECPair 3.0.2, @bitcoinerlab/secp256k1 1.2.0 (each MIT with
+upstream license files). No new package or cryptography primitive.
+
+```sh
+OMEGA_BTC_DETACHED=1 bash integrations/multichain/bitcoin-policy/run-disposable.sh /path/to/bitcoin-28.0-x86_64-linux-gnu.tar.gz
+```
+
+This variant actually used a separate disposable SDK wallet process with
+four freshly generated keys, a public-only review process, and Core's
+public descriptor PSBT enrichment, combination, finalization, mempool
+validation and mining. No recovery private key or private descriptor
+passed to Core or the review process. Eleven detached partial signatures
+were checked for exact response, wrong signer, tamper and one-use consent;
+eight changed review scopes were denied before signing. Four real mined
+transitions: mature 2-of-3 guardian payout (99,990,000 satoshis), owner
+renewal, second guardian payout and owner cancellation. Immature,
+replayed, stale and cancelled outpoint spends were rejected by Core;
+one-guardian PSBT remained incomplete. The second mature spend still
+demonstrates arbitrary-recipient capability, not fixed destination.
+Unrelated ordinary owner-spend timing was already verified in the earlier
+Core-wallet run and was deliberately not repeated in this variant.
+Exact newly mined block hashes, transaction IDs, amounts, outpoints
+and rejection reasons: `detached-ledger-evidence-20261218.json`.
+No live assets, user keys, or claim of canonical Bitcoin semantics.
