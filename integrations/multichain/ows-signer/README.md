@@ -19,7 +19,7 @@ only the OWS recovery ID. No custom cryptographic algorithms.
 `disposable.mjs` is a test-only native OWS fixture, with disposable random
 keys and an encrypted temporary wallet; no network submission. The wallet
 derives multiple family addresses when importing a disposable key. Only the
-explicit local Solana and Cosmos scopes are permitted here. Do not reuse this
+explicit local Solana, Cosmos and TON scopes are permitted here. Do not reuse this
 fixture for user secrets or claim mainnet readiness.
 
 ## Evidence
@@ -40,3 +40,16 @@ From integrations/multichain (after installing its existing lock):
   Actual output: cosmos-direct-evidence-20261218.log. This uses a local
   state fixture, not a new wasmd recovery receipt; live review and submission
   still require a verified disposable Cosmos endpoint.
+
+- TON Wallet V5R1: upstream OWS derives V5R1, not V4. The shared TON
+  review verifies active canonical V5R1 code, wallet ID/public key,
+  signature authorization, empty extensions, and current wallet and
+  vault state. OWS signs the exact SDK signing cell hash (not BOC bytes).
+  In the isolated TVM sandbox, run from repository root
+  `OMEGAVAULT_TON_OWS=1 node --test integrations/ton/vault-ledger.test.mjs`;
+  both tests passed, with 11 positive native policy operations, 23
+  native denials, actual extension install/removal and unsafe review
+  denial, and fixed payout of 1,000,000,000 nanotons plus owner veto.
+  Retained output: ../../ton/vault-ows-v5r1-evidence-20261218.json.
+  This is actual TVM execution but not independently verified validator
+  consensus or public wallet transport.

@@ -1,0 +1,135 @@
+{
+  "engine": "TVM sandbox",
+  "verifiedNativeSnapshot": true,
+  "detachedWalletV4Signatures": false,
+  "detachedWalletV5R1Signatures": true,
+  "independentSigner": "open-wallet-standard-1.4.5",
+  "compiler": "Tolk 1.5.0",
+  "codeHash": "ca1a2317a128a4ae3db20e4867a89e5ed45a1d3173bc4f8928a7e0c4b81a90cb",
+  "vault": "0:337acd64fe261b95eb87fb53367e604c956a93b41385e8a4c49de2060a8202de",
+  "cancelledVault": "0:232c4bf3c506cd6a84db7960c3bc86ada791369cb36c3a1217b87e9f342ee062",
+  "recipient": "0:6a26e0f991840d1c9e60101868ac5acfbb38b83b9073251d6c9df111c0760a16",
+  "principalNano": "1000000000",
+  "recipientDeltaNano": "999979384",
+  "deliveryHash": "c83a350cab0bfdf3f40444c1ddb992a62558a4fa9e0621053ee0895025e4c704",
+  "returnHash": "0d7f8c6cba089ab3e6ff0157e227a79e01ce7939de88e4d39f785c3bb7f3eab7",
+  "denials": {
+    "invalid destination": {
+      "hash": "37e630f10f009183acc0a1db95fde58f927812f65fbe5fe0644e632222a90c9b",
+      "exitCode": 410
+    },
+    "owner as guardian": {
+      "hash": "b742ec304d04d86cf923efcccc78c46232f7719758d91d1f2796fe4df1404e28",
+      "exitCode": 411
+    },
+    "zero quorum": {
+      "hash": "53f782f938723d268c4927d7e35d13a63bd4739d3fcf4a8de01ea013f3586fed",
+      "exitCode": 412
+    },
+    "excess quorum": {
+      "hash": "65f9c13dca767d21d3fb87b6fb056f22eb19f2f4131e7cae99ff40021c238094",
+      "exitCode": 412
+    },
+    "invalid delay": {
+      "hash": "0168fbbc2a401851dd85d24002179a66b69f8a682a1a0e6e06a8b15a2c9234a8",
+      "exitCode": 413
+    },
+    "noncanonical initial state": {
+      "hash": "0b84332060c1f262114f7114fcf9e8e48dee3848c67bf9bf16e9a692c86b4d7b",
+      "exitCode": 414
+    },
+    "non-owner enrollment": {
+      "hash": "4a9024b4e91cfa68de5bf543a30857ea962b9cd0c1c92d836357af88167f82ba",
+      "exitCode": 401
+    },
+    "insufficient enrollment": {
+      "hash": "a3850f08bbace8ad7d6ab1e6c120f86b8e38f998f29614b8cf33bb6fd409e4f4",
+      "exitCode": 402
+    },
+    "unknown opcode": {
+      "hash": "9680f5cbba915496961b3d5f18ef0584cc5b413f5dde885ffb869c576892dc96",
+      "exitCode": 415
+    },
+    "non-guardian approval": {
+      "hash": "8e74e29e0aa0af695c81cdd9a33bf62dbf8f766c84a8a27781c30b7d6f796a48",
+      "exitCode": 405
+    },
+    "duplicate guardian": {
+      "hash": "5cd0fadb34c928c294ae3a5e22f8ed2fcc6828aaefd1adbeb548a7dc96fbedef",
+      "exitCode": 406
+    },
+    "premature recovery with quorum": {
+      "hash": "b1b40beb77cb4426d8e32b8f637f1b5ecca4818ccc03dd2f5ceb23e8c89bc544",
+      "exitCode": 407
+    },
+    "non-owner heartbeat": {
+      "hash": "17903e5c040e28a369937c9bdad44c848d5f572320ead8902c8d8fb1ea160c56",
+      "exitCode": 404
+    },
+    "stale approval": {
+      "hash": "6a2e6658a33e0d8abdba2b75ecc55a44a574cf7a731c068d7c4c7974d68cc065",
+      "exitCode": 403
+    },
+    "stale heartbeat": {
+      "hash": "c96ede79ceb43e05bebf38a88f10185a799b8d1c8f23c002b4a8a8fcf649746b",
+      "exitCode": 403
+    },
+    "old round recovery": {
+      "hash": "f5f522f2bdccb9bd26ac388d87201a3d341413720662f7bafde254a8df9b05c3",
+      "exitCode": 403
+    },
+    "single guardian after inactivity": {
+      "hash": "2db57af7537abf0b912a9be0ffb57f6099e7a4d2255864a1959a1ce388d2b663",
+      "exitCode": 408
+    },
+    "unauthorized recovery caller": {
+      "hash": "49ccc1766bb493a2ce7ac1c5fe19c6cfacbce6aecc49225d51c2a59c3a29cf19",
+      "exitCode": 405
+    },
+    "recovery replay": {
+      "hash": "af176323b2fe11b5327a19879ab2e2d647e51830a5a43395276d5fc04897d35a",
+      "exitCode": 403
+    },
+    "closed reenrollment": {
+      "hash": "49e16315598fbb8a7dde1a085af8dfc24ef0f558719f71f831aa163ddbe8944b",
+      "exitCode": 401
+    },
+    "guardian cancellation": {
+      "hash": "cc156896b010b090a37eaf66b53fa05ae362db5420741fb67185cc1a7bdcde40",
+      "exitCode": 404
+    },
+    "cancel replay": {
+      "hash": "038c48be588765e944148d4ee959ee363ae2bd7366a49d5cf23c14e4a302a955",
+      "exitCode": 403
+    },
+    "cancelled recovery": {
+      "hash": "d74bc2338bb89392a48b22a349fbe711c00607ad0c98e8e6ae7c9214a57257e2",
+      "exitCode": 403
+    }
+  },
+  "receipts": {
+    "enroll": "f5c75ae3c3877608f3dc96cbcc488d48f0db7c912ac610bb3721a2520738ab9c",
+    "first approval": "8e3d931912f20a3b6c8d809f3a4025fc915c9e7ac7f1f522dfc337160ef1a495",
+    "second approval": "cbe941fcc87886bb834b9907d490e37bdd6f490ef1d979850212b69af2b373a7",
+    "heartbeat": "1be14e7dc38987829d5fc8827e60f69c2d515ecd797bc01563ea539b05129470",
+    "fresh first": "7d463b1007da03c1d94908e04f6be52e01abb968f55c80ea75ee1b096b9ba0cc",
+    "fresh second": "5480653e450918f1c1df77066265d936077780a9cc0d4519c3311b20b1c392b4",
+    "recover": "45b15f8a32b93f5d14858b842ee6b0c46c15ac23e9b9905b899a7fffad10e3ad",
+    "second vault enrollment": "306c0837fdc5d7b7ebdfa8ad723995318c34f8b38f3b539681fce92d6b2778e7",
+    "cancel first approval": "5480879eb4c43615f2acb620fba974d31c8740bb77724b3a5922aa0312bb93ee",
+    "cancel second approval": "4f02b2f55fe1819bbebbd7578ba646e46164d019836e2b84a1fa0e97bf5f18bd",
+    "owner cancellation": "3909df66a8df62e3e9dedb1a2ce0567286be089bece907cf7d9b744db98bc8f2"
+  },
+  "walletReviewDenials": [
+    "wrong account key",
+    "wrong signer",
+    "cancelled review",
+    "expired consent",
+    "wallet seqno changed",
+    "heartbeat invalidates review"
+  ],
+  "v5ExtensionRejected": {
+    "add": "551f7f51aab4f4b8cc740a6fcdc46ea67853514f39b4000da01f6b408bacb3a0",
+    "remove": "07345491757a916764e54219a102eb04602abd7c08c78a172952a5ef1bd6cd86"
+  }
+}

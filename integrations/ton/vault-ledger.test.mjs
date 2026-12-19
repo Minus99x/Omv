@@ -2,13 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomBytes} from 'node:crypto';
 import {Blockchain,createShardAccount} from '@ton/sandbox';
-import {WalletContractV4} from '@ton/ton';
+import {WalletContractV4,WalletContractV5R1} from '@ton/ton';
 import {keyPairFromSeed,sign} from '@ton/crypto';
 import {Cell,beginCell,Dictionary,internal,toNano,SendMode,contractAddress} from '@ton/core';
 import {reviewVault} from './vault-intent.mjs';
 import {openVerifiedTonSandboxVault,prepareTonWalletReview} from '../multichain/ton-policy.mjs';
 import {OmegaVault,compileVault,initialData,storeEnroll,storeHeartbeat,storeApprove,storeRecover,storeCancel} from './tolk-vault.mjs';
 
+const useOws=process.env.OMEGAVAULT_TON_OWS==='1';
 const value=toNano('1'), gas=toNano('0.05'), delay=100n;
 const success=tx=>tx?.description.type==='generic'&&!tx.description.aborted&&tx.description.computePhase.type==='vm'&&tx.description.computePhase.success&&(tx.description.actionPhase?.success??true);
 const at=(r,address)=>r.transactions.find(t=>t.inMessage?.info.dest?.equals?.(address));
@@ -29,13 +30,16 @@ const deniedBy={
 const bodies={Enroll:storeEnroll,Heartbeat:storeHeartbeat,Approve:storeApprove,Recover:storeRecover,Cancel:storeCancel};
 
 test('TON native vault: signed enrollment, inactivity and quorum reset, fixed payout, owner veto and replay denial',async()=>{
+  const ows=useOws?(await import('../multichain/ows-signer/disposable.mjs')).disposableOws():null;
+  const {tonOwsRequest,acceptTonOws}=useOws?await import('../multichain/ows-signer/public-review.mjs'):{};
   const chain=await Blockchain.create();
   chain.now=1700000000;
   const funding=await chain.treasury('omega-test-funding');
   const recipient=await chain.treasury('omega-test-recipient');
   async function account(){
-    const keys=keyPairFromSeed(randomBytes(32));
-    const contract=WalletContractV4.create({workchain:0,publicKey:keys.publicKey});
+    const seed=randomBytes(32),keys=keyPairFromSeed(seed);
+    const contract=(useOws?WalletContractV5R1:WalletContractV4).create({workchain:0,publicKey:keys.publicKey});
+    try{if(ows)ows.add('ton',seed,contract.address.toRawString());}finally{seed.fill(0);}
     const wallet=chain.openContract(contract);
     await funding.send({to:wallet.address,value:toNano('10'),bounce:false,init:contract.init});
     return {wallet,keys,address:wallet.address};
@@ -47,8 +51,9 @@ test('TON native vault: signed enrollment, inactivity and quorum reset, fixed pa
   const balance=async addr=>(await chain.getContract(addr)).balance;
   const initial=await balance(recipient.address);
   const evidence={denials:{},receipts:{},walletReviewDenials:[]};
-  const session=(vault,actor,kind)=>prepareTonWalletReview({chain,vault,actor:actor.address,publicKey:actor.keys.publicKey,kind});
-  const detachedSignature=(review,actor)=>sign(Cell.fromBoc(Buffer.from(review.payloadBoc,'base64'))[0].hash(),actor.keys.secretKey);
+  const session=(vault,actor,kind)=>prepareTonWalletReview({chain,vault,actor:actor.address,publicKey:actor.keys.publicKey,kind,walletVersion:useOws?'v5r1':'v4'});
+  const detachedSignature=(review,actor)=>ows?Buffer.from(ows.sign(actor.address.toRawString(),tonOwsRequest({review})),'hex'):
+    sign(Cell.fromBoc(Buffer.from(review.payloadBoc,'base64'))[0].hash(),actor.keys.secretKey);
   async function submit(vault,actor,kind,round,deploy=false,attached,rawBody,reviewed){
     const msg={$$type:kind,...(kind==='Enroll'?{}:{round})};
     const body=rawBody??beginCell().store(bodies[kind](msg)).endCell();
@@ -65,7 +70,12 @@ test('TON native vault: signed enrollment, inactivity and quorum reset, fixed pa
     const pending=await session(vault,actor,kind);
     assert.equal(pending.review.round,round);
     assert.equal(pending.review.attachedNano,kind==='Enroll'?value+toNano('0.25'):gas);
-    const signed=await pending.accept(detachedSignature(pending.review,actor));
+    let signed;
+    if(ows){
+      const request=tonOwsRequest(pending),raw=ows.sign(actor.address.toRawString(),request);
+      await assert.rejects(acceptTonOws(pending,{...request,unsignedHex:'00'},raw),/review changed/);
+      signed=await acceptTonOws(pending,request,raw);
+    }else signed=await pending.accept(detachedSignature(pending.review,actor));
     await assert.rejects(pending.accept(detachedSignature(pending.review,actor)),/already consumed/);
     const seqno=await actor.wallet.getSeqno();
     const result=await actor.wallet.send(signed);
@@ -104,8 +114,17 @@ test('TON native vault: signed enrollment, inactivity and quorum reset, fixed pa
   await assert.rejects(reviewVault(new OmegaVault(outsider.address,contract.init)),/Canonical/);
   await deny('non-owner enrollment',contract,outsider,'Enroll',0n,true);
   await deny('insufficient enrollment',contract,owner,'Enroll',0n,true,value);
-  await assert.rejects(prepareTonWalletReview({chain,vault:contract,actor:owner.address,publicKey:g1.keys.publicKey,kind:'Enroll'}),/does not match/);
+  await assert.rejects(prepareTonWalletReview({chain,vault:contract,actor:owner.address,publicKey:g1.keys.publicKey,kind:'Enroll',walletVersion:useOws?'v5r1':'v4'}),/does not match/);
   evidence.walletReviewDenials.push('wrong account key');
+  if(ows){
+    const added=await owner.wallet.sendAddExtension({seqno:await owner.wallet.getSeqno(),secretKey:owner.keys.secretKey,timeout:chain.now+60,extensionAddress:g3.address});
+    assert(success(at(added,owner.address)));
+    assert((await owner.wallet.getExtensionsArray()).some(a=>a.equals(g3.address)));
+    await assert.rejects(session(contract,owner,'Enroll'),/Unexpected wallet key, identifier or plugins/);
+    const removed=await owner.wallet.sendRemoveExtension({seqno:await owner.wallet.getSeqno(),secretKey:owner.keys.secretKey,timeout:chain.now+60,extensionAddress:g3.address});
+    assert(success(at(removed,owner.address)));assert.deepEqual(await owner.wallet.getExtensionsArray(),[]);
+    evidence.v5ExtensionRejected={add:hash(at(added,owner.address)),remove:hash(at(removed,owner.address))};
+  }
   const wrongSigner=await session(contract,owner,'Enroll');
   await assert.rejects(wrongSigner.accept(detachedSignature(wrongSigner.review,g1)),/Wrong wallet signature/);
   evidence.walletReviewDenials.push('wrong signer');
@@ -187,7 +206,8 @@ test('TON native vault: signed enrollment, inactivity and quorum reset, fixed pa
   await deny('cancel replay',other,owner,'Cancel',1n);
   await deny('cancelled recovery',other,g1,'Recover',1n);
   assert.equal(await balance(recipient.address),initial+delta);
-  console.log('OMEGAVAULT_TON '+JSON.stringify({engine:'TVM sandbox',verifiedNativeSnapshot:true,detachedWalletV4Signatures:true,compiler:'Tolk '+version,codeHash,vault:contract.address.toRawString(),
+  if(ows)ows.dispose();
+  console.log('OMEGAVAULT_TON '+JSON.stringify({engine:'TVM sandbox',verifiedNativeSnapshot:true,detachedWalletV4Signatures:!useOws,detachedWalletV5R1Signatures:useOws,...(useOws?{independentSigner:'open-wallet-standard-1.4.5'}:{}),compiler:'Tolk '+version,codeHash,vault:contract.address.toRawString(),
     cancelledVault:other.address.toRawString(),recipient:recipient.address.toRawString(),principalNano:value.toString(),
     recipientDeltaNano:delta.toString(),deliveryHash:hash(delivered),returnHash:hash(returned),...evidence}));
 });

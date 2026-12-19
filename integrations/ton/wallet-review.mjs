@@ -1,30 +1,37 @@
-// Native Wallet V4 review/sign boundary for the isolated TVM sandbox only.
+// Native Wallet V4 / V5R1 review/sign boundary for the isolated TVM sandbox only.
 // SDK owns the wallet transfer encoding; this module never receives a secret key or submits.
 import { Address, SendMode } from '@ton/core';
 import { signVerify } from '@ton/crypto';
 import { Blockchain } from '@ton/sandbox';
-import { WalletContractV4 } from '@ton/ton';
+import { WalletContractV4, WalletContractV5R1 } from '@ton/ton';
 import { openVerifiedTonSandboxVault } from './verified-vault.mjs';
 
-export async function prepareTonWalletReview({chain,vault,actor,publicKey,kind}) {
+export async function prepareTonWalletReview({chain,vault,actor,publicKey,kind,walletVersion='v4'}) {
   if (!(chain instanceof Blockchain)) throw Error('Isolated TON sandbox required');
   if (!Address.isAddress(actor)||!Buffer.isBuffer(publicKey)||publicKey.length!==32)
     throw Error('Exact wallet address and public key required');
   const key=Buffer.from(publicKey);
-  const wallet=WalletContractV4.create({workchain:0,publicKey:key});
-  if (!wallet.address.equals(actor)) throw Error('Public key does not match canonical V4 wallet');
+  if(!['v4','v5r1'].includes(walletVersion))throw Error('Unsupported wallet version');
+  const v5=walletVersion==='v5r1';
+  const wallet=(v5?WalletContractV5R1:WalletContractV4).create({workchain:0,publicKey:key});
+  if (!wallet.address.equals(actor)) throw Error('Public key does not match canonical '+walletVersion+' wallet');
   const verified=await openVerifiedTonSandboxVault({chain,vault});
 
   async function walletState() {
     const account=await chain.getContract(wallet.address),state=account.accountState;
     const lt=account.lastTransactionLt,hash=account.lastTransactionHash;
     if(state?.type!=='active'||!state.state.code?.equals(wallet.init.code)||!state.state.data)
-      throw Error('Canonical active V4 wallet required');
+      throw Error('Canonical active '+walletVersion+' wallet required');
     const data=state.state.data.beginParse();
+    if(v5&&!data.loadBit())throw Error('V5 signature authorization disabled');
     const seqno=data.loadUint(32),walletId=data.loadUint(32),pk=data.loadBuffer(32),plugins=data.loadBit();
-    data.endParse();
-    if(walletId!==wallet.walletId||!key.equals(pk)||plugins)
+    const initial=wallet.init.data.beginParse();
+    if(v5)initial.loadBit();
+    initial.loadUint(32);
+    const expectedWalletId=initial.loadUint(32);
+    if(walletId!==expectedWalletId||!key.equals(pk)||plugins)
       throw Error('Unexpected wallet key, identifier or plugins');
+    data.endParse();
     if(seqno!==await chain.openContract(wallet).getSeqno()) throw Error('Wallet seqno mismatch');
     const fresh=await chain.getContract(wallet.address);
     if(fresh.lastTransactionLt!==lt||fresh.lastTransactionHash!==hash)
@@ -57,7 +64,7 @@ export async function prepareTonWalletReview({chain,vault,actor,publicKey,kind})
   await requireFresh();
   let used=false;
   return Object.freeze({
-    review:Object.freeze({wallet:wallet.address.toRawString(),vault:vault.address.toRawString(),kind,
+    review:Object.freeze({walletVersion,wallet:wallet.address.toRawString(),vault:vault.address.toRawString(),kind,
       seqno:w.seqno,timeout,round:start.round??0n,principal:verified.details.principal,
       destination:verified.details.destination,attachedNano:message.info.value.coins,payloadBoc:payload.toBoc().toString('base64'),
       payloadHash:payload.hash().toString('hex')}),

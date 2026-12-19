@@ -181,3 +181,30 @@ returned the full principal. Exact native results are retained in
 `vault-wallet-review-evidence-20261218.json`; the native program is unchanged.
 This is V4 sandbox-only, not TON Connect integration, validator consensus
 or a production release. The existing SDK audit blocker remains.
+
+### Independent external Wallet V5R1 signing
+
+The native review accepts either canonical Wallet V4 (existing default) or
+explicit Wallet V5R1. V5R1 requires enabled public-key authentication,
+the exact SDK-derived wallet ID and public key, empty extension dictionary,
+and exact active code. Both versions bind the signed SDK cell, seqno,
+expiry and verified vault state. Any extension is rejected because an
+alternate authorization route is outside this review's assumptions.
+
+The official Open Wallet Standard 1.4.5 native wallet derives Wallet V5R1
+(not V4). Its default wallet ID matches the upstream SDK's default ID
+in this sandbox only; no mainnet transactions or wallet services are
+used. The public OWS adapter exports the exact cell hash, verifies the
+signer through the TON SDK, and returns the signed cell. The application
+does not receive secrets. Exact OWS upstream provenance and MIT notice
+are retained at ../multichain/ows-signer.
+
+`OMEGAVAULT_TON_OWS=1 node --test integrations/ton/vault-ledger.test.mjs`
+passed both tests: 11 actual positive native TVM operations, 23 native
+policy denials, stale and wrong signatures, and a live V5R1 wallet
+extension install/removal proving that review denies the alternate
+authorization while installed. Fixed principal 1,000,000,000 nanotons
+was delivered (net recipient increase after fees recorded in
+vault-ows-v5r1-evidence-20261218.json); owner cancel also returned the
+principal. Default V4 regression also passed both tests. No new native
+validator/TON Connect/production network verification is implied.
