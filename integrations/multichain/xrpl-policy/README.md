@@ -41,3 +41,28 @@ signer list through a regular-key-signed account transaction; it is not a
 time-bound inactivity veto. The test is real standalone XRPL, not a mainnet
 transaction or a claim that Hooks are available on XRPL mainnet. A chain-native
 mechanism with canonical OmegaVault guarantees remains necessary.
+
+## Independent single-signing integration
+
+Use the complete MIT-licensed OWS core 1.4.5 pinned in ../ows-signer;
+the native XRPL SDK remains the encoder and signature/authorization verifier.
+The detached reader binds the validated ledger, account sequence, expiry,
+master/regular key authorization and signer-list snapshot. Disabled master
+and replaced regular-key signatures are explicitly rejected. The OWS API
+accepts native unsigned single-signing serialization; it does not support
+the SDK's signer-specific multisigning serialization in this pinned version.
+Native guardian multisigning therefore remains the existing XRPL SDK path.
+
+```sh
+bash integrations/multichain/xrpl-policy/run-disposable.sh /path/to/rippled_3.1.3-1_amd64.deb ows
+```
+
+Actual isolated rippled 3.1.3 execution exited 0: 11 validated successes
+(including three funding transfers), five native denials, and two explicit
+detached review authorization denials. Native OWS signs enrollment, initial
+regular-key update, master disable, cancellation, reenrollment and payment
+under the recovered regular key. Native SDK guardian signatures authorize
+the rotation; the replacement payment delivers exactly 1,000,000 drops.
+See ows-evidence-20261218.json for transaction and validated ledger hashes.
+The arbitrary-key rotation is intentionally successful: this remains
+reduced semantics and is not a canonical OmegaVault recovery policy.

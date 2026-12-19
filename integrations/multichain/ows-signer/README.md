@@ -19,7 +19,7 @@ only the OWS recovery ID. No custom cryptographic algorithms.
 `disposable.mjs` is a test-only native OWS fixture, with disposable random
 keys and an encrypted temporary wallet; no network submission. The wallet
 derives multiple family addresses when importing a disposable key. Only the
-explicit local Solana, Cosmos, TON and TRON scopes are permitted here. Do not reuse this
+explicit local Solana, Cosmos, TON, TRON and XRPL scopes are permitted here. Do not reuse this
 fixture for user secrets or claim mainnet readiness.
 
 ## Evidence
@@ -74,3 +74,13 @@ From integrations/multichain (after installing its existing lock):
   ../tron-policy/ows-ledger-evidence-20261218.json. The focused permission
   and signing regression includes fixture state, not additional native
   reverts; previous TVM denial evidence is retained.
+
+- XRPL: exact native OWS single-signature serialization is verified against
+  pinned XRPL SDK and current validated account authorization. Guardian
+  multisigning remains SDK-native because OWS 1.4.5 rejects the native
+  signer-specific multisigning format. Actual isolated rippled 3.1.3
+  execution: 11 validated successes, five native denials, disabled master
+  and old regular-key review denials, and 1,000,000 drops received after
+  native quorum key rotation. See ../xrpl-policy/ows-evidence-20261218.json.
+  Native inactivity and an immutable destination are not enforced; the
+  arbitrary-key rotation in the same run demonstrates this limitation.

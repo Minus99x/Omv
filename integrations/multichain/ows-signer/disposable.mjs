@@ -15,7 +15,7 @@ export function disposableOws(){
   let closed=false;
   return Object.freeze({
     add(chain,secret,address){
-      if(closed||!['solana','cosmos','ton','tron'].includes(chain)||!(secret instanceof Uint8Array)||secret.length!==32||accounts.has(address))
+      if(closed||!['solana','cosmos','ton','tron','xrpl'].includes(chain)||!(secret instanceof Uint8Array)||secret.length!==32||accounts.has(address))
         throw Error('Expected unique disposable native signer');
       const record=importWalletPrivateKey('omega-'+accounts.size,Buffer.from(secret).toString('hex'),password,home,chain);
       if(!record.accounts.some(a=>a.chainId.startsWith(chain+':')&&(chain==='ton'?Address.parse(a.address).toRawString()===address:a.address===address)))throw Error('OWS native address mismatch');
@@ -30,7 +30,7 @@ export function disposableOws(){
     sign(address,request){
       const account=accounts.get(address);
       if(closed||!account||!request?.chainId?.startsWith(account.chain+':')||
-        !['solana:localnet','cosmos:ov-cosmos-policy-local-1','ton:localnet','tron:localnet'].includes(request.chainId))throw Error('Unexpected disposable signer scope');
+        !['solana:localnet','cosmos:ov-cosmos-policy-local-1','ton:localnet','tron:localnet','xrpl:localnet'].includes(request.chainId))throw Error('Unexpected disposable signer scope');
       return signTransaction(account.id,request.chainId,request.unsignedHex,password,0,home).signature;
     },
     dispose(){closed=true;accounts.clear();cleanup();process.removeListener('exit',cleanup);}

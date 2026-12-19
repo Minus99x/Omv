@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 umask 077
-[[ $# == 1 ]] || { echo 'usage: run-disposable.sh VERIFIED_RIPPLED_DEB' >&2;exit 2; }
+[[ $# == 1 || ($# == 2 && "$2" == ows) ]] || { echo 'usage: run-disposable.sh VERIFIED_RIPPLED_DEB [ows]' >&2;exit 2; }
 deb="$(realpath "$1")";here="$(cd "$(dirname "$0")" && pwd)"
 echo "2d7bcca6c8148c395d827681870a5e033521719c2d2c34b64d2cf923af3aa07c  $deb" | sha256sum -c -
 [[ "$(awk -F: 'NR>2 {gsub(/ /,"",$1);print $1}' /proc/net/dev)" == lo ]]
@@ -45,7 +45,7 @@ clean=(env -i PATH="$PATH" HOME="$tmp/home" NO_PROXY=127.0.0.1,localhost)
 for i in {1..50};do
  kill -0 "$pid" || { tail -35 "$tmp/node.log";exit 1; }
  if curl --noproxy '*' -fsS -H 'content-type:application/json' -d '{"method":"server_info","params":[{}]}' http://127.0.0.1:5005 >/dev/null 2>&1;then
-  "${clean[@]}" node "$here/local-ledger.mjs";exit
+  "${clean[@]}" node "$here/local-ledger.mjs" "${2:-}";exit
  fi
  sleep 1
 done

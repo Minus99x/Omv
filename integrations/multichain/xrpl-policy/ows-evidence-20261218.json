@@ -1,0 +1,109 @@
+{
+  "buildVersion": "3.1.3",
+  "scope": {
+    "owner": "r92Hrj8tsrbtBmRvbzGuWScEEwbU2bzDQa",
+    "replacement": "rU8mXzW8L9xUtMDjLvxXwyffmdRzHon7Vx",
+    "guardians": [
+      "rhdaq2EuLruCBmiUqcEwKJBZSyRnthpvzW",
+      "rWdktDnGxp5tCBeaS285SM8o7ES7fkgnf",
+      "rMB8ExR9wqkv9i4L88yJEVUd2tfnpUkNhK"
+    ],
+    "threshold": 2
+  },
+  "receipts": {
+    "fundr92Hrj8tsrbtBmRvbzGuWScEEwbU2bzDQa": {
+      "hash": "D9284995F634332CB1006002028760AFFBCEA4A2409439FD26126F42FF4A9E8C",
+      "ledgerIndex": 4,
+      "ledgerHash": "487BF2595B3F2323BBF605FA4A1D74FA09E41441BB2BFEF27051E7E2D9B8F766",
+      "code": "tesSUCCESS"
+    },
+    "fundrU8mXzW8L9xUtMDjLvxXwyffmdRzHon7Vx": {
+      "hash": "71EF5D114A3EE38392FA865E85F38B534F70D0AECCDE39AC7422BC992FB15098",
+      "ledgerIndex": 5,
+      "ledgerHash": "07425AEA0788D4AE513702B8A056F54CFD9F11600C38C0DC90C1992837B9E0E8",
+      "code": "tesSUCCESS"
+    },
+    "fundrNcM5RhTyzV5giVQb3UD74vYJQBximpWJ1": {
+      "hash": "351085C5D31846ED8A8BCFD945F56FA51147E5E02206211EB6CAB8E1F51EB5CE",
+      "ledgerIndex": 6,
+      "ledgerHash": "E6ABC3393E9DBBAACA4A5539641C4D2B15C2452CDE372B0CEE1B320A429B5583",
+      "code": "tesSUCCESS"
+    },
+    "enroll": {
+      "hash": "074DC8D0045770269DADBC701996392A66C9B827EE2542E85388BA5E44A22366",
+      "ledgerIndex": 7,
+      "ledgerHash": "FFC79998C441FE0E59229F42F256798EC562C607D4E225B901357A7DEE54E4F7",
+      "code": "tesSUCCESS"
+    },
+    "setInitial": {
+      "hash": "C865A75ECC611738E82059BABC73ABD353FE3E77A651D13852935FFFA79F356E",
+      "ledgerIndex": 8,
+      "ledgerHash": "6B00980718CD9FE485E6461233EA9349CBEF66679B4A1B938218C4918C752314",
+      "code": "tesSUCCESS"
+    },
+    "disableMaster": {
+      "hash": "30F7C3CB5169E0A8C31132188DB09EE5FF5D19E190FD34D0B4ECC73A31652E51",
+      "ledgerIndex": 9,
+      "ledgerHash": "19994E841903913081B58F3DA4AD911B85789412401989874FF5F25646393275",
+      "code": "tesSUCCESS"
+    },
+    "ownerCancel": {
+      "hash": "D006CCD35DE0EAC6692900798A9FD0C5EF1F11A75090B7FE06725DB5EC466AE8",
+      "ledgerIndex": 10,
+      "ledgerHash": "4418FE6F89E677D6CD20F613E4E55820D733FF8B66EC3C2377D7D1C89E3AE350",
+      "code": "tesSUCCESS"
+    },
+    "reenroll": {
+      "hash": "FA9E2E3AFC32A1F3FCAD517166777146568BD93C6128339C432A8528CA5D6982",
+      "ledgerIndex": 11,
+      "ledgerHash": "D4B641647A96A0F20322B1424DD22E745BD6BB255BDE028924402421B1662E14",
+      "code": "tesSUCCESS"
+    },
+    "rotate": {
+      "hash": "50B16EBC2F891B6E2C9310CED9F689EE57BE58A6180ED11EA090CB1E36C780CA",
+      "ledgerIndex": 12,
+      "ledgerHash": "063831323E6D728229C0C2E066405C3DF5CE3AB0D5835ECF67DF0142D6CF63F5",
+      "code": "tesSUCCESS"
+    },
+    "replacementTransfer": {
+      "hash": "E960CC782B5301967EB9E2B805525266A076F4439E422C91BCCF55F60844A393",
+      "ledgerIndex": 13,
+      "ledgerHash": "009CC1A1A15A0D643F9540E9263017D821462C1267F01FA1052F8A562F39F068",
+      "code": "tesSUCCESS"
+    },
+    "nativeArbitraryKey": {
+      "hash": "A65B4F3E55B02C4A2CF753B0A8CA921B8F86D7FD0268BF527DF8528A0F60C618",
+      "ledgerIndex": 14,
+      "ledgerHash": "FD6869D3359C767C3418A1189B8C5C770E22A46D9930223A584F97E9C1C4D677",
+      "code": "tesSUCCESS"
+    }
+  },
+  "denials": {
+    "cancelledAttempt": {
+      "hash": "3162F313DADD2758F6892ACA2437CF7E8F2E2D4CCEBE1ED69663B8E3FC87DC50",
+      "code": "tefPAST_SEQ"
+    },
+    "underQuorum": {
+      "hash": "9F16E7CB9004BCA89AC09AFB4D1297968C0F874D70CA06940E46DD4B0C75F6A5",
+      "code": "tefBAD_QUORUM"
+    },
+    "outsiderQuorum": {
+      "hash": "ED7AE61B98C9A2CFC4803B6EDB76BBF6A23B3184CD3D65839F1D725C3917D80F",
+      "code": "tefBAD_SIGNATURE"
+    },
+    "signedReplay": {
+      "hash": "50B16EBC2F891B6E2C9310CED9F689EE57BE58A6180ED11EA090CB1E36C780CA",
+      "code": "tefPAST_SEQ"
+    },
+    "oldKeyDenied": {
+      "hash": "7AA66712A5CCF979F11BC0B6FB657104B261C2243BE8237E7CDCA31EBF2FAB98",
+      "code": "tefBAD_AUTH"
+    }
+  },
+  "independentSingleSigner": "open-wallet-standard-1.4.5",
+  "disabledMasterReviewRejected": true,
+  "oldRegularKeyReviewRejected": true,
+  "receivedDrops": "1000000",
+  "nativeArbitraryKey": true,
+  "nativeInactivityUnsupported": true
+}
