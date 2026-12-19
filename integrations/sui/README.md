@@ -47,3 +47,13 @@ transaction review. Local Chromium launcher lacked its actual browser binary
 (`/usr/lib/chromium/chromium`); this new browser test requires the existing
 authorized Playwright workflow. This is distinct from the real typed ledger
 receipt and is not counted as browser evidence until executed.
+
+The application can discover up to 20 matching owned coin objects using the
+pinned Sui SDK on the reviewed local genesis. It displays exact object IDs
+and base-unit balances, supports manual object ID entry, and invalidates
+stale discovery/consent on changes of wallet, coin type or local ledger.
+The isolated browser ledger check now also exercises discovered typed coins,
+quorum invalidation by heartbeat, fresh approvals, recovery and owner
+cancellation, checking actual coin ownership and historical receipts.
+The discovery unit checks are not evidence of browser ledger execution;
+the SHA-bound browser receipt is required for that claim.

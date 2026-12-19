@@ -50,6 +50,11 @@ const assert=require('node:assert/strict');
       const registry=getWallets();
       const unreg=registry.register(...providers);
       const client={network:'localnet',getChainIdentifier:async()=>({chainIdentifier}),
+        listCoins:async({owner:actor,coinType:asset,limit})=>{
+          if(actor!==owner||asset!==type||limit!==20)return {objects:[],hasNextPage:false};
+          return {objects:[{objectId:coinId,type:coinObjectType(type),owner:{$kind:'AddressOwner',AddressOwner:owner},
+            version:'7',digest:toBase58(new Uint8Array(32).fill(7)),balance:'713'}],hasNextPage:false};
+        },
         getObject:async({objectId})=>{
           if(objectId!==coinId)throw Error('Unknown coin');
           return {object:{type:coinObjectType(type),owner:{$kind:'AddressOwner',AddressOwner:owner},
@@ -121,8 +126,10 @@ const assert=require('node:assert/strict');
     // Native type, exact owned coin and raw amount are displayed in the
     // consent UI. The fixture has no real node and never submits.
     await p.getByLabel('Non-SUI coin type (optional)').fill(fixture.type);
-    await p.getByLabel('Whole owned coin ID (required for non-SUI)').fill(fixture.coinId);
-    await p.getByLabel('Amount in base units',{exact:true}).fill('713');
+    await p.getByRole('button',{name:'Find owned coins of this type'}).click();
+    await p.getByRole('button',{name:'Use 713 base units · '+fixture.coinId,exact:true}).click();
+    assert.equal(await p.getByLabel('Whole owned coin ID (required for non-SUI)').inputValue(),fixture.coinId);
+    assert.equal(await p.getByLabel('Amount in base units',{exact:true}).inputValue(),'713');
     await start.click();await proof.click();await p.getByText('Owner: verified · Guardians: 0/2 · Active').waitFor();
     await p.getByRole('button',{name:'Guardian one · '+fixture.g1,exact:true}).click();
     await proof.click();await p.getByText('Owner: verified · Guardians: 1/2 · Active').waitFor();

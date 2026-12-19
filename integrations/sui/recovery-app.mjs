@@ -1,3 +1,4 @@
+import {listOwnedAssetCoins} from './owned-coins.mjs';
 import {parseLocalDelay} from './delay.mjs';
 import {getWallets,SUI_LOCALNET_CHAIN as chain,SuiSignTransaction,SuiSignPersonalMessage} from '@mysten/wallet-standard';
 import {createLocalSuiEnrollment} from './sui-enrollment-session.mjs';
@@ -33,6 +34,7 @@ export async function mountRecoveryApp(host,{client,packageId,chainIdentifier,re
     <label><span id="amount-unit">Amount in MIST</span><input name="amount" required pattern="[0-9]+"></label>
     <label>Non-SUI coin type (optional)<input name="coinType" spellcheck="false" placeholder="0x…::module::COIN"></label>
     <label>Whole owned coin ID (required for non-SUI)<input name="coinId" spellcheck="false"></label>
+    <button type="button" id="find-coins">Find owned coins of this type</button><output id="coin-status" role="status"></output><div id="coin-choices"></div>
     <label>Fixed rescue address<input name="destination" required></label>
     <label>Guardian addresses, one per line<textarea name="guardians" required></textarea></label>
     <label>Required approvals<input name="threshold" required pattern="[0-9]+"></label>
@@ -54,7 +56,8 @@ export async function mountRecoveryApp(host,{client,packageId,chainIdentifier,re
   let selected,session,externalOwner,externalProof,disposeProof,disposeWorkflow,disposed=false,revision=0;
   const exchange=mountEnrollmentExchange($('exchange'),{scope:{origin:location.origin,chainIdentifier,packageId},
     getSession:()=>session,getSelection:()=>connected()?selected:undefined,onVerified:()=>showProgress()});
-  let historicalRevision=0;
+  let historicalRevision=0,coinRevision=0;
+  const clearCoins=()=>{coinRevision++;$('coin-choices').replaceChildren();$('coin-status').textContent='';};
   $('historical-receipt').oninput=()=>{historicalRevision++;$('historical-result').replaceChildren();};
   $('historical-receipt').onsubmit=async e=>{
     e.preventDefault();if(!e.isTrusted||disposed)return;
@@ -70,7 +73,7 @@ export async function mountRecoveryApp(host,{client,packageId,chainIdentifier,re
   };
   const clearWorkflow=()=>{disposeWorkflow?.();disposeWorkflow=undefined;$('workflow-status').textContent='';};
   const clearProof=()=>{disposeProof?.();disposeProof=undefined;externalProof?.();externalProof=undefined;};
-  const clearSelection=()=>{revision++;clearWorkflow();clearProof();selected=undefined;exchange.reset();$('selected').textContent='No account selected.';$('disconnect').hidden=true;};
+  const clearSelection=()=>{revision++;clearCoins();clearWorkflow();clearProof();selected=undefined;exchange.reset();$('selected').textContent='No account selected.';$('disconnect').hidden=true;};
   function connected(){return selected&&currentWalletAccount(selected,SuiSignTransaction,'signTransaction');}
   function showProgress(){
     const p=session?.status();
@@ -128,8 +131,29 @@ export async function mountRecoveryApp(host,{client,packageId,chainIdentifier,re
       catch{if(!disposed&&current===revision)$('selected').textContent='Account cleared. Wallet disconnect was not confirmed.';}
     }
   };
-  $('reset').onclick=e=>{if(e.isTrusted)discard();};
-  $('policy').oninput=()=>{$('amount-unit').textContent=$('policy').elements.coinType.value.trim()?'Amount in base units':'Amount in MIST';if(session)discard();};
+  $('reset').onclick=e=>{if(e.isTrusted){clearCoins();discard();}};
+  $('policy').oninput=()=>{clearCoins();$('amount-unit').textContent=$('policy').elements.coinType.value.trim()?'Amount in base units':'Amount in MIST';if(session)discard();};
+  $('find-coins').onclick=async e=>{
+    if(!e.isTrusted||disposed||!connected())return;
+    clearCoins();
+    const current=coinRevision,owner=selected.identity.address,fields=$('policy').elements;
+    const type=fields.coinType.value.trim();
+    const active=()=>!disposed&&current===coinRevision&&connected()&&selected.identity.address===owner;
+    $('coin-status').textContent='Reading owned coins on this local ledger…';
+    try{
+      const {coins,more}=await listOwnedAssetCoins(client,{chainIdentifier,owner,type});
+      if(!active())return;
+      $('coin-status').textContent=coins.length
+        ?'Choose one whole coin. Amounts are raw base units.'+(more?' First page only; enter an exact coin ID for other coins.':'')
+        :'No nonzero matching coins on this page.'+(more?' Enter an exact coin ID for other coins.':'');
+      for(const c of coins)button($('coin-choices'),'Use '+c.amount+' base units · '+c.id,()=>{
+        if(!active())return;
+        // A selection changes the signed scope. Never carry old proofs forward.
+        clearCoins();discard();fields.coinType.value=c.type;fields.coinId.value=c.id;fields.amount.value=c.amount;
+        $('amount-unit').textContent='Amount in base units';
+      });
+    }catch{if(active())$('coin-status').textContent='Could not confirm owned coins. Check the selected wallet, type and ledger.';}
+  };
   $('policy').onsubmit=e=>{
     e.preventDefault();if(!e.isTrusted)return;
     const external=e.submitter?.id==='external-enroll-start';
@@ -137,7 +161,7 @@ export async function mountRecoveryApp(host,{client,packageId,chainIdentifier,re
     const f=new FormData(e.currentTarget);
     const actor=external?String(f.get('externalOwner')).trim():selected.identity.address;
     if(external){if(!/^0x[a-f0-9]{64}$/.test(actor)||/^0x0+$/.test(actor)){$('progress').textContent='Enter an external owner address.';return;}}
-    discard();
+    clearCoins();discard();
     if(external){clearSelection();externalOwner=actor;}
     try{
       const threshold=Number(f.get('threshold'));

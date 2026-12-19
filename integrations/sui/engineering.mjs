@@ -41,7 +41,7 @@ function check() {
     return decide('verify-enrollment-ui-and-wallet-provider',true,'Non-SUI native receipt confirms whole-coin enrollment, recovery, cancellation, heartbeat and replay invariants');
   }
   if (process.argv[2] === '--browser-ledger') {
-    const result=run(process.execPath,['browser-ledger-check.cjs',process.argv[3]],200000);
+    const result=run(process.execPath,['browser-ledger-check.cjs',process.argv[3]],260000);
     console.log(result.stdout);
     if(result.stderr||result.error)console.error(result.stderr||result.error);
     const receipt=result.stdout?.split('\n').find(line=>line.startsWith('OMEGAVAULT_BROWSER_LEDGER '));
@@ -75,7 +75,17 @@ function check() {
       new Set(owsLabels.map(label=>proof.owsReceipts[label])).size!==owsLabels.length||
       owsLabels.some(label=>[...Object.values(proof.receipts),...Object.values(proof.cliReceipts)].includes(proof.owsReceipts[label])))
       return decide('repair-ows-browser-ledger',false,'Missing independent OWS signing and recovery evidence');
-    return decide('verify-independent-wallet-standard-provider',true,'Independent Open Wallet Standard native signer with browser-enrolled key proofs, official CLI, installed disposable Wallet Standard extension, and native policy recovery confirmed; independent Wallet Standard browser extension remains unverified');
+    const typed=proof.typedBrowser,typedLabels=['typedEnroll','typedPrior','typedHeartbeat','typedApprove1','typedApprove2','typedRecover','typedEnrollCancel','typedCancel'];
+    const typedDigests=typedLabels.map(k=>typed?.receipts?.[k]);
+    if(!typed||typed.receivedBaseUnits!=='713'||typed.cancelledBaseUnits!=='911'||typed.wholeCoinDiscovery!==true||typed.heartbeatReset!==true||typed.historicalAfterReload!==true||
+      typed.recovered?.coinType!==typed.assetType||typed.cancelled?.coinType!==typed.assetType||
+      typed.recovered?.enrolledBaseUnits!=='713'||typed.cancelled?.enrolledBaseUnits!=='911'||
+      typed.recovered?.recipient===typed.cancelled?.recipient||typed.recovered?.vault===typed.cancelled?.vault||typed.recovered?.coin===typed.cancelled?.coin||
+      typed.recovered?.digest!==typed.receipts?.typedRecover||typed.cancelled?.digest!==typed.receipts?.typedCancel||
+      ![typed.mintDigest,typed.fundingDigest,...typedDigests].every(d=>typeof d==='string'&&d.length>30)||
+      new Set([typed.mintDigest,typed.fundingDigest,...typedDigests,...Object.values(proof.receipts),...Object.values(proof.cliReceipts),...Object.values(proof.owsReceipts)]).size!==typedDigests.length+2+labels.length+cliLabels.length+owsLabels.length)
+      return decide('repair-typed-browser-ledger',false,'Missing typed browser whole-coin discovery, closure or recovery evidence');
+    return decide('verify-independent-wallet-standard-provider',true,'Typed whole-coin browser recovery and cancellation, independent Open Wallet Standard native signer with browser-enrolled key proofs, official CLI, installed disposable Wallet Standard extension, and native policy recovery confirmed; independent Wallet Standard browser extension remains unverified');
   }
   if (process.argv[2] === '--browser') {
     const result=run(process.execPath,['recovery-app-check.cjs'],120000);

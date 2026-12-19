@@ -95,9 +95,15 @@ const {setTimeout:sleep}=require('node:timers/promises');
       await panel.locator('[name=kind]').selectOption(kind);
       await panel.getByLabel('Vault ID').fill(vault);
     };
-    async function enroll(label,value,unit){
+    async function enroll(label,value,unit,asset){
       await select('Owner wallet',owner);
-      await p.getByLabel('Amount in MIST',{exact:true}).fill('1000000');
+      if(asset){
+        await p.locator('#policy').getByLabel('Non-SUI coin type (optional)').fill(asset.type);
+        await p.getByRole('button',{name:'Find owned coins of this type'}).click();
+        await p.getByRole('button',{name:'Use '+asset.amount+' base units · '+asset.id,exact:true}).click();
+        assert.equal(await p.locator('#policy').getByLabel('Whole owned coin ID (required for non-SUI)').inputValue(),asset.id);
+        assert.equal(await p.locator('#policy').getByLabel('Amount in base units',{exact:true}).inputValue(),asset.amount);
+      }else await p.getByLabel('Amount in MIST',{exact:true}).fill('1000000');
       await p.getByLabel('Fixed rescue address').fill(destination);
       await p.getByLabel('Guardian addresses, one per line').fill(g1+'\n'+g2+'\n'+g3);
       await p.getByLabel('Required approvals').fill('2');
@@ -153,7 +159,8 @@ const {setTimeout:sleep}=require('node:timers/promises');
       const state=await readVault(client,packageId,id);
       assert.equal(state.owner,owner);assert.equal(state.destination,destination);
       assert.deepEqual([...state.guardians].sort(),[g1,g2,g3].sort());
-      assert.equal(state.threshold,'2');assert.equal(state.funds.balance,'1000000');
+      assert.equal(state.threshold,'2');assert.equal(state.funds.balance,asset?.amount??'1000000');
+      if(asset){assert.equal(state.coinType,asset.type);assert.equal(state.funds.id,asset.id);}
       assert.equal(state.delay_ms,unit==='days'?'86400000':'5000');
       return id;
     }
@@ -381,9 +388,75 @@ const {setTimeout:sleep}=require('node:timers/promises');
     }finally{cli.dispose();}
     }
     const cli=await externalCase(disposableCliSigner),ows=await externalCase(disposableOwsSigner,true);
+    // Separate test-only mint, then actual discovered whole-coin browser enrollment.
+    // The fixture publisher cannot sign any policy transaction for the extension account.
+    const {immutablePublication}=await import('./immutable-deployment.mjs');
+    const {Transaction}=await import('@mysten/sui/transactions');
+    const {coinType}=await import('./coin-type.mjs');
+    const {prepareLocalReview}=await import('./wallet-review.mjs');
+    const {localSubmission}=await import('./local-submission.mjs');
+    const {fromBase64}=await import('@mysten/sui/utils');
+    const fixtureKey=new Ed25519Keypair(),fixtureOwner=fixtureKey.toSuiAddress();
+    await requestSuiFromFaucetV2({host:getFaucetHost('localnet'),recipient:fixtureOwner});
+    for(let i=0;i<45&&await balance(fixtureOwner)<2000000000n;i++)await sleep(500);
+    assert(await balance(fixtureOwner)>=2000000000n);
+    async function fixtureSend(tx){
+      tx.setSender(fixtureOwner);
+      const request=await prepareLocalReview({client,transaction:tx,account:fixtureOwner,chainIdentifier});
+      const payload=await request.accept(await fixtureKey.signTransaction(fromBase64(request.bytes)));
+      await localSubmission({client,request,payload}).submit();
+      return {digest:request.digest,changes:await confirmed(request.digest)};
+    }
+    const mint=await fixtureSend(immutablePublication(readFileSync(process.env.OMEGA_ASSET_MODULE??'/tmp/test-asset/build/omega_test_asset/bytecode_modules/omega_test_asset.mv')).transaction);
+    const assetPackage=mint.changes.find(o=>o.outputState==='PackageWrite').objectId;
+    const assetType=coinType(assetPackage+'::omega_test_asset::OMEGA_TEST_ASSET');
+    const coins=(await client.listCoins({owner:fixtureOwner,coinType:assetType})).objects;
+    assert.deepEqual(coins.map(c=>String(c.balance)).sort(),['713','911']);
+    const transfer=new Transaction();transfer.transferObjects(coins.map(c=>transfer.object(c.objectId)),owner);
+    const funded=await fixtureSend(transfer);
+    assert.equal((await client.listCoins({owner,coinType:assetType})).objects.length,2);
+    const asset=(amount)=>({type:assetType,amount,id:coins.find(c=>String(c.balance)===amount).objectId});
+    const typedRecovery=await enroll('typedEnroll','5','seconds',asset('713'));
+    const typedInitial=await readVault(client,packageId,typedRecovery);
+    await sleep(5500);
+    await select('Guardian one',g1);await existing('approve',typedRecovery);await reviewAndSend('typedPrior');
+    await select('Owner wallet',owner);await existing('heartbeat',typedRecovery);await reviewAndSend('typedHeartbeat');
+    const typedReset=await readVault(client,packageId,typedRecovery);
+    assert.equal(typedReset.round,'1');assert.deepEqual(typedReset.approvals,[]);
+    assert(BigInt(typedReset.eligible_ms)>BigInt(typedInitial.eligible_ms));
+    await sleep(5500);
+    await select('Guardian one',g1);await existing('approve',typedRecovery);await reviewAndSend('typedApprove1');
+    await select('Guardian two',g2);await existing('approve',typedRecovery);await reviewAndSend('typedApprove2');
+    await existing('recover',typedRecovery);
+    await statusSnapshot(['Inactivity met','Approvals 2/2 required (3 enrolled)','713 base units of '+assetType]);
+    await reviewAndSend('typedRecover');
+    await p.getByText('Recovery confirmed',{exact:true}).waitFor();
+    const typedRecovered=await readHistoricalClosure(client,chainIdentifier,packageId,typedRecovery,receipts.typedRecover);
+    assert.equal(typedRecovered.coin,asset('713').id);assert.equal(typedRecovered.enrolledBaseUnits,'713');
+    assert.equal(typedRecovered.coinType,assetType);assert.equal(typedRecovered.recipient,destination);
+    const typedCancel=await enroll('typedEnrollCancel','1','days',asset('911'));
+    await existing('cancel',typedCancel);await reviewAndSend('typedCancel');
+    const typedCancelled=await readHistoricalClosure(client,chainIdentifier,packageId,typedCancel,receipts.typedCancel);
+    assert.equal(typedCancelled.coin,asset('911').id);assert.equal(typedCancelled.coinType,assetType);
+    assert.equal(typedCancelled.enrolledBaseUnits,'911');assert.equal(typedCancelled.recipient,owner);
+    const destCoins=(await client.listCoins({owner:destination,coinType:assetType})).objects;
+    assert.deepEqual(destCoins.map(c=>[c.objectId,String(c.balance)]),[[asset('713').id,'713']]);
+    const ownerCoins=(await client.listCoins({owner,coinType:assetType})).objects;
+    assert.deepEqual(ownerCoins.map(c=>[c.objectId,String(c.balance)]),[[asset('911').id,'911']]);
+    await p.reload();await p.getByText('No account selected.',{exact:true}).waitFor();
+    const beforeTypedLookup=executed();
+    await lookup(typedRecovery,receipts.typedRecover,'Recovery confirmed');
+    assert((await p.locator('#historical-result').textContent()).includes(assetType));
+    assert((await p.locator('#historical-result').textContent()).includes('713'));
+    await lookup(typedCancel,receipts.typedCancel,'Cancellation confirmed');
+    assert((await p.locator('#historical-result').textContent()).includes('911'));
+    assert.equal(executed(),beforeTypedLookup);
+    const typedBrowser={assetType,mintDigest:mint.digest,fundingDigest:funded.digest,receivedBaseUnits:'713',cancelledBaseUnits:'911',
+      recovered:typedRecovered,cancelled:typedCancelled,heartbeatReset:true,wholeCoinDiscovery:true,historicalAfterReload:true,
+      receipts:Object.fromEntries(Object.entries(receipts).filter(([label])=>label.startsWith('typed')))};
     await p.close();
     console.log('OMEGAVAULT_BROWSER_LEDGER '+JSON.stringify({sha:process.env.GITHUB_SHA,chainIdentifier,packageId,immutableDeployment:true,publishDigest,moduleSha256,
-      enrolled,recovery,heartbeatReset:true,recoveryEnrolledByBrowser:true,recreatedWalletAccountRecords:true,independentGuardianProofExchange:true,exchangeTamperRejected:true,exchangeReplayRejected:true,receivedMist:'1000000',readOnlyStatus:true,historicalReceiptAfterReload:true,historicalWrongVaultRejected:true,historicalNonClosureRejected:true,historicalVaultVersion:historic.vaultVersion,historicalCoinVersion:historic.coinVersion,guardianCount:3,threshold:2,nonApprovingGuardian:g3,receipts,provider:'installed-disposable-wallet-standard-extension',extensionConsent:true,declinedProof:true,declinedTransaction:true,disconnectInvalidatedSignature:true,standaloneHost:true,crossOriginDenied:true,rpcCalls:rpcCalls.length,cliReceipts:cli.cliReceipts,cliWrongSignerRejected:cli.cliWrongSignerRejected,cliEditedReviewInvalidated:cli.cliEditedReviewInvalidated,cliReceivedMist:cli.receivedMist,
-      owsProvider:'open-wallet-standard-1.4.5',owsReceipts:ows.cliReceipts,owsWrongSignerRejected:ows.cliWrongSignerRejected,owsEditedReviewInvalidated:ows.cliEditedReviewInvalidated,owsReceivedMist:ows.receivedMist,owsEnrollmentProofs:ows.enrollmentProofs,owsHeartbeatReset:true}));
+      enrolled,recovery,heartbeatReset:true,recoveryEnrolledByBrowser:true,recreatedWalletAccountRecords:true,independentGuardianProofExchange:true,exchangeTamperRejected:true,exchangeReplayRejected:true,receivedMist:'1000000',readOnlyStatus:true,historicalReceiptAfterReload:true,historicalWrongVaultRejected:true,historicalNonClosureRejected:true,historicalVaultVersion:historic.vaultVersion,historicalCoinVersion:historic.coinVersion,guardianCount:3,threshold:2,nonApprovingGuardian:g3,receipts:Object.fromEntries(Object.entries(receipts).filter(([label])=>!label.startsWith('typed'))),provider:'installed-disposable-wallet-standard-extension',extensionConsent:true,declinedProof:true,declinedTransaction:true,disconnectInvalidatedSignature:true,standaloneHost:true,crossOriginDenied:true,rpcCalls:rpcCalls.length,cliReceipts:cli.cliReceipts,cliWrongSignerRejected:cli.cliWrongSignerRejected,cliEditedReviewInvalidated:cli.cliEditedReviewInvalidated,cliReceivedMist:cli.receivedMist,
+      owsProvider:'open-wallet-standard-1.4.5',owsReceipts:ows.cliReceipts,owsWrongSignerRejected:ows.cliWrongSignerRejected,owsEditedReviewInvalidated:ows.cliEditedReviewInvalidated,owsReceivedMist:ows.receivedMist,owsEnrollmentProofs:ows.enrollmentProofs,owsHeartbeatReset:true,typedBrowser}));
   }finally{await browser?.close();extension?.dispose();await host.close()}
 })().catch(error=>{console.error(error.stack);process.exitCode=1});
