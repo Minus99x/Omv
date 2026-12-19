@@ -1,0 +1,10 @@
+bsc-geth-1.8.3: OK
+Geth
+Version: 1.8.3
+Git Commit: 51bc0a1158d93e30c02113d188dab676c4dd1c7f
+Git Commit Date: 20261217
+Architecture: amd64
+Go Version: go1.25.14
+Operating System: linux
+GOPATH=
+GOROOT=

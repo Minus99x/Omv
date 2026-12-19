@@ -2,7 +2,7 @@
   "schema": "omegavault.coverage-matrix.v1",
   "asOf": "2026-12-19",
   "controllingDirective": "a657a092e448e7ef80485025c5c304888e2647e3",
-  "cumulativeParent": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
+  "cumulativeParent": "8a1049b270e59fc1001eacdde9dbdf4096eb485e",
   "phase": "A",
   "gate": "No Phase B or C until every non-frozen row is Phase A COMPLETE; COMPLETE refers only to verified native infrastructure boundaries on stated disposable environment. No claim of production readiness or novel recovery completion.",
   "inventorySources": [
@@ -54,7 +54,7 @@
           "scope": "Documented prior achievement only; not newly verified or Safe proof"
         }
       ],
-      "evidenceCommit": "SELF",
+      "evidenceCommit": "8a1049b270e59fc1001eacdde9dbdf4096eb485e",
       "blockers": [],
       "nextMissingOperation": "Phase B gated by entire inventory; no further Phase A retesting"
     },
@@ -179,20 +179,34 @@
           "license": "MIT",
           "integrity": "sha512-Ly6SlsVJ3mj+b18W3R8gNufB7dTICT105fJhodGAGgyC2oqnBAhqSiNDJ8V8DLY05cCz81GLI0CU5vNYA1EC/w==",
           "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "Official BSC geth linux amd64 native node",
+          "version": "1.8.3-51bc0a1158d93e30c02113d188dab676c4dd1c7f",
+          "license": "GPL-3.0 / LGPL-3.0",
+          "sha256": "d00197e25c924fe4f5a472e36b4e903d98c9fc427624f248de66c683abbd6195",
+          "source": "https://github.com/bnb-chain/bsc/releases/tag/v1.8.3"
         }
       ],
       "integrationPaths": [
         "integrations/multichain/enrollment.mjs",
         "integrations/multichain/safe.mjs"
       ],
-      "nativeRuntime": "BSC geth fork required; not integrated",
-      "evidence": [],
-      "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
-      "blockers": [
-        "Official v1.5.7 binary lacked release asset digest; not executed; exact artifact provenance required.",
-        "Shared EVM SDKs are not evidence of this network's functionality"
+      "nativeRuntime": "Official BSC native node artifact acquired, verified SHA256, version execution confirmed; BSC-specific local ledger not integrated",
+      "evidence": [
+        {
+          "path": "integrations/multichain/native-evm/bsc-acquisition-20261219.log",
+          "sha256": "f3653ed76798e9500bdf11ee0a4c18b552083b58758fed4312df4a0df6c6be73",
+          "scope": "Verified complete node executable version only",
+          "positive": "Exact official SHA256 matched; binary reports BSC release 1.8.3",
+          "negative": "No native transaction attempted"
+        }
       ],
-      "nextMissingOperation": "Acquire verified complete chain-specific toolchain and build disposable account + native transfer path"
+      "evidenceCommit": "SELF",
+      "blockers": [
+        "Older v1.5.7 release lacked digest; resolved artifact acquisition with v1.8.3. Native Parlia genesis and isolated validator configuration missing; dev Ethereum-like consensus is not BSC-specific evidence."
+      ],
+      "nextMissingOperation": "Acquire official native BSC development genesis/system contracts and run disposable Parlia node; verify native BSC signing and transfer"
     },
     {
       "network": "Arbitrum",
@@ -327,7 +341,7 @@
       "network": "Avalanche C-Chain",
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
-      "phaseA": "INCOMPLETE",
+      "phaseA": "COMPLETE",
       "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
@@ -339,32 +353,38 @@
           "lock": "integrations/multichain/package-lock.json"
         },
         {
-          "name": "@safe-global/protocol-kit",
-          "version": "8.0.13",
-          "license": "MIT",
-          "integrity": "sha512-SHJKAoext/DwTJPUxY3ihIgeCl7WKNJ+pWaCb2EKrRnrjgvQTy63/CHwzZzBmyENJdTP66dG0kI2+62Kl21oog==",
-          "lock": "integrations/multichain/package-lock.json"
+          "name": "AvalancheGo complete Linux amd64",
+          "version": "1.15.4-bcbf7be7a1f63cae85954a6e8ede1c52b2a8dfbb",
+          "license": "BSD-3-Clause",
+          "sha256": "b67bc99020a6de331b3d715f811e8b98685d619eefa05f1d3e27928841cc9dc6",
+          "source": "https://github.com/ava-labs/avalanchego/releases/tag/v1.15.4"
         },
         {
-          "name": "@openzeppelin/contracts",
-          "version": "5.6.1",
-          "license": "MIT",
-          "integrity": "sha512-Ly6SlsVJ3mj+b18W3R8gNufB7dTICT105fJhodGAGgyC2oqnBAhqSiNDJ8V8DLY05cCz81GLI0CU5vNYA1EC/w==",
-          "lock": "integrations/multichain/package-lock.json"
+          "name": "Official local genesis fixture source",
+          "version": "v1.15.4",
+          "license": "BSD-3-Clause",
+          "sha256": "a5555e32462952e1e3efd1bdc48ec8beb3ca78dbd7cc577f6c01c43b36e38dea",
+          "source": "https://raw.githubusercontent.com/ava-labs/avalanchego/v1.15.4/genesis/genesis_local.go"
         }
       ],
       "integrationPaths": [
-        "integrations/multichain/enrollment.mjs",
-        "integrations/multichain/safe.mjs"
+        "integrations/multichain/native-evm/avalanche-transfer.mjs",
+        "integrations/multichain/native-evm/run-avalanche-local.sh",
+        "integrations/multichain/native-evm/AVALANCHE.md"
       ],
-      "nativeRuntime": "AvalancheGo + Coreth required; not integrated",
-      "evidence": [],
-      "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
-      "blockers": [
-        "No verified native C-Chain execution.",
-        "Shared EVM SDKs are not evidence of this network's functionality"
+      "nativeRuntime": "Actual AvalancheGo native C-Chain local primary network 12345 / chain ID 43112; single-node reduced test parameters; not production finality",
+      "evidence": [
+        {
+          "path": "integrations/multichain/native-evm/avalanche-evidence-20261219.log",
+          "sha256": "0c2db27e15b800d2e062d454270afd8449e8608fb82917eaa795bbb3f89fe78b",
+          "positive": "Native account proof, signed and mined 1 AVAX, independent receipt and balance",
+          "negative": "Wrong key and changed challenge, native wrong chain, unfunded signer and replay rejected",
+          "scope": "Native Avalanche C-Chain local network"
+        }
       ],
-      "nextMissingOperation": "Acquire verified complete chain-specific toolchain and build disposable account + native transfer path"
+      "evidenceCommit": "SELF",
+      "blockers": [],
+      "nextMissingOperation": "Phase B gated; no new policy work"
     },
     {
       "network": "Bitcoin",
@@ -465,7 +485,7 @@
           "sha256": "46f8d00c3724f36cb0fae8c2777c72c66243667c90fc4ba8e7c4bb7f9e6f64fd"
         }
       ],
-      "evidenceCommit": "SELF",
+      "evidenceCommit": "8a1049b270e59fc1001eacdde9dbdf4096eb485e",
       "blockers": [],
       "nextMissingOperation": "Phase B gated; no novel recovery work"
     },
@@ -500,7 +520,7 @@
           "sha256": "98481663818a495a43f0305ab4cd43e7d406b07522a83c72f031a51e19421b9f"
         }
       ],
-      "evidenceCommit": "SELF",
+      "evidenceCommit": "8a1049b270e59fc1001eacdde9dbdf4096eb485e",
       "blockers": [],
       "nextMissingOperation": "Phase B gated; no novel recovery work"
     },
@@ -535,7 +555,7 @@
           "sha256": "5b166074449c900fc7d381f78810d506bcb1c089601448112ffc468d0146845e"
         }
       ],
-      "evidenceCommit": "SELF",
+      "evidenceCommit": "8a1049b270e59fc1001eacdde9dbdf4096eb485e",
       "blockers": [],
       "nextMissingOperation": "Phase B gated; no novel recovery work"
     },
@@ -761,7 +781,7 @@
         {
           "name": "Cardano node + CLI",
           "version": "11.2.4 / 11.7.0.0",
-          "license": "See official upstream notices",
+          "license": "Apache-2.0 (exact source tag LICENSE SHA256 0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594)",
           "sha256": "fb69ec27ecf7ccaa9b44cdc0d4b3cc1e1a97898947b649a451faa9cd48ed5540",
           "source": "https://github.com/IntersectMBO/cardano-node/releases/tag/11.2.4"
         }
@@ -782,7 +802,8 @@
       ],
       "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
       "blockers": [
-        "cardano-testnet and manual loopback start previously failed Network.Socket.socket: permission denied; no native full node receipt"
+        "cardano-testnet and manual loopback start previously failed Network.Socket.socket: permission denied; no native full node receipt",
+        "Dec 19 exact SHA256-verified official archive re-acquired, explicit CARDANO_CLI/CARDANO_NODE resolved missing plan.json; cardano-testnet start still failed Network.Socket.socket: permission denied (Operation not permitted) at Testnet/Ping.hs:70:26. Same previously recorded native socket restriction; no new ledger evidence."
       ],
       "nextMissingOperation": "Retry verified Cardano runtime in environment with permitted loopback sockets; submit ordinary ADA transaction"
     },
