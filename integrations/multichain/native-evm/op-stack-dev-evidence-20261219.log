@@ -1,0 +1,19 @@
+Official full release packages (actual verified archive digests):
+6b9406675cd686d2329370a1b6f76e0d9f54a56248480ad3b55dd54c91570fa0  op-deployer.tar.gz
+0607b2a7f1544bfe6220b8eea975a341538ba3873abe6b1c566118ca30638bcc  op-deployer-090.tar.gz
+v0.10.1 custom genesis failure:
+Application failed: error in pipeline stage apply: sp1Verifier must be specified for genesis deployments
+Optimism official generated L2 genesis and rollup configuration:
+765e05c040f67324b393630530a5c7a1485491ec04aed79341cfc09b2d2ec150  l2-genesis.json
+fc444f6c21a5c6c51eee5d3154a3aa0fd9d8934ecbf362eaa45a75add89a1895  rollup.json
+node integrations/multichain/native-evm/op-stack-el-transfer.mjs optimism VERIFIED_BINARY GENERATED_GENESIS NEW_PRIVATE_DIR VERIFIED_LOADER VERIFIED_LIBDIR (exit 0)
+OMEGAVAULT_OP_EL {"kind":"optimism","chainId":"19881","genesisHash":"0x6ff20430cf7d085ff582be17bc945d9b5e9dc0f5443d47e854b5806bfa18d9d5","transactionHash":"0x2b3974a8f283da427be97e1cc1faffa67bffe37e46d562bfbe3401c5f06990c8","blockHash":"0xe68914a7581e42ef820046c21b98a54f608538728ba87117c5c860aaf415aadb","blockNumber":"0x2","recipientWei":"100000000000000000","nativeL1BlockPredeploy":true,"ownerProof":true,"wrongChainRejected":"invalid chain ID","wrongSignerRejected":"insufficient funds for gas * price + value: have 0 want 100199400000000000","replayRejected":"nonce too low: next nonce 1, tx nonce 0","peerCount":0,"pairedL1Consensus":false}
+Base official generated L2 genesis and rollup configuration:
+99d8c0f4a1aa67ba130ef26b0d53230dbf41a2712749c4ca57aff31389f6360e  l2-genesis.json
+b66701eeb354f08f810bf4b70cfe799caee0521c1bc2cb21a6fa30388ee6c86e  rollup.json
+node integrations/multichain/native-evm/op-stack-el-transfer.mjs base VERIFIED_BINARY GENERATED_GENESIS NEW_PRIVATE_DIR (exit 1)
+Error: timeout: null
+2026-12-20T04:29:38.483579Z  INFO Status connected_peers=0 latest_block=0
+Paired L1 generation:
+t=2026-12-20T04:30:27+0000 lvl=crit msg="Application failed" message="cannot create L1 developer genesis: expected non-nil 0 L1 cancun time offset, but got <nil>"
+t=2026-12-20T04:30:28+0000 lvl=crit msg="Application failed" message="cannot create L1 developer genesis: expected non-nil 0 L1 cancun time offset, but got <nil>"

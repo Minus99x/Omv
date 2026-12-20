@@ -2,7 +2,7 @@
   "schema": "omegavault.coverage-matrix.v1",
   "asOf": "2026-12-19",
   "controllingDirective": "a657a092e448e7ef80485025c5c304888e2647e3",
-  "cumulativeParent": "9c29e542390bc90d3a9d8f52ede5d121cebf93a7",
+  "cumulativeParent": "4405844130b4e5b4029927c78638249b4b945694",
   "phase": "A",
   "gate": "No Phase B or C until every non-frozen row is Phase A COMPLETE; COMPLETE refers only to verified native infrastructure boundaries on stated disposable environment. No claim of production readiness or novel recovery completion.",
   "inventorySources": [
@@ -17,7 +17,7 @@
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -63,7 +63,7 @@
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -139,7 +139,7 @@
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "INCOMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -209,7 +209,7 @@
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -295,7 +295,7 @@
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "INCOMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -354,7 +354,7 @@
           "blockHash": "0xc343c40c2df5255d8d5c71941b2625281100660acf4d4d9d291108f578dd8117"
         }
       ],
-      "evidenceCommit": "SELF",
+      "evidenceCommit": "4405844130b4e5b4029927c78638249b4b945694",
       "blockers": [
         "Paired native L1/L2 rollup and L1-settled confirmation not verified; BUSL-1.1 nonproduction acquisition only."
       ],
@@ -365,7 +365,7 @@
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "INCOMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -420,6 +420,20 @@
           "integrity": "sha256:2326e596460727013baf4739b600a915047a90381849a31072602b124e9887fc",
           "license": "GPL-3.0-or-later WITH GCC-exception-3.1",
           "source": "integrations/multichain/runtime-acquisition/rollups/README.md"
+        },
+        {
+          "name": "official full op-deployer linux amd64 archive",
+          "version": "0.10.1",
+          "license": "MIT",
+          "sha256": "6b9406675cd686d2329370a1b6f76e0d9f54a56248480ad3b55dd54c91570fa0",
+          "source": "https://github.com/ethereum-optimism/optimism/releases/tag/op-deployer%2Fv0.10.1"
+        },
+        {
+          "name": "official full op-deployer linux amd64 archive",
+          "version": "0.9.0",
+          "license": "MIT",
+          "sha256": "0607b2a7f1544bfe6220b8eea975a341538ba3873abe6b1c566118ca30638bcc",
+          "source": "https://github.com/ethereum-optimism/optimism/releases/tag/op-deployer%2Fv0.9.0"
         }
       ],
       "integrationPaths": [
@@ -427,9 +441,11 @@
         "integrations/multichain/safe.mjs",
         "integrations/multichain/runtime-acquisition/rollups/acquire.sh",
         "integrations/multichain/runtime-acquisition/rollups/verify-image.py",
-        "integrations/multichain/runtime-acquisition/rollups/prepare-op-reth-runtime.sh"
+        "integrations/multichain/runtime-acquisition/rollups/prepare-op-reth-runtime.sh",
+        "integrations/multichain/native-evm/prepare-op-dev-genesis.sh",
+        "integrations/multichain/native-evm/op-stack-el-transfer.mjs"
       ],
-      "nativeRuntime": "Official OP node and OP Reth complete image acquired; OP Reth native version executes using exact image loader/library isolation",
+      "nativeRuntime": "Official OP Reth 2.12.0 native local dev execution with upstream generated genesis; paired L1 consensus pending",
       "evidence": [
         {
           "path": "integrations/multichain/runtime-acquisition/rollups/acquisition-evidence-20261219.log",
@@ -442,20 +458,26 @@
           "scope": "Exact image matching userspace loader and libraries",
           "positive": "All five extracted regular files checksum-verified; OP Reth 2.12.0 version executed successfully",
           "negative": "Prior host GLIBC blocker resolved; no ledger result yet"
+        },
+        {
+          "path": "integrations/multichain/native-evm/op-stack-dev-evidence-20261219.log",
+          "scope": "Native chain-specific local dev; no paired L1/settlement",
+          "positive": "Native OP Reth chain 19881, L1Block predeploy; 100000000000000000 wei delivered in receipt 0x2b3974a8f283da427be97e1cc1faffa67bffe37e46d562bfbe3401c5f06990c8; owner proof",
+          "negative": "Wrong chain, unfunded signer and nonce replay rejected; paired L1 consensus and settlement not verified"
         }
       ],
       "evidenceCommit": "SELF",
       "blockers": [
-        "Paired native L1/L2 rollup not initialized; no native transaction or settlement confirmation."
+        "Paired L1 genesis generation expects non-nil 0 L1 cancun time offset; paired consensus/derivation and settlement unverified."
       ],
-      "nextMissingOperation": "Initialize official OP Stack local genesis and paired L1/L2 execution, submit ordinary transfer"
+      "nextMissingOperation": "Reproduce exact official L1 genesis hash, initialize paired L1 and native rollup consensus; verify ordinary native transaction confirmation and settlement boundary"
     },
     {
       "network": "Base",
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "INCOMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -487,36 +509,57 @@
           "source": "https://github.com/base/node/releases/tag/v1.2.0",
           "repository": "ghcr.io/base/node-reth",
           "pin": "integrations/multichain/runtime-acquisition/rollups/pins.json"
+        },
+        {
+          "name": "official full op-deployer linux amd64 archive",
+          "version": "0.10.1",
+          "license": "MIT",
+          "sha256": "6b9406675cd686d2329370a1b6f76e0d9f54a56248480ad3b55dd54c91570fa0",
+          "source": "https://github.com/ethereum-optimism/optimism/releases/tag/op-deployer%2Fv0.10.1"
+        },
+        {
+          "name": "official full op-deployer linux amd64 archive",
+          "version": "0.9.0",
+          "license": "MIT",
+          "sha256": "0607b2a7f1544bfe6220b8eea975a341538ba3873abe6b1c566118ca30638bcc",
+          "source": "https://github.com/ethereum-optimism/optimism/releases/tag/op-deployer%2Fv0.9.0"
         }
       ],
       "integrationPaths": [
         "integrations/multichain/enrollment.mjs",
         "integrations/multichain/safe.mjs",
         "integrations/multichain/runtime-acquisition/rollups/acquire.sh",
-        "integrations/multichain/runtime-acquisition/rollups/verify-image.py"
+        "integrations/multichain/runtime-acquisition/rollups/verify-image.py",
+        "integrations/multichain/native-evm/prepare-op-dev-genesis.sh",
+        "integrations/multichain/native-evm/op-stack-el-transfer.mjs"
       ],
-      "nativeRuntime": "Official full Base node OCI image acquired and digest-verified; base-reth-node and base-consensus 1.2.0 version verified",
+      "nativeRuntime": "Base native 1.2.0 execution client starts from separate official generated local genesis; no block/receipt in dev mode",
       "evidence": [
         {
           "path": "integrations/multichain/runtime-acquisition/rollups/acquisition-evidence-20261219.log",
           "scope": "All OCI layers and manifest/config descriptor validation; native version probes only",
           "positive": "Official full Base node OCI image acquired and digest-verified; base-reth-node and base-consensus 1.2.0 version verified",
           "negative": "No Base-specific local ledger receipt or paired L1+L2 execution; basectl has no --version option"
+        },
+        {
+          "path": "integrations/multichain/native-evm/op-stack-dev-evidence-20261219.log",
+          "scope": "Native chain-specific local dev; no paired L1/settlement",
+          "positive": "Base-specific generated genesis, native local chain 19883 and L1Block predeploy recognized",
+          "negative": "Funding receipt timeout; native latest block 0, connected peers 0; no completed transfer or negative tx evidence"
         }
       ],
-      "evidenceCommit": "96e9f2700a5338e70c99e64a74f4bbc99e49c42b",
+      "evidenceCommit": "SELF",
       "blockers": [
-        "No Base-specific local ledger receipt or paired L1+L2 execution; basectl has no --version option",
-        "No native transaction confirmation or authorization rejection on this network; EVM family is not proof."
+        "Base native execution client accepted separate genesis, but initial funding receipt timed out with latest block 0; requires consensus pairing. Paired L1 genesis generation expects non-nil 0 L1 cancun time offset."
       ],
-      "nextMissingOperation": "Initialize Base-specific disposable local node and paired L1/L2 topology; verify native transfer"
+      "nextMissingOperation": "Reproduce exact official L1 genesis hash, initialize paired L1 and native rollup consensus; verify ordinary native transaction confirmation and settlement boundary"
     },
     {
       "network": "Avalanche C-Chain",
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -565,7 +608,7 @@
       "family": "bitcoin-utxo",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -633,7 +676,7 @@
       "family": "bitcoin-utxo",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -668,7 +711,7 @@
       "family": "bitcoin-utxo",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -703,7 +746,7 @@
       "family": "bitcoin-utxo",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -738,7 +781,7 @@
       "family": "xrpl",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -792,7 +835,7 @@
       "family": "solana",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -861,7 +904,7 @@
       "family": "stellar",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -952,7 +995,7 @@
       "family": "cardano",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "INCOMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1018,7 +1061,7 @@
       "family": "tron",
       "targetSource": "December 19 execution specification mandatory inventory",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1080,7 +1123,7 @@
       "family": "ton",
       "targetSource": "December 19 execution specification mandatory inventory",
       "phaseA": "INCOMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1185,7 +1228,7 @@
       "family": "aptos",
       "targetSource": "December 19 execution specification mandatory inventory (Aptos source a88a77331cd7405eab9f83da6bacc851a0e2314c)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1233,7 +1276,7 @@
       "family": "cosmos-sdk",
       "targetSource": "December 19 execution specification mandatory inventory (Cosmos source b5b4400d42339b3914ec76d5a2d536a298a56133)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1323,7 +1366,7 @@
       "family": "polkadot",
       "targetSource": "December 19 execution specification mandatory inventory",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
