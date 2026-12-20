@@ -2,8 +2,11 @@
   "schema": "omegavault.coverage-matrix.v1",
   "asOf": "2026-12-20",
   "controllingDirective": "a657a092e448e7ef80485025c5c304888e2647e3",
-  "cumulativeParent": "0e91477b8c1ccb3bc18b107b354c39b75e5620e1",
-  "phase": "B IN PROGRESS — Phase A complete for all non-frozen targets; Phase C gated",
+  "cumulativeParent": {
+    "github": "f86450d31eee374c5a123bde63e5fa4b3212f341",
+    "gitlab": "e4f3ed2f3ef57bd6023f5fdb74aec6afb63cba27"
+  },
+  "phase": "B IN PROGRESS \u2014 Phase A complete for all non-frozen targets; Phase C gated",
   "gate": "Phase A COMPLETE for all 21 active targets; Phase B requires native positive and negative canonical recovery execution on each active target. Phase C requires every non-frozen Phase B row COMPLETE. Sui FROZEN. No production readiness or legal novelty claim.",
   "inventorySources": [
     "December 19 execution specification mandatory inventory",
@@ -1016,7 +1019,7 @@
       "evidenceCommit": "8a1049b270e59fc1001eacdde9dbdf4096eb485e",
       "blockers": [],
       "nextMissingOperation": "Phase C gated by all active Phase B targets; release fee/dust handling and optional transport attribution gaps, independent security review.",
-      "phaseBEvidenceCommit": "SELF",
+      "phaseBEvidenceCommit": "f86450d31eee374c5a123bde63e5fa4b3212f341",
       "phaseBPaths": [
         "integrations/multichain/bch-policy/OmegaBchVault.cash",
         "integrations/multichain/bch-policy/ledger.mjs",
@@ -1708,7 +1711,7 @@
       "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
       "blockers": [],
       "nextMissingOperation": "Phase C gated by all active Phase B targets; preserve matching immutable module and native evidence.",
-      "phaseBEvidenceCommit": "SELF",
+      "phaseBEvidenceCommit": "f86450d31eee374c5a123bde63e5fa4b3212f341",
       "phaseBPaths": [
         "integrations/aptos/omega_policy/sources/vault.move",
         "integrations/aptos/omega_policy/local-policy.mjs",
@@ -1738,7 +1741,7 @@
       "family": "cosmos-sdk",
       "targetSource": "December 19 execution specification mandatory inventory (Cosmos source b5b4400d42339b3914ec76d5a2d536a298a56133)",
       "phaseA": "COMPLETE",
-      "phaseB": "INCOMPLETE",
+      "phaseB": "COMPLETE",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1821,7 +1824,51 @@
       ],
       "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
       "blockers": [],
-      "nextMissingOperation": "Reconcile existing native policy code/evidence and close missing canonical native positive/negative checks; retain unchanged proof."
+      "nextMissingOperation": "Phase C gated by every active Phase B row; preserve exact tested CosmWasm bytes and prior evidence.",
+      "phaseBEvidenceCommit": "SELF",
+      "phaseBPaths": [
+        "integrations/cosmos/omega-policy/src/lib.rs",
+        "integrations/cosmos/local-policy.mjs",
+        "integrations/cosmos/phase-b-gaps.mjs",
+        "integrations/cosmos/run-policy-disposable.sh"
+      ],
+      "phaseBPackages": [
+        {
+          "name": "cosmwasm-std",
+          "version": "2.3.7",
+          "license": "Apache-2.0",
+          "lock": "integrations/cosmos/omega-policy/Cargo.lock"
+        },
+        {
+          "name": "cw-storage-plus",
+          "version": "2.0.0",
+          "license": "Apache-2.0",
+          "lock": "integrations/cosmos/omega-policy/Cargo.lock"
+        },
+        {
+          "name": "serde",
+          "version": "1.0.228",
+          "license": "MIT OR Apache-2.0",
+          "lock": "integrations/cosmos/omega-policy/Cargo.lock"
+        }
+      ],
+      "phaseBEvidence": [
+        {
+          "path": "integrations/cosmos/omega-policy/gaia-ows-evidence-20261218.json",
+          "sha256": "bff498ba908ca62114968f074b8eafb5a899301c678e13940deda1b913af575e",
+          "scope": "Matching previous native Gaia 29.2.1 proof, exact Wasm 065023c3fef64afc2f0d73b6b1761cd13169c2e0a7f2916d8fabecd48e32a8e1",
+          "positive": "12 confirmed receipts including enrollment, heartbeat reset, fresh guardian approvals, 1000000 stake recovery and cancellation",
+          "negative": "9 native denials including inactivity, unauthorized heartbeat, duplicate, under-quorum, stale round, reset inactivity, closed replay, guardian cancel and canceled recovery; exact signed replay rejected"
+        },
+        {
+          "path": "integrations/cosmos/omega-policy/phase-b-gaps-evidence-20261220.json",
+          "sha256": "4c36c94c10f303489abd6f23434ef8b043764dfe38dcf0081c2134141fdc27e9",
+          "scope": "Actual fresh isolated Gaia 29.2.1, matched existing Wasm; independent block inclusion",
+          "positive": "8 successful receipts including three funding transactions, upload, enrollment, 2 quorum approvals, fixed 1000000 stake payout at height 29",
+          "negative": "3 mined denials: duplicate enrollment, outsider approval and outsider recovery after quorum. Malicious alternate destination field ignored, alternate balance unchanged, fixed destination enforced.",
+          "limitations": "Single explicit enrollment deposit of native stake, no migration admin; unsolicited transfers not included in recovery; explicit heartbeat; no other Cosmos chain claim."
+        }
+      ]
     },
     {
       "network": "Polkadot",

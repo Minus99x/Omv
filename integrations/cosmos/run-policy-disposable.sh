@@ -11,9 +11,10 @@ awk '$NF!="lo"{exit 1}' /proc/net/ipv6_route
 if [[ -d /sys/class/net ]];then [[ "$(ls /sys/class/net)" == lo ]];fi
 unset HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy
 export NO_PROXY=127.0.0.1,localhost
-if [[ $# != 2 ]]; then echo 'Usage: run-policy-disposable.sh /path/to/gaiad-v29.2.1-linux-amd64 /path/to/policy.wasm' >&2; exit 2; fi
+if [[ $# -lt 2 || $# -gt 3 ]]; then echo 'Usage: run-policy-disposable.sh /path/to/gaiad-v29.2.1-linux-amd64 /path/to/policy.wasm [phase-b-gaps]' >&2; exit 2; fi
 GAIAD=$(realpath "$1")
 WASM=$(realpath "$2")
+case "${3:-lifecycle}" in lifecycle) check=local-policy.mjs;; phase-b-gaps) check=phase-b-gaps.mjs;; *) exit 2;; esac
 echo "ba91427613508982fd1360b83f35192f68c9656669a5c1693ee5a540bba8a461  $GAIAD" | sha256sum -c
 temp=$(mktemp -d)
 GAIA_HOME=$temp/chain
@@ -40,7 +41,7 @@ for i in {1..45}; do
   sleep 1
 done
 [[ $ready == true ]] || { echo "Validator readiness timeout" >&2; exit 1; }
-python3 - "$temp/key.json" <<'PY' | node local-policy.mjs http://127.0.0.1:27757 ov-cosmos-policy-local-1 "$WASM"
+python3 - "$temp/key.json" <<'PY' | node "$check" http://127.0.0.1:27757 ov-cosmos-policy-local-1 "$WASM"
 import json,sys
 print(json.load(open(sys.argv[1]))['mnemonic'])
 PY

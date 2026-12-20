@@ -1,0 +1,94 @@
+{
+  "chainId": "ov-cosmos-policy-local-1",
+  "firstBlockId": "573DCDBFA3D552C2C4A13C46AE5BE7BF9B5E49E242B9E3CFF0ABE196EAA4D9E8",
+  "wasmSha256": "065023c3fef64afc2f0d73b6b1761cd13169c2e0a7f2916d8fabecd48e32a8e1",
+  "contract": "cosmos14hj2tavq8fpesdwxxcu44rty3hh90vhujrvcmstl4zr3txmfvw9s4hmalr",
+  "owner": "cosmos1nxuq4dgtnyqvt9zhzk926qlkg2w7c7fmj7crej",
+  "destination": "cosmos134c5fefrxggv3n8upg22dmg0fyaj5ate7904m0",
+  "outsider": "cosmos1y4rr84dx7glqp70gzpm3rdxzun2hgz3jm3e30r",
+  "received": "1000000",
+  "denom": "stake",
+  "alternateDestinationFieldIgnored": true,
+  "alternateDestinationReceived": "0",
+  "receipts": {
+    "fund-cosmos1nsm9ejpsv7tmxrgdy48m6ev25fl94gtvufawak": {
+      "hash": "82F1A3224F5EFCA17F335F57C5A590C29A25FE46CE0318546D2793C3FC570191",
+      "height": 4,
+      "block": "A3DE9C9FEEDFA1000F7FBF542C3D3C3C66223FA2A47733D34B351B426C39DB36",
+      "code": 0,
+      "seconds": 1797784672
+    },
+    "fund-cosmos1e5f0r2zenqk4t639l7l228u25df990utlgpsnn": {
+      "hash": "7C5A7C9B8E8AD54F4B8FF30A550034D4C5F89FA3C6D43C1A7FD73642C7C1835D",
+      "height": 5,
+      "block": "4587093615E806E8BBE13CA339162CFC8B366352ACFE6F7E756D69BD406EF108",
+      "code": 0,
+      "seconds": 1797784673
+    },
+    "fund-cosmos1y4rr84dx7glqp70gzpm3rdxzun2hgz3jm3e30r": {
+      "hash": "4E952EB0A36A6C5F14926DA73C19BBD71670535FA93DF0276AB702500B4B6B69",
+      "height": 6,
+      "block": "EF0048122EDEAC102EABAB1B2BD3ED08844BA4F94577DCDBDE5A24FF6C2EFB7B",
+      "code": 0,
+      "seconds": 1797784674
+    },
+    "upload": {
+      "hash": "8A9E17FFE23A19BD9D2C665B916EAA4435B79810312508D4172D893AEEA25F57",
+      "height": 7,
+      "block": "F712849CB360C304E83122DBDA14DE6ADE4E171470984F66B9F4F2499801C4D5",
+      "code": 0,
+      "seconds": 1797784675
+    },
+    "enroll": {
+      "hash": "18273863D9439A836CB98CFB75CF72E85B19A03D15B4F951E213D6295CFB5795",
+      "height": 9,
+      "block": "3C28332EBE8542C90F66D49E58E272B76044E96975081DBA2B34CB8BB63DBDDC",
+      "code": 0,
+      "seconds": 1797784677
+    },
+    "approve1": {
+      "hash": "8400B05030384FB9E93F50FC91D0AD419C11E028DA5FDAA790309D119BFE9567",
+      "height": 26,
+      "block": "AEA471F180EAB452253CED4E9B93D45E23B8DA44DFA2BBFC58D0203EE1BB3473",
+      "code": 0,
+      "seconds": 1797784694
+    },
+    "approve2": {
+      "hash": "11E7CAD346402571B901938AF82D4EB4BC9693C97E59ECAAB318F5D9878137E2",
+      "height": 27,
+      "block": "C8CF23DFCC6329A5194BD699BF6EFF646399E66DCB9FDE4584927D2F503227CF",
+      "code": 0,
+      "seconds": 1797784695
+    },
+    "recoverWithAlternateField": {
+      "hash": "DF5961B4ACD20541240E876D153ECF1F9313C20133532934761E18D77AC60E6A",
+      "height": 29,
+      "block": "C558D77077C2974E91B4A120788B4CF56E9FAF5E6DF4FBFD40738CA1FC362B07",
+      "code": 0,
+      "seconds": 1797784697
+    }
+  },
+  "denials": {
+    "duplicateEnrollment": {
+      "hash": "7B4F8461F1FDFBE128649A8603534082BCCB35945A023B622F3FEDC5D1996E7A",
+      "height": 8,
+      "block": "7DAE635F00452863766DD10F3B389B927BACC258036CFDAE4F0EF6CCEEF76E94",
+      "code": 4,
+      "seconds": 1797784676
+    },
+    "outsiderApprove": {
+      "hash": "E5C1C6716465E36393A0048E04CFE83C31986E1164C59876478C92A29B2DE87A",
+      "height": 25,
+      "block": "AFBC7B9651B07E2CDB886229B65603E9B7B1F13FB1FDD990E6E9A21351693149",
+      "code": 5,
+      "seconds": 1797784693
+    },
+    "outsiderRecover": {
+      "hash": "7DEF6F38C6B1CAC0A5B9D2176734BAB9FCCF252C7A5499251F1A788F1A6FAC2B",
+      "height": 28,
+      "block": "E81073223C0276CE9B9BFA38B1CC35055DCC39268A99C47F2817D47168BAAE29",
+      "code": 5,
+      "seconds": 1797784696
+    }
+  }
+}

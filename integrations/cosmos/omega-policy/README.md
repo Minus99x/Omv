@@ -75,3 +75,27 @@ stake received by the enrolled destination, separate cancellation, and
 wrong ledger, code and policy rejection). This establishes the isolated
 native stake/client path, not external wallet UI, public deployment,
 or arbitrary Cosmos-chain portability.
+
+### Phase B native permission and destination closure (December 20)
+
+The existing policy source, lock and prior native OWS evidence matched the
+current cumulative repository, and the locally retained Wasm matched the
+prior native execution checksum
+`065023c3fef64afc2f0d73b6b1761cd13169c2e0a7f2916d8fabecd48e32a8e1`.
+No unchanged full lifecycle was rerun. The focused check used pinned Gaia
+29.2.1 and the existing CosmJS packages, without changing the contract:
+
+```sh
+bash integrations/cosmos/run-policy-disposable.sh /path/to/gaiad integrations/cosmos/omega-policy/target/wasm32-unknown-unknown/release/omega_policy.wasm phase-b-gaps
+```
+
+Exit 0: eight native successful receipts (including funding and upload), three
+mined denials (duplicate guardian enrollment, outsider approval and outsider
+recovery after quorum). Each receipt was independently matched to the block's
+transaction bytes. The attempted alternate destination field was **ignored**
+by the native deserializer; the transaction still paid exactly 1,000,000 stake
+to the immutable enrolled recipient, nothing to the alternate recipient.
+Recovery receipt `DF5961B4ACD20541240E876D153ECF1F9313C20133532934761E18D77AC60E6A`
+at height 29. Together with `gaia-ows-evidence-20261218.json`, this closes
+the canonical guarantees for the tested native deposit scope. This is not
+arbitrary Cosmos-chain portability or production/security qualification.
