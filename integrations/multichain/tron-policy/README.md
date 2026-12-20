@@ -142,3 +142,24 @@ and modified calldata denials; those are not new on-chain denials.
 The previous native revert-case evidence remains unchanged.
 OWS 1.4.5 MIT license and exact full packages are in the shared workspace.
 No production wallet UI, external deployment or multiple-node finality claim.
+
+### Phase B missing native negative checks (2026-12-20)
+
+The earlier policy bytecode SHA256
+f2e6d358945350bc27ee2270ad367c33a1c4686c2245d3a5dd8b7cc77dc3e5db
+was reproduced with the exact existing compiler and dependency packages.
+The existing full native lifecycle evidence is retained without repeating
+its test suite. A focused new isolated Java-Tron run closes previously
+missing native boundaries: duplicate-contact constructor reverted,
+outsider heartbeat reverted (clock and epoch unchanged), and an alternate
+destination ABI reverted after a real quorum. An unrelated relay then
+successfully executed the already-authorized transition; the immutable
+destination received exactly 1,000,000 SUN, the relay balance changed only
+by fees, and vault balance was zero. Permissionless relay is not permission
+to select a recipient, approve or bypass either condition.
+Four solidified successes and three solidified REVERT receipts are retained
+in phase-b-gaps-evidence-20261220.json.
+
+    bash integrations/multichain/tron-policy/run-disposable.sh /path/to/verified/artifacts phase-b-gaps
+
+The original contract and previous native proof are unchanged.

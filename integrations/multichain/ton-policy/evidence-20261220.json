@@ -1,0 +1,812 @@
+{
+  "runtime": "TON v2026.11",
+  "nativeValidators": 2,
+  "receipts": {
+    "enroll": {
+      "vault": "0:fd4a09d05e96dbf75bc63e4f0ef77be0ea88f8ccd530a836dc7e4f601301cbf6",
+      "actor": "0:30f5609ebb55c1d8a571bc3faf1b39ab05eb23658af3dc5bec450f7033794cd4",
+      "transaction": {
+        "lt": "50000003",
+        "hash": "6a2d5accffdd166c3f27e375451344e135a23c0c874cf74ff1739d6d9531aa78"
+      },
+      "block": {
+        "@type": "ton.blockIdExt",
+        "workchain": -1,
+        "shard": -9223372036854775808,
+        "seqno": 50,
+        "root_hash": "e3AK/neGP5J8aNZLvIChCuzCBKXxIiWELO+pl0Se3mY=",
+        "file_hash": "RqTpRQ/50xW5SzEDGGji6K4z1NQMHFYXX2oF3uJMMfE="
+      },
+      "now": 1797783800,
+      "inMessageHash": "8a7b1cf8dc70716e9b6faf868bdb1fe27ac401872bd9f790431019145bc921f2",
+      "exitCode": 0,
+      "aborted": false,
+      "state": {
+        "configHash": "f4b3e918faee94fadd7a9f2ceb320004847e53c18baeab0ff3f64d6436cfd237",
+        "hasApprovals": false,
+        "count": 0,
+        "round": 1,
+        "lastHeartbeat": 1797783800,
+        "phase": 1
+      },
+      "outbound": []
+    },
+    "firstApproval": {
+      "vault": "0:fd4a09d05e96dbf75bc63e4f0ef77be0ea88f8ccd530a836dc7e4f601301cbf6",
+      "actor": "0:b436ef5005983246dfaec7e21145f02891411eb405fdba8edcb27971f15ccf01",
+      "transaction": {
+        "lt": "59000003",
+        "hash": "c8400daab6f03ee1cf569bd44a912dc3860d97a9b13aca1ece6bfe60a3a7ed75"
+      },
+      "block": {
+        "@type": "ton.blockIdExt",
+        "workchain": -1,
+        "shard": -9223372036854775808,
+        "seqno": 60,
+        "root_hash": "GPpkrK6rKbpEY7PQlktWsbB+SkKDe8yjWRjp4HQfQPs=",
+        "file_hash": "t4H+zNl5eyT5KYSUz6Rq2trFDMGJMqn1UiYV9HokbnM="
+      },
+      "now": 1797783803,
+      "inMessageHash": "be5799549f6129fc98da4cb5511723b8002bc155000aa0743e5263dd7c4f092f",
+      "exitCode": 0,
+      "aborted": false,
+      "state": {
+        "configHash": "f4b3e918faee94fadd7a9f2ceb320004847e53c18baeab0ff3f64d6436cfd237",
+        "hasApprovals": true,
+        "count": 1,
+        "round": 1,
+        "lastHeartbeat": 1797783800,
+        "phase": 1
+      },
+      "outbound": []
+    },
+    "heartbeat": {
+      "vault": "0:fd4a09d05e96dbf75bc63e4f0ef77be0ea88f8ccd530a836dc7e4f601301cbf6",
+      "actor": "0:30f5609ebb55c1d8a571bc3faf1b39ab05eb23658af3dc5bec450f7033794cd4",
+      "transaction": {
+        "lt": "172000003",
+        "hash": "ee87b041762653a98a3d7b4b2397f854798c061b7134fd3f2f3d47f3e62283a1"
+      },
+      "block": {
+        "@type": "ton.blockIdExt",
+        "workchain": -1,
+        "shard": -9223372036854775808,
+        "seqno": 172,
+        "root_hash": "Uhew+HlSD7h3L+8uykilg9ft4GWiT3RTiif6rLPqHh8=",
+        "file_hash": "9Kyi72qRFVKrlfx2wW/inmJiDkBwHDKyW5PSoL9Zkdw="
+      },
+      "now": 1797783849,
+      "inMessageHash": "4107f839faf74ec4bd0e40359d438c2636cd156b13a774561a69c3642368fad4",
+      "exitCode": 0,
+      "aborted": false,
+      "state": {
+        "configHash": "f4b3e918faee94fadd7a9f2ceb320004847e53c18baeab0ff3f64d6436cfd237",
+        "hasApprovals": false,
+        "count": 0,
+        "round": 2,
+        "lastHeartbeat": 1797783849,
+        "phase": 1
+      },
+      "outbound": []
+    },
+    "freshApproval1": {
+      "vault": "0:fd4a09d05e96dbf75bc63e4f0ef77be0ea88f8ccd530a836dc7e4f601301cbf6",
+      "actor": "0:b436ef5005983246dfaec7e21145f02891411eb405fdba8edcb27971f15ccf01",
+      "transaction": {
+        "lt": "177000003",
+        "hash": "e391a166d1cbd86f7a5a909ea1a1eb1195b1fe28ed8299014486e245221a928b"
+      },
+      "block": {
+        "@type": "ton.blockIdExt",
+        "workchain": -1,
+        "shard": -9223372036854775808,
+        "seqno": 177,
+        "root_hash": "RZvcrLxLNDsJ9eW0tPuPomb2DyocqAhnzGIaYmFTFyc=",
+        "file_hash": "icnIRakshx6t47OL73Az2sWRjoV0BvNKIpeDwaFeYJo="
+      },
+      "now": 1797783851,
+      "inMessageHash": "ad2d4cdc8e5ec7da03fb809d46058c30b0848182dae03d50d2024f7559b951c5",
+      "exitCode": 0,
+      "aborted": false,
+      "state": {
+        "configHash": "f4b3e918faee94fadd7a9f2ceb320004847e53c18baeab0ff3f64d6436cfd237",
+        "hasApprovals": true,
+        "count": 1,
+        "round": 2,
+        "lastHeartbeat": 1797783849,
+        "phase": 1
+      },
+      "outbound": []
+    },
+    "freshApproval2": {
+      "vault": "0:fd4a09d05e96dbf75bc63e4f0ef77be0ea88f8ccd530a836dc7e4f601301cbf6",
+      "actor": "0:68b392ad12645f447b640ea16cdbafa84336e0e92c84b14acf4e4ddc2264043e",
+      "transaction": {
+        "lt": "179000003",
+        "hash": "c125e20ee13983868538638f2830b30d42c8ee2bc16bbb4cc28e70e32208c5a5"
+      },
+      "block": {
+        "@type": "ton.blockIdExt",
+        "workchain": -1,
+        "shard": -9223372036854775808,
+        "seqno": 180,
+        "root_hash": "nbVCcfdK803MovRtPNjJLaaX7LvW4LM1Cz8ZClWmG/E=",
+        "file_hash": "Mb5YvFpgspNKtEe37hArSv+pkddWuEgUMjBACL/e0zU="
+      },
+      "now": 1797783851,
+      "inMessageHash": "c95575b6c7c3174c7e5fd12ee39ba9ce75683620dd66a572ba5166dc286cfe38",
+      "exitCode": 0,
+      "aborted": false,
+      "state": {
+        "configHash": "f4b3e918faee94fadd7a9f2ceb320004847e53c18baeab0ff3f64d6436cfd237",
+        "hasApprovals": true,
+        "count": 2,
+        "round": 2,
+        "lastHeartbeat": 1797783849,
+        "phase": 1
+      },
+      "outbound": []
+    },
+    "recover": {
+      "vault": "0:fd4a09d05e96dbf75bc63e4f0ef77be0ea88f8ccd530a836dc7e4f601301cbf6",
+      "actor": "0:84fc82d0933f240ceec3711aaf128c614d0291ab3be1b7f4ada8d51abcc72ad0",
+      "transaction": {
+        "lt": "301000003",
+        "hash": "44eec5c7553821929c42f253df3a77e3bc0da9559d61217bbaaee5107beb1377"
+      },
+      "block": {
+        "@type": "ton.blockIdExt",
+        "workchain": -1,
+        "shard": -9223372036854775808,
+        "seqno": 301,
+        "root_hash": "kOvOu50BgWQ6AWAJJ8X1eFQ/PKTWUTaEEkonGiC1RRA=",
+        "file_hash": "aqWTVzsHDA2JwuN22kAN5yQagQqj200YtgQLOxvyhD8="
+      },
+      "now": 1797783900,
+      "inMessageHash": "48e3d453153215986713d57788906f91e343347a8f31d7e8a1410061adaf7550",
+      "exitCode": 0,
+      "aborted": false,
+      "state": {
+        "configHash": "f4b3e918faee94fadd7a9f2ceb320004847e53c18baeab0ff3f64d6436cfd237",
+        "hasApprovals": true,
+        "count": 2,
+        "round": 2,
+        "lastHeartbeat": 1797783849,
+        "phase": 2
+      },
+      "outbound": [
+        {
+          "source": "EQD9SgnQXpbb91vGPk8O93vg6oj4zNUwqDbcfk9gEwHL9pE0",
+          "destination": "EQAaZBYoYI95BWncZOR9bpTvb5OQKAyMzSFHn-dlIY8zv62r",
+          "value": "1000000000",
+          "hash": "a15a38af687f429136bca1e050095d059c9ab91b7640334267ec6e5da5712be6"
+        }
+      ]
+    },
+    "enrollCancel": {
+      "vault": "0:18424d31e93b2705d983e3f2941c6b2912745cea4dc447b6762fec40832f25d9",
+      "actor": "0:30f5609ebb55c1d8a571bc3faf1b39ab05eb23658af3dc5bec450f7033794cd4",
+      "transaction": {
+        "lt": "305000003",
+        "hash": "d3300081a498f504fa28953ca8fc6f77eaba59a4f4667ba2b5053bd34a94099f"
+      },
+      "block": {
+        "@type": "ton.blockIdExt",
+        "workchain": -1,
+        "shard": -9223372036854775808,
+        "seqno": 306,
+        "root_hash": "6h3o0WrZ2lHlypsBNukaznKh2G1on9Jz9VX5Xmrk/Hk=",
+        "file_hash": "9b8NQ4bYIefj14t1dlAmAr4T1iAohhRxddNVQfBS0NY="
+      },
+      "now": 1797783902,
+      "inMessageHash": "b503835f01e127aa5d3baac9c240475cbcc8ab5c22ed0a51a3b8ee6d1537f2de",
+      "exitCode": 0,
+      "aborted": false,
+      "state": {
+        "configHash": "ac30566bbbdf566ec90c533bdc812072f7b0babf155bd7e79d6f10a8c5d844bf",
+        "hasApprovals": false,
+        "count": 0,
+        "round": 1,
+        "lastHeartbeat": 1797783902,
+        "phase": 1
+      },
+      "outbound": []
+    },
+    "cancel": {
+      "vault": "0:18424d31e93b2705d983e3f2941c6b2912745cea4dc447b6762fec40832f25d9",
+      "actor": "0:30f5609ebb55c1d8a571bc3faf1b39ab05eb23658af3dc5bec450f7033794cd4",
+      "transaction": {
+        "lt": "308000003",
+        "hash": "2046eaa7aff92e8615526bae379dd47caf90b22b8e7c8d81032a2c687cf521d2"
+      },
+      "block": {
+        "@type": "ton.blockIdExt",
+        "workchain": -1,
+        "shard": -9223372036854775808,
+        "seqno": 308,
+        "root_hash": "1wgjKEEz1aJv60zxiqwSWzE4NB/87ZlnLMBwp4qMP08=",
+        "file_hash": "T5UJYYeI7mefhAz3BuQDSwtwr/ppFTIY34LZykEJDZM="
+      },
+      "now": 1797783903,
+      "inMessageHash": "4f2b578dd092a8471037fefaec417e53c2a14a81475b557abb86960fcdd1d8ec",
+      "exitCode": 0,
+      "aborted": false,
+      "state": {
+        "configHash": "ac30566bbbdf566ec90c533bdc812072f7b0babf155bd7e79d6f10a8c5d844bf",
+        "hasApprovals": false,
+        "count": 0,
+        "round": 1,
+        "lastHeartbeat": 1797783902,
+        "phase": 3
+      },
+      "outbound": [
+        {
+          "source": "EQAYQk0x6TsnBdmD4_KUHGspEnRc6k3ER7Z2L-xAgy8l2bwv",
+          "destination": "EQAw9WCeu1XB2KVxvD-vGzmrBesjZYrz3FvsRQ9wM3lM1IXM",
+          "value": "1000000000",
+          "hash": "ed649d17f9e2cde4b6d6ed70809a5526052f686f863e4ab160fc4ea697937d65"
+        }
+      ]
+    }
+  },
+  "denials": {
+    "invalidThreshold": {
+      "vault": "0:12ec81dd0398c761033772e54d8f7e3757ba18e6b27509ccfa522202be0aa2de",
+      "actor": "0:30f5609ebb55c1d8a571bc3faf1b39ab05eb23658af3dc5bec450f7033794cd4",
+      "transaction": {
+        "lt": "45000003",
+        "hash": "e9d29359807be49605534f3bb838202c7d5d3e243e732ef5754d236ab980e927"
+      },
+      "block": {
+        "@type": "ton.blockIdExt",
+        "workchain": -1,
+        "shard": -9223372036854775808,
+        "seqno": 46,
+        "root_hash": "LEstnq/c+7kidz4DTMQHyMVS23POTF/a4ZDk8rc4wHk=",
+        "file_hash": "sNgybEqtrRSb0lC8irS3gP1ovYbaEb/xJ3GzlTO72F0="
+      },
+      "now": 1797783798,
+      "inMessageHash": "0b94886ecc5ab6f4a3ec3b1b6e32f77160f27219c768179aaa813d726e285b5d",
+      "exitCode": 412,
+      "aborted": true,
+      "state": {
+        "configHash": "99037269becd7586d89726f129f616f4b7ece07f1af715eed1588cecd4de777f",
+        "hasApprovals": false,
+        "count": 0,
+        "round": 0,
+        "lastHeartbeat": 0,
+        "phase": 0
+      },
+      "outbound": []
+    },
+    "unauthorizedEnroll": {
+      "vault": "0:f948e268621452318c94bc5a652161bfd44005e9932fec74a643b4bf2e2cfbed",
+      "actor": "0:dd42a37006643793a8e6313bd3953ebc7c9a6030c88ad7fa2aeacd0241137850",
+      "transaction": {
+        "lt": "48000003",
+        "hash": "25c2509497bebb751b42a1e0ee92b8c7bc306e6408278934e489f647c8c16709"
+      },
+      "block": {
+        "@type": "ton.blockIdExt",
+        "workchain": -1,
+        "shard": -9223372036854775808,
+        "seqno": 48,
+        "root_hash": "ei1BdXehh+ce2O1C5XiTjMwl1STj/18uWtEa9inTzxQ=",
+        "file_hash": "buIMzSVciQYZqq7JPJUMv5Ex9WW84Apz+E/lx6Wog/U="
+      },
+      "now": 1797783799,
+      "inMessageHash": "30d7740fb6c0f68322b82e6e778e7f83b8a265a2c677cb87925c251796c34bd7",
+      "exitCode": 401,
+      "aborted": true,
+      "state": {
+        "configHash": "71791119eea26d996edabbe5c63efb54c7ea313336e55651dfc6c99bb6933570",
+        "hasApprovals": false,
+        "count": 0,
+        "round": 0,
+        "lastHeartbeat": 0,
+        "phase": 0
+      },
+      "outbound": []
+    },
+    "earlyRecovery": {
+      "vault": "0:fd4a09d05e96dbf75bc63e4f0ef77be0ea88f8ccd530a836dc7e4f601301cbf6",
+      "actor": "0:b436ef5005983246dfaec7e21145f02891411eb405fdba8edcb27971f15ccf01",
+      "transaction": {
+        "lt": "52000003",
+        "hash": "ca2d301c594cc0195f2ef17439574b6d098ca984941e12713a50844b7e6e9229"
+      },
+      "block": {
+        "@type": "ton.blockIdExt",
+        "workchain": -1,
+        "shard": -9223372036854775808,
+        "seqno": 53,
+        "root_hash": "jMf8ScSRG8TmBT4fIdLoztr1T+YlzQhACj6wepzLits=",
+        "file_hash": "w2jwq0h9f4c3imouq+2bD5JwSCrCu4246n8q/sBadtA="
+      },
+      "now": 1797783801,
+      "inMessageHash": "70b38ce8db9fb688188167c394c3c196f5d5470df2ea01f0aa8300acf54c0991",
+      "exitCode": 407,
+      "aborted": true,
+      "state": {
+        "configHash": "f4b3e918faee94fadd7a9f2ceb320004847e53c18baeab0ff3f64d6436cfd237",
+        "hasApprovals": false,
+        "count": 0,
+        "round": 1,
+        "lastHeartbeat": 1797783800,
+        "phase": 1
+      },
+      "outbound": [
+        {
+          "source": "EQD9SgnQXpbb91vGPk8O93vg6oj4zNUwqDbcfk9gEwHL9pE0",
+          "destination": "EQC0Nu9QBZgyRt-ux-IRRfAokUEetAX9uo7csnlx8VzPAUZ3",
+          "value": "49972190",
+          "hash": "5c5a77941879d84983d8e9cfe78e81ccb5770d9c4ed5ced3166f3b16715adcde"
+        }
+      ]
+    },
+    "outsiderHeartbeat": {
+      "vault": "0:fd4a09d05e96dbf75bc63e4f0ef77be0ea88f8ccd530a836dc7e4f601301cbf6",
+      "actor": "0:dd42a37006643793a8e6313bd3953ebc7c9a6030c88ad7fa2aeacd0241137850",
+      "transaction": {
+        "lt": "55000003",
+        "hash": "a6deff164d44aa50ae08175d200b1069db581960f22e309afc70a9b447b00a37"
+      },
+      "block": {
+        "@type": "ton.blockIdExt",
+        "workchain": -1,
+        "shard": -9223372036854775808,
+        "seqno": 55,
+        "root_hash": "EMmdpvbX97QY0fRfLMjOG4+1VVHl0EphjPub1sRWPk4=",
+        "file_hash": "UyeQybZgz32MRTQr8gYGkt40HuDXFnegUuE1SCcOhLg="
+      },
+      "now": 1797783802,
+      "inMessageHash": "4ec7946e9b203e8a1bc6cd2c178ebcfe12b116b8bd4ccb606a898397a2f72aee",
+      "exitCode": 404,
+      "aborted": true,
+      "state": {
+        "configHash": "f4b3e918faee94fadd7a9f2ceb320004847e53c18baeab0ff3f64d6436cfd237",
+        "hasApprovals": false,
+        "count": 0,
+        "round": 1,
+        "lastHeartbeat": 1797783800,
+        "phase": 1
+      },
+      "outbound": [
+        {
+          "source": "EQD9SgnQXpbb91vGPk8O93vg6oj4zNUwqDbcfk9gEwHL9pE0",
+          "destination": "EQDdQqNwBmQ3k6jmMTvTlT68fJpgMMiK1_oq6s0CQRN4UOxd",
+          "value": "49981740",
+          "hash": "59541058505e664e2414418d8e6e849d55d795979f89f604dac4584cf1da63e4"
+        }
+      ]
+    },
+    "outsiderApproval": {
+      "vault": "0:fd4a09d05e96dbf75bc63e4f0ef77be0ea88f8ccd530a836dc7e4f601301cbf6",
+      "actor": "0:dd42a37006643793a8e6313bd3953ebc7c9a6030c88ad7fa2aeacd0241137850",
+      "transaction": {
+        "lt": "57000003",
+        "hash": "020f3845a5957e9d2535a91766c2ecb49fe4acb86334ec1b864e3547e058f415"
+      },
+      "block": {
+        "@type": "ton.blockIdExt",
+        "workchain": -1,
+        "shard": -9223372036854775808,
+        "seqno": 57,
+        "root_hash": "dAWjvyeYJ3V/GhwlvaqPIGPy2OVBtpMPF2aYgVrxlHM=",
+        "file_hash": "gYYQ2i9NHCNSplg/CCPKC20BbpR0Evyrb4W9AMPKpsY="
+      },
+      "now": 1797783803,
+      "inMessageHash": "711e134b9ff36305029e74d90bd57ec540cf95d47cacf0278d9aa845928cd73e",
+      "exitCode": 405,
+      "aborted": true,
+      "state": {
+        "configHash": "f4b3e918faee94fadd7a9f2ceb320004847e53c18baeab0ff3f64d6436cfd237",
+        "hasApprovals": false,
+        "count": 0,
+        "round": 1,
+        "lastHeartbeat": 1797783800,
+        "phase": 1
+      },
+      "outbound": [
+        {
+          "source": "EQD9SgnQXpbb91vGPk8O93vg6oj4zNUwqDbcfk9gEwHL9pE0",
+          "destination": "EQDdQqNwBmQ3k6jmMTvTlT68fJpgMMiK1_oq6s0CQRN4UOxd",
+          "value": "49976650",
+          "hash": "6ad98fa7e1dbb0c865192ce3634b2e76af42673ce733484b9ec50841774239b7"
+        }
+      ]
+    },
+    "duplicateApproval": {
+      "vault": "0:fd4a09d05e96dbf75bc63e4f0ef77be0ea88f8ccd530a836dc7e4f601301cbf6",
+      "actor": "0:b436ef5005983246dfaec7e21145f02891411eb405fdba8edcb27971f15ccf01",
+      "transaction": {
+        "lt": "62000003",
+        "hash": "9ca90a2b1de11a8f5a70bc6af24d3b10255732ffe14e7652f23f3bed9375ba62"
+      },
+      "block": {
+        "@type": "ton.blockIdExt",
+        "workchain": -1,
+        "shard": -9223372036854775808,
+        "seqno": 62,
+        "root_hash": "Ocedja3EgOumyR2gpw3oYNdZKty86DHIQSG/bhlvmwY=",
+        "file_hash": "vRHiR28Tgjohs+OguxFs0Ear33DgMqJrTia8XGn5d8c="
+      },
+      "now": 1797783805,
+      "inMessageHash": "5cbde393eeb0306369f950e53897145ee6ba53965c0cdc4ab8f3f470d35f43d2",
+      "exitCode": 406,
+      "aborted": true,
+      "state": {
+        "configHash": "f4b3e918faee94fadd7a9f2ceb320004847e53c18baeab0ff3f64d6436cfd237",
+        "hasApprovals": true,
+        "count": 1,
+        "round": 1,
+        "lastHeartbeat": 1797783800,
+        "phase": 1
+      },
+      "outbound": [
+        {
+          "source": "EQD9SgnQXpbb91vGPk8O93vg6oj4zNUwqDbcfk9gEwHL9pE0",
+          "destination": "EQC0Nu9QBZgyRt-ux-IRRfAokUEetAX9uo7csnlx8VzPAUZ3",
+          "value": "49971000",
+          "hash": "6f75e2468d7bca63ce39b9da09fcc0ee0da100a9757356427679b6bf1d5d4d33"
+        }
+      ]
+    },
+    "underQuorum": {
+      "vault": "0:fd4a09d05e96dbf75bc63e4f0ef77be0ea88f8ccd530a836dc7e4f601301cbf6",
+      "actor": "0:b436ef5005983246dfaec7e21145f02891411eb405fdba8edcb27971f15ccf01",
+      "transaction": {
+        "lt": "170000003",
+        "hash": "1771db5ec9f21a2a862e494edf9efc3a7fb28de7ca816d8ff2b7fdd89b0ef522"
+      },
+      "block": {
+        "@type": "ton.blockIdExt",
+        "workchain": -1,
+        "shard": -9223372036854775808,
+        "seqno": 170,
+        "root_hash": "ogWqfQqnhgDLypIH+pK7DKxksGekxOdudSiaye4BN5g=",
+        "file_hash": "jovzyGINbhS0dRkfgxebclcpmMcX1Yow7d2j3XtBvAw="
+      },
+      "now": 1797783848,
+      "inMessageHash": "d9a037842f0be34246e6c28bde97d8ecfc89a81a905230baa334daaded62fe82",
+      "exitCode": 408,
+      "aborted": true,
+      "state": {
+        "configHash": "f4b3e918faee94fadd7a9f2ceb320004847e53c18baeab0ff3f64d6436cfd237",
+        "hasApprovals": true,
+        "count": 1,
+        "round": 1,
+        "lastHeartbeat": 1797783800,
+        "phase": 1
+      },
+      "outbound": [
+        {
+          "source": "EQD9SgnQXpbb91vGPk8O93vg6oj4zNUwqDbcfk9gEwHL9pE0",
+          "destination": "EQC0Nu9QBZgyRt-ux-IRRfAokUEetAX9uo7csnlx8VzPAUZ3",
+          "value": "49971410",
+          "hash": "e927666895c7944f46d8792e61565209617ae06534925c1c02bdf98bb2aeffa9"
+        }
+      ]
+    },
+    "staleApproval": {
+      "vault": "0:fd4a09d05e96dbf75bc63e4f0ef77be0ea88f8ccd530a836dc7e4f601301cbf6",
+      "actor": "0:68b392ad12645f447b640ea16cdbafa84336e0e92c84b14acf4e4ddc2264043e",
+      "transaction": {
+        "lt": "175000003",
+        "hash": "12bdad59130eeaad90a6590866485ae4651ced4970a3662962cf97b023943800"
+      },
+      "block": {
+        "@type": "ton.blockIdExt",
+        "workchain": -1,
+        "shard": -9223372036854775808,
+        "seqno": 175,
+        "root_hash": "pcie7qTAqW76baDSLmXdrplPqJKF9mtaOTvvVn8O2PQ=",
+        "file_hash": "7mIheNRcsJhgIMqgT57EvjihdtiF11cvbkDcRdb1IrE="
+      },
+      "now": 1797783850,
+      "inMessageHash": "afb21076e498640f1b00b8551d723f85c98f16d2f806d883ea9d9cd7914ec22b",
+      "exitCode": 403,
+      "aborted": true,
+      "state": {
+        "configHash": "f4b3e918faee94fadd7a9f2ceb320004847e53c18baeab0ff3f64d6436cfd237",
+        "hasApprovals": false,
+        "count": 0,
+        "round": 2,
+        "lastHeartbeat": 1797783849,
+        "phase": 1
+      },
+      "outbound": [
+        {
+          "source": "EQD9SgnQXpbb91vGPk8O93vg6oj4zNUwqDbcfk9gEwHL9pE0",
+          "destination": "EQBos5KtEmRfRHtkDqFs26-oQzbg6SyEsUrPTk3cImQEPnL_",
+          "value": "49985660",
+          "hash": "e415ae649c5765001781876a65b8e8ea214eb5ced3372ca8b5678ed9d2932e7e"
+        }
+      ]
+    },
+    "resetEarly": {
+      "vault": "0:fd4a09d05e96dbf75bc63e4f0ef77be0ea88f8ccd530a836dc7e4f601301cbf6",
+      "actor": "0:b436ef5005983246dfaec7e21145f02891411eb405fdba8edcb27971f15ccf01",
+      "transaction": {
+        "lt": "182000003",
+        "hash": "93f05e9887acb25ee46323ae22dd9bc7d619f2e2580e24688a7ab75328be070b"
+      },
+      "block": {
+        "@type": "ton.blockIdExt",
+        "workchain": -1,
+        "shard": -9223372036854775808,
+        "seqno": 182,
+        "root_hash": "x9lkoCuHlK4qBppzMhAWI8Theq2KhshsiZNokdT/avA=",
+        "file_hash": "1ewqjDm1DB7W+RHcy8/XSauY7HkA/v7thyU+rUnE4Zs="
+      },
+      "now": 1797783853,
+      "inMessageHash": "f6eb97418ed10ae17b61bc5cff2111b88a1eee3b98d1a725b367dacd614bbcfb",
+      "exitCode": 407,
+      "aborted": true,
+      "state": {
+        "configHash": "f4b3e918faee94fadd7a9f2ceb320004847e53c18baeab0ff3f64d6436cfd237",
+        "hasApprovals": true,
+        "count": 2,
+        "round": 2,
+        "lastHeartbeat": 1797783849,
+        "phase": 1
+      },
+      "outbound": [
+        {
+          "source": "EQD9SgnQXpbb91vGPk8O93vg6oj4zNUwqDbcfk9gEwHL9pE0",
+          "destination": "EQC0Nu9QBZgyRt-ux-IRRfAokUEetAX9uo7csnlx8VzPAUZ3",
+          "value": "49972190",
+          "hash": "51f9d548af33141bbb29d5a3f0052dd731c2e54ef69d7f2f458229c393f65b7c"
+        }
+      ]
+    },
+    "outsiderRecover": {
+      "vault": "0:fd4a09d05e96dbf75bc63e4f0ef77be0ea88f8ccd530a836dc7e4f601301cbf6",
+      "actor": "0:dd42a37006643793a8e6313bd3953ebc7c9a6030c88ad7fa2aeacd0241137850",
+      "transaction": {
+        "lt": "293000003",
+        "hash": "3974be06b9378813ee2a57e4d1144cd367ab8b67af4ea3f1e1b6e6992ce81880"
+      },
+      "block": {
+        "@type": "ton.blockIdExt",
+        "workchain": -1,
+        "shard": -9223372036854775808,
+        "seqno": 293,
+        "root_hash": "j3dIIpNY17fd8Kkiw8tjrWyKOt9ZkBb5meNBg+aXaok=",
+        "file_hash": "YsS/G9Mz/LI6gf+pGCgwRM0Y6vhybjvD2e9gWvu7imo="
+      },
+      "now": 1797783897,
+      "inMessageHash": "eaf67615a61c5fd0740b7e82703c870f431d4b14efb3f3e9e67a2276778c89e3",
+      "exitCode": 405,
+      "aborted": true,
+      "state": {
+        "configHash": "f4b3e918faee94fadd7a9f2ceb320004847e53c18baeab0ff3f64d6436cfd237",
+        "hasApprovals": true,
+        "count": 2,
+        "round": 2,
+        "lastHeartbeat": 1797783849,
+        "phase": 1
+      },
+      "outbound": [
+        {
+          "source": "EQD9SgnQXpbb91vGPk8O93vg6oj4zNUwqDbcfk9gEwHL9pE0",
+          "destination": "EQDdQqNwBmQ3k6jmMTvTlT68fJpgMMiK1_oq6s0CQRN4UOxd",
+          "value": "49975980",
+          "hash": "12608f3a2355eb1992eaf7356e02f24726b2c91421767c6839facf2e25ea93c1"
+        }
+      ]
+    },
+    "wrongDestination": {
+      "vault": "0:fd4a09d05e96dbf75bc63e4f0ef77be0ea88f8ccd530a836dc7e4f601301cbf6",
+      "actor": "0:b436ef5005983246dfaec7e21145f02891411eb405fdba8edcb27971f15ccf01",
+      "transaction": {
+        "lt": "295000003",
+        "hash": "94d959fbc3908adb520cd2f174af054c296069206c8fddb177ae249c0594d9fd"
+      },
+      "block": {
+        "@type": "ton.blockIdExt",
+        "workchain": -1,
+        "shard": -9223372036854775808,
+        "seqno": 296,
+        "root_hash": "6b+xvweT8VnIRrcmFknfJHz73PyyPGfgTlSshiRTsRM=",
+        "file_hash": "7qS0KCqbfNCDEmL8xEzMG6lLPOYD5PJq1a490lKjB6U="
+      },
+      "now": 1797783898,
+      "inMessageHash": "bf904e6fd949f848a1c9c0761677c1d4f0db478ac61dbb29f85f9f14d881ccf5",
+      "exitCode": 9,
+      "aborted": true,
+      "state": {
+        "configHash": "f4b3e918faee94fadd7a9f2ceb320004847e53c18baeab0ff3f64d6436cfd237",
+        "hasApprovals": true,
+        "count": 2,
+        "round": 2,
+        "lastHeartbeat": 1797783849,
+        "phase": 1
+      },
+      "outbound": [
+        {
+          "source": "EQD9SgnQXpbb91vGPk8O93vg6oj4zNUwqDbcfk9gEwHL9pE0",
+          "destination": "EQC0Nu9QBZgyRt-ux-IRRfAokUEetAX9uo7csnlx8VzPAUZ3",
+          "value": "49987650",
+          "hash": "cb20d17a525f2a0f585ab4326468c15af95bbc46d71d4dcfef8043c675c3025e"
+        }
+      ]
+    },
+    "guardianCancel": {
+      "vault": "0:fd4a09d05e96dbf75bc63e4f0ef77be0ea88f8ccd530a836dc7e4f601301cbf6",
+      "actor": "0:b436ef5005983246dfaec7e21145f02891411eb405fdba8edcb27971f15ccf01",
+      "transaction": {
+        "lt": "298000003",
+        "hash": "5070bf1e8a16b40ecf63eb845dbcbaf92e1deaffa7f99689f4b8cdb69fbc515e"
+      },
+      "block": {
+        "@type": "ton.blockIdExt",
+        "workchain": -1,
+        "shard": -9223372036854775808,
+        "seqno": 298,
+        "root_hash": "Qz5dNE/vfdYZVIQ1e8r9Iy1JmcNKFdJ+yvVNP5CHSvg=",
+        "file_hash": "Q5C8v26+QrURVyKeL+blAhz8VrW9s57xgP4Hr+K9KUE="
+      },
+      "now": 1797783899,
+      "inMessageHash": "39bed6f16874e0c7e43223fb65aafde129097221263f4b4633949a03678a3d25",
+      "exitCode": 404,
+      "aborted": true,
+      "state": {
+        "configHash": "f4b3e918faee94fadd7a9f2ceb320004847e53c18baeab0ff3f64d6436cfd237",
+        "hasApprovals": true,
+        "count": 2,
+        "round": 2,
+        "lastHeartbeat": 1797783849,
+        "phase": 1
+      },
+      "outbound": [
+        {
+          "source": "EQD9SgnQXpbb91vGPk8O93vg6oj4zNUwqDbcfk9gEwHL9pE0",
+          "destination": "EQC0Nu9QBZgyRt-ux-IRRfAokUEetAX9uo7csnlx8VzPAUZ3",
+          "value": "49981070",
+          "hash": "b9c49caac113869580c74ae04fc491ecfe57e174b0b0df87e86af7a37437472e"
+        }
+      ]
+    },
+    "freshReplay": {
+      "vault": "0:fd4a09d05e96dbf75bc63e4f0ef77be0ea88f8ccd530a836dc7e4f601301cbf6",
+      "actor": "0:b436ef5005983246dfaec7e21145f02891411eb405fdba8edcb27971f15ccf01",
+      "transaction": {
+        "lt": "303000003",
+        "hash": "6b47a3156a423228417c767afb2280b33f817f3126cadd6d6a8aa11b9e068653"
+      },
+      "block": {
+        "@type": "ton.blockIdExt",
+        "workchain": -1,
+        "shard": -9223372036854775808,
+        "seqno": 303,
+        "root_hash": "vhSNG9v4BZFiLNUgB7/hb/p8rcTZj6nGYPK5Ua1f5TU=",
+        "file_hash": "QxfyKjQ40Kv1tnHqMnjW3G2IbcsgjLBXuSLWB/7EEwk="
+      },
+      "now": 1797783901,
+      "inMessageHash": "c4b5f23f57715ccf7da3080261271677d2e798475f49e7b334c536c931f6f110",
+      "exitCode": 403,
+      "aborted": true,
+      "state": {
+        "configHash": "f4b3e918faee94fadd7a9f2ceb320004847e53c18baeab0ff3f64d6436cfd237",
+        "hasApprovals": true,
+        "count": 2,
+        "round": 2,
+        "lastHeartbeat": 1797783849,
+        "phase": 2
+      },
+      "outbound": [
+        {
+          "source": "EQD9SgnQXpbb91vGPk8O93vg6oj4zNUwqDbcfk9gEwHL9pE0",
+          "destination": "EQC0Nu9QBZgyRt-ux-IRRfAokUEetAX9uo7csnlx8VzPAUZ3",
+          "value": "49985920",
+          "hash": "d51e5e7caaae08ee9d84d999575144c27fc5aee1b73c29ec16b5790824771307"
+        }
+      ]
+    },
+    "canceledRecovery": {
+      "vault": "0:18424d31e93b2705d983e3f2941c6b2912745cea4dc447b6762fec40832f25d9",
+      "actor": "0:b436ef5005983246dfaec7e21145f02891411eb405fdba8edcb27971f15ccf01",
+      "transaction": {
+        "lt": "311000003",
+        "hash": "162f1550bca2ca8a7fb147308ce298c665eea4cd3a819c9393dd14e8b0c0f538"
+      },
+      "block": {
+        "@type": "ton.blockIdExt",
+        "workchain": -1,
+        "shard": -9223372036854775808,
+        "seqno": 311,
+        "root_hash": "Lyp3zumyDXT9Y3mZ40TAqWamkxb3tBf3Rll7k8576U4=",
+        "file_hash": "hxvgU+XRY0yIpLgGr5JC6ptmrkLv+ka20wUyP9/uZ38="
+      },
+      "now": 1797783904,
+      "inMessageHash": "75ffaaff5daa7077e7d2547dcc9bfc111ef453a3a66440e3069d5a871df029e7",
+      "exitCode": 403,
+      "aborted": true,
+      "state": {
+        "configHash": "ac30566bbbdf566ec90c533bdc812072f7b0babf155bd7e79d6f10a8c5d844bf",
+        "hasApprovals": false,
+        "count": 0,
+        "round": 1,
+        "lastHeartbeat": 1797783902,
+        "phase": 3
+      },
+      "outbound": [
+        {
+          "source": "EQAYQk0x6TsnBdmD4_KUHGspEnRc6k3ER7Z2L-xAgy8l2bwv",
+          "destination": "EQC0Nu9QBZgyRt-ux-IRRfAokUEetAX9uo7csnlx8VzPAUZ3",
+          "value": "49985920",
+          "hash": "a1530f4049128ab86d469ec20c8af6744de141292649aab081848483e0519fae"
+        }
+      ]
+    },
+    "canceledHeartbeat": {
+      "vault": "0:18424d31e93b2705d983e3f2941c6b2912745cea4dc447b6762fec40832f25d9",
+      "actor": "0:30f5609ebb55c1d8a571bc3faf1b39ab05eb23658af3dc5bec450f7033794cd4",
+      "transaction": {
+        "lt": "313000003",
+        "hash": "b92a500a95d94663f38ce58cee85470537e3dc8d186e137a1be16313f55c8806"
+      },
+      "block": {
+        "@type": "ton.blockIdExt",
+        "workchain": -1,
+        "shard": -9223372036854775808,
+        "seqno": 313,
+        "root_hash": "xxTZP2g7aH4XbRTpTZAR8JUGfBAgosSHQ4WO0FpdRII=",
+        "file_hash": "3HcMFur8M01TRuF4GLyjH/M0xbj2+Jf93Y/aIIGz/ro="
+      },
+      "now": 1797783905,
+      "inMessageHash": "3e91f34989335f34932eddfe0eab1384bbcd96d7cce835c53831ee51b6ead06d",
+      "exitCode": 403,
+      "aborted": true,
+      "state": {
+        "configHash": "ac30566bbbdf566ec90c533bdc812072f7b0babf155bd7e79d6f10a8c5d844bf",
+        "hasApprovals": false,
+        "count": 0,
+        "round": 1,
+        "lastHeartbeat": 1797783902,
+        "phase": 3
+      },
+      "outbound": [
+        {
+          "source": "EQAYQk0x6TsnBdmD4_KUHGspEnRc6k3ER7Z2L-xAgy8l2bwv",
+          "destination": "EQAw9WCeu1XB2KVxvD-vGzmrBesjZYrz3FvsRQ9wM3lM1IXM",
+          "value": "49985920",
+          "hash": "813f6ede56b89bdf0ecae23e8ae9694c2c14443e817d7c150babd48ea210f62c"
+        }
+      ]
+    }
+  },
+  "codeHash": "ca1a2317a128a4ae3db20e4867a89e5ed45a1d3173bc4f8928a7e0c4b81a90cb",
+  "compiler": "1.5.0",
+  "recipient": "0:1a641628608f790569dc64e47d6e94ef6f9390280c8ccd21479fe765218f33bf",
+  "owner": "0:30f5609ebb55c1d8a571bc3faf1b39ab05eb23658af3dc5bec450f7033794cd4",
+  "delay": 45,
+  "recovery": {
+    "receivedNanoton": "1000000000",
+    "transaction": {
+      "lt": "301000005",
+      "hash": "f12a985c2c558505c354a985308ffa63e6b8dcda48e15f7200ca42ca18af7fe5"
+    },
+    "recipientBlock": {
+      "@type": "ton.blockIdExt",
+      "workchain": -1,
+      "shard": -9223372036854775808,
+      "seqno": 301,
+      "root_hash": "kOvOu50BgWQ6AWAJJ8X1eFQ/PKTWUTaEEkonGiC1RRA=",
+      "file_hash": "aqWTVzsHDA2JwuN22kAN5yQagQqj200YtgQLOxvyhD8="
+    },
+    "messageHash": "a15a38af687f429136bca1e050095d059c9ab91b7640334267ec6e5da5712be6"
+  },
+  "exactSignedReplayRejected": "LITE_SERVER_UNKNOWN: cannot apply external message to current state : inbound external message rejected by transaction 84FC82D0933F240CEEC3711AAF128C614D0291AB3BE1B7F4ADA8D51ABCC72AD0:\nexitcode=33, steps=23, gas_used=0\nVM Log (truncated):\n...te NOW\nexecute LEQ\nexecute THROWIF 36\nexecute PUSH c4\nexecute CTOS\nexecute LDU 32\nexecute LDU 32\nexecute LDU 256\nexecute LDDICT\nexecute ENDS\nexecute XCPU s4,s3\nexecute EQUAL\nexecute THROWIFNOT 33\ndefault exception handler, terminating vm with exit code 33\n",
+  "replayNoSecondTransfer": true,
+  "cancellation": {
+    "returnedNanoton": "1000000000",
+    "transaction": {
+      "lt": "308000005",
+      "hash": "b00c11a63bc6cc0d387d1ac89556ff76665f01f5b1cb6035b4fe0fddef66a6d6"
+    },
+    "messageHash": "ed649d17f9e2cde4b6d6ed70809a5526052f686f863e4ab160fc4ea697937d65"
+  },
+  "verified": true
+}

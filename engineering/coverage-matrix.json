@@ -2,7 +2,7 @@
   "schema": "omegavault.coverage-matrix.v1",
   "asOf": "2026-12-20",
   "controllingDirective": "a657a092e448e7ef80485025c5c304888e2647e3",
-  "cumulativeParent": "88d4cbfc1d5d6a570eb742af26ee834ce589e2c1",
+  "cumulativeParent": "8eda34991956f6a33e3239883e0702c1d2db7695",
   "phase": "B IN PROGRESS — Phase A complete for all non-frozen targets; Phase C gated",
   "gate": "Phase A COMPLETE for all 21 active targets; Phase B requires native positive and negative canonical recovery execution on each active target. Phase C requires every non-frozen Phase B row COMPLETE. Sui FROZEN. No production readiness or legal novelty claim.",
   "inventorySources": [
@@ -78,7 +78,7 @@
         "integrations/multichain/evm-policy/ethereum-ledger.mjs",
         "integrations/multichain/evm-policy/run-ethereum-disposable.sh"
       ],
-      "phaseBEvidenceCommit": "SELF",
+      "phaseBEvidenceCommit": "8eda34991956f6a33e3239883e0702c1d2db7695",
       "phaseBEvidence": [
         {
           "path": "integrations/multichain/evm-policy/evidence-geth-20261220.json",
@@ -1352,7 +1352,7 @@
       "family": "tron",
       "targetSource": "December 19 execution specification mandatory inventory",
       "phaseA": "COMPLETE",
-      "phaseB": "INCOMPLETE",
+      "phaseB": "COMPLETE",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1407,14 +1407,38 @@
       ],
       "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
       "blockers": [],
-      "nextMissingOperation": "Reconcile existing native policy code/evidence and close missing canonical native positive/negative checks; retain unchanged proof."
+      "nextMissingOperation": "Phase C gated by all active Phase B targets; prior native signer review evidence retained.",
+      "phaseBEvidenceCommit": "SELF",
+      "phaseBPaths": [
+        "integrations/multichain/tron-policy/contracts/OmegaTronVault.sol",
+        "integrations/multichain/tron-policy/local-ledger.mjs",
+        "integrations/multichain/tron-policy/phase-b-gaps.mjs",
+        "integrations/multichain/tron-policy/run-disposable.sh"
+      ],
+      "phaseBEvidence": [
+        {
+          "path": "integrations/multichain/tron-policy/evidence-20261218.json",
+          "sha256": "32438a318c648531f93bcd76eeda9455256ecf5386e8d13b4606e3d749a55eef",
+          "scope": "Prior matching Java-Tron v4.8.2.4 native lifecycle execution; verified at cumulative parent",
+          "positive": "8 solidified successes; enrollment, heartbeat, guardian quorum, exact 1000000 SUN rescue and owner cancellation",
+          "negative": "10 solidified REVERT receipts; early, unauthorized guardian, duplicate, insufficient quorum, stale, reset quorum, fresh replay, unauthorized cancellation, cancel replay, canceled recover; exact signed replay rejected"
+        },
+        {
+          "path": "integrations/multichain/tron-policy/phase-b-gaps-evidence-20261220.json",
+          "sha256": "7d50dc94034f8e3ef7f1e99e8048a0195d408dc4d549fabf41a924decf173ba3",
+          "scope": "Same exact compiled native TVM bytecode; new focused gap execution",
+          "positive": "4 confirmed solidified successes; 1000000 SUN immutable rescue via unrelated relay after guardian quorum; relay balance changed only by fees",
+          "negative": "3 solidified REVERT receipts: invalid duplicate guardian policy, outsider heartbeat, alternate destination function ABI after quorum",
+          "limitations": "Single native local witness; contract-held TRX only; permissionless relay does not bypass quorum or time; no TRC20 or account takeover"
+        }
+      ]
     },
     {
       "network": "TON",
       "family": "ton",
       "targetSource": "December 19 execution specification mandatory inventory",
       "phaseA": "COMPLETE",
-      "phaseB": "INCOMPLETE",
+      "phaseB": "COMPLETE",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1566,7 +1590,34 @@
       ],
       "evidenceCommit": "905ebf77f35525c60450cb977c2060d548caccdd",
       "blockers": [],
-      "nextMissingOperation": "Reconcile existing native policy code/evidence and close missing canonical native positive/negative checks; retain unchanged proof."
+      "nextMissingOperation": "Phase C gated by all active Phase B targets; separate historical @ton/ton/zod dependency issue and security qualification remain.",
+      "phaseBEvidenceCommit": "SELF",
+      "phaseBPaths": [
+        "integrations/ton/contracts/omega_vault.tolk",
+        "integrations/ton/tolk-vault.mjs",
+        "integrations/multichain/ton-policy/prepare-vaults.mjs",
+        "integrations/multichain/ton-policy/wallet-action.py",
+        "integrations/multichain/ton-policy/ledger.py"
+      ],
+      "phaseBPackages": [
+        {
+          "name": "@ton/tolk-js",
+          "version": "1.5.0",
+          "license": "MIT",
+          "lock": "integrations/ton/package-lock.json",
+          "integrity": "sha512-oFaOF87G3nr2ENb7Aq/9qUjEAAUVjG1rP8f51Ib4UypSsfwSFDKQqXr5gkkcSys6eW4PIsND8xInnwS9Cu+ijw=="
+        }
+      ],
+      "phaseBEvidence": [
+        {
+          "path": "integrations/multichain/ton-policy/evidence-20261220.json",
+          "sha256": "c5405a363a6ac10ae453e5c3f55858bdefe83c1a3f6a093adfb2643f01a54e64",
+          "scope": "Native TON v2026.11 two isolated validators and independent liteserver; unchanged Tolk code",
+          "positive": "8 native successful receipts; principal enrolled, owner heartbeat resets round and approvals, 2-of-3 distinct guardian consent and chain inactivity; 1 TON exact fixed payout and 1 TON exact owner cancel payout",
+          "negative": "15 native aborted receipts including malformed policy, unauthorized enrollment/heartbeat, outsider approval/recovery, duplicate, early, underquorum, stale, reset early after fresh quorum, destination mutation, guardian cancellation, replay and canceled actions; exact wallet replay rejected",
+          "limitations": "Only escrowed TON principal; gas reserve/residuals may remain stranded; separate historical @ton/ton/zod release gap outside tested route"
+        }
+      ]
     },
     {
       "network": "Aptos",
