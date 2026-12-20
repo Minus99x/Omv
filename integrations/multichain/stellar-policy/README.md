@@ -130,3 +130,51 @@ on SDK-reviewed XDR, **not submitted transaction receipts**.
 The earlier unchanged Soroban native-host proof remains separate.
 Core and its dependencies now execute offline; protocol-compatible RPC
 acquisition and isolated validator execution remain unverified.
+
+### Actual native protocol-23 recovery execution (2026-12-20)
+
+The prior validator upload failure was the standalone ledger's default
+Soroban compute limit, not a policy compilation failure. Apply the exact
+official Stellar Quickstart protocol-23 configuration (commit
+`7d97eb9c6312bb276d2b61bc3aebb820ae664e72`, Apache-2.0, original
+notice and unmodified settings in `upstream-quickstart/`). The
+official `stellar-xdr` 23.0.0 Linux x86-64 CLI (Apache-2.0,
+[release](https://github.com/stellar/rs-stellar-xdr/releases/tag/v23.0.0))
+executable SHA256 is
+`17361cbd00976655815c0e96cd0cbf895f2b66aa1f137e9faf309213124b6fdb`.
+The settings hashes are checked before the native Core upgrade command;
+both upgrades have four mined transactions, and all 2 + 15 ledger
+settings are independently read from the live local RPC and compared
+byte-for-byte. No artificial unlimited budget; no WASM/source change.
+
+With exact Core/RPC 23.0.2 packages acquired by `core-runtime.sh`,
+copy the two retained upstream JSON settings into the verified package
+directory as `enable.json` and `p23-testnet.json`, and the verified
+executable as `stellar-xdr`. Run only inside an environment with
+loopback as its sole interface and no external routes:
+
+    bash integrations/multichain/stellar-policy/run-validator-disposable.sh VERIFIED_PACKAGE_DIRECTORY COMPILED_WASM
+
+The exact compiled WASM SHA256 is checked in the runner. The native
+Core validator and independent captive Core RPC ingestion confirmed
+13 successful transactions (including setup), 14 failed transactions
+in actual ledgers, and rejected the exact signed recovery replay.
+Guard failures are submitted with a real native state footprint and
+the exact contract error verified in returned diagnostic events.
+Unauthorized/duplicate enrollment and an extra destination argument
+are submitted directly, bypassing local validation. Independent ledger
+state, zeroed principal, owner and rescue balances confirm successful
+heartbeat invalidation, distinct 2-of-2 quorum after inactivity, fixed
+1 XLM recovery, and 1 XLM owner cancellation. The preflight errors are
+retained separately and are not counted as execution. Actual native
+receipts, failure XDR and local protocol-setting transactions are in
+`evidence-validator-20261220.json`.
+
+Scope: protocol-23 standalone native XLM held by this contract,
+classic single-key actors, explicit heartbeat, fixed destination and
+one terminal recovery or cancellation. Persistent entries are subject
+to Stellar archival/restoration and fee requirements. The test does
+not establish public network consensus, arbitrary Soroban assets,
+contract-account/multisig authorization, long-term archival recovery,
+public deployments or production readiness. Historical public-testnet
+evidence is unchanged.

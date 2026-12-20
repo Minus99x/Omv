@@ -3,8 +3,8 @@
   "asOf": "2026-12-20",
   "controllingDirective": "a657a092e448e7ef80485025c5c304888e2647e3",
   "cumulativeParent": {
-    "github": "99760c61932045506324b584f8ae94ad8b7c88a6",
-    "gitlab": "a3d44c6a91fe02f13d2c0dc4b21899568cc23b5b"
+    "github": "299761628087b8d7177ee2912d82e204b0b67c00",
+    "gitlab": "b856ac8c772085104f841ee416a0a7107507a2b4"
   },
   "phase": "B IN PROGRESS \u2014 Phase A complete for all non-frozen targets; Phase C gated",
   "gate": "Phase A COMPLETE for all 21 active targets; Phase B requires native positive and negative canonical recovery execution on each active target. Phase C requires every non-frozen Phase B row COMPLETE. Sui FROZEN. No production readiness or legal novelty claim.",
@@ -869,7 +869,7 @@
       "evidenceCommit": "379e8c13a293eb77d52b566e4b055f92b31dc944",
       "blockers": [],
       "nextMissingOperation": "Phase C gated by all active Phase B rows; retain target-specific native Avalanche evidence.",
-      "phaseBEvidenceCommit": "SELF",
+      "phaseBEvidenceCommit": "299761628087b8d7177ee2912d82e204b0b67c00",
       "phaseBPaths": [
         "integrations/multichain/evm-policy/OmegaEthVault.sol",
         "integrations/multichain/evm-policy/native-ledger.mjs",
@@ -1273,7 +1273,7 @@
       "family": "stellar",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "INCOMPLETE",
+      "phaseB": "COMPLETE",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1357,7 +1357,61 @@
       ],
       "evidenceCommit": "eb423bec9fe3f82fb9a4285a4565e9751e8df275",
       "blockers": [],
-      "nextMissingOperation": "Reconcile existing native policy code/evidence and close missing canonical native positive/negative checks; retain unchanged proof."
+      "nextMissingOperation": "Phase C gated by all active Phase B rows; retain target-specific native Stellar evidence. Long-term archival/restoration and non-classic actors are outside verified scope.",
+      "phaseBEvidenceCommit": "SELF",
+      "phaseBPaths": [
+        "integrations/multichain/stellar-policy/src/lib.rs",
+        "integrations/multichain/stellar-policy/client.mjs",
+        "integrations/multichain/stellar-policy/authorization.mjs",
+        "integrations/multichain/stellar-policy/core-signing.mjs",
+        "integrations/multichain/stellar-policy/run-validator-disposable.sh",
+        "integrations/multichain/stellar-policy/local-protocol-config.mjs",
+        "integrations/multichain/stellar-policy/validator-check.mjs",
+        "integrations/multichain/stellar-policy/README.md"
+      ],
+      "phaseBPackages": [
+        {
+          "name": "Soroban SDK",
+          "version": "23.5.3",
+          "license": "Apache-2.0",
+          "lock": "integrations/multichain/stellar-policy/Cargo.lock"
+        },
+        {
+          "name": "@stellar/stellar-sdk",
+          "version": "17.5.0",
+          "license": "Apache-2.0",
+          "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "stellar-xdr CLI",
+          "version": "23.0.0",
+          "license": "Apache-2.0",
+          "sha256": "17361cbd00976655815c0e96cd0cbf895f2b66aa1f137e9faf309213124b6fdb",
+          "source": "https://github.com/stellar/rs-stellar-xdr/releases/tag/v23.0.0",
+          "notice": "integrations/multichain/stellar-policy/LICENSE-stellar-xdr"
+        },
+        {
+          "name": "Stellar Quickstart local protocol settings",
+          "version": "7d97eb9c6312bb276d2b61bc3aebb820ae664e72",
+          "license": "Apache-2.0",
+          "source": "https://github.com/stellar/quickstart/tree/7d97eb9c6312bb276d2b61bc3aebb820ae664e72/local",
+          "integrity": {
+            "enableSha256": "ebd4658f8aba1f823e74e609f1c6393f29b29d8430810e075b6f55b28ca911bf",
+            "testnetP23Sha256": "aa87af45605997f775064824a7490cf856cb2025699ec66d05a334fab392d001"
+          },
+          "notice": "integrations/multichain/stellar-policy/upstream-quickstart/LICENSE"
+        }
+      ],
+      "phaseBEvidence": [
+        {
+          "path": "integrations/multichain/stellar-policy/evidence-validator-20261220.json",
+          "sha256": "1f00f47210dc3051f77892f20db2db66dd1ea01385cbb89f56030b457b760454",
+          "scope": "Stellar Core and RPC 23.0.2, actual isolated standalone Core ledger with independent captive-Core RPC ingestion, protocol 23, exact native WASM",
+          "positive": "13 successful mined transactions incl enrollment, heartbeat, fresh guardian M-of-N approvals, 10000000 stroops fixed recovery and owner cancellation, plus 8 successful protocol settings upgrade transactions",
+          "negative": "14 mined failures incl unauthorized and duplicate enrollment, early approval, unauthorized heartbeat, outsider and duplicate approval, underquorum, invalidated signed stale approval, stale round, reset inactivity, altered destination, closed recovery, unauthorized cancellation and cancelled recovery. Exact signed recovery replay rejected.",
+          "limitations": "Contract-held XLM only; classic single-key actors; standalone local validator not public consensus; archival/restoration and nonclassic account authorization not tested."
+        }
+      ]
     },
     {
       "network": "Cardano",
