@@ -3,8 +3,8 @@
   "asOf": "2026-12-20",
   "controllingDirective": "a657a092e448e7ef80485025c5c304888e2647e3",
   "cumulativeParent": {
-    "github": "17d5e390d05864a73ab3258f2427b94cbd191190",
-    "gitlab": "3737415f36bde5c934f55a0f806e166782a2d938"
+    "github": "d90b7b47f28f0be2e1fee593811aa350ba4cca35",
+    "gitlab": "fe118ef829ae5703f560b1dcb590a711113c77bf"
   },
   "phase": "B IN PROGRESS \u2014 Phase A complete for all non-frozen targets; Phase C gated",
   "gate": "Phase A COMPLETE for all 21 active targets; Phase B requires native positive and negative canonical recovery execution on each active target. Phase C requires every non-frozen Phase B row COMPLETE. Sui FROZEN. No production readiness or legal novelty claim.",
@@ -181,7 +181,7 @@
       "evidenceCommit": "048c8ab5dc7f63e316f557ee751e51fe33ede8ea",
       "blockers": [],
       "nextMissingOperation": "Phase C gated until all non-frozen Phase B targets complete.",
-      "phaseBEvidenceCommit": "SELF",
+      "phaseBEvidenceCommit": "d90b7b47f28f0be2e1fee593811aa350ba4cca35",
       "phaseBEvidence": [
         {
           "path": "integrations/multichain/evm-policy/evidence-xdc-20261220.json",
@@ -624,7 +624,7 @@
       "evidenceCommit": "89a6e60a788311511468b445837d70c1dc37afc5",
       "blockers": [],
       "nextMissingOperation": "Phase C gated until all non-frozen Phase B targets complete.",
-      "phaseBEvidenceCommit": "SELF",
+      "phaseBEvidenceCommit": "d90b7b47f28f0be2e1fee593811aa350ba4cca35",
       "phaseBEvidence": [
         {
           "path": "integrations/multichain/evm-policy/evidence-arbitrum-20261220.json",
@@ -1106,11 +1106,14 @@
         }
       ],
       "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
-      "blockers": [],
+      "blockers": [
+        "Actual pinned Core 28.0 regtest demonstrated mature arbitrary-recipient recovery. Native UTxO renewal resets age and consumes past approvals, but the enrolled script lacks a chain-enforced destination constraint; no key erasure trust or off-chain approval substitution."
+      ],
       "nextMissingOperation": "Investigate native destination-constrained solution without off-chain custody/erasure trust; preserve prior reduced-policy proof.",
       "phaseBBlockers": [
         "Native existing relative timelock/multisig candidate does not constrain guardian destination; no generally available activated output covenant in reviewed native script. Cannot count reduced semantics. A new constrained native design or demonstrated equivalent required."
-      ]
+      ],
+      "phaseBConstraintRecord": "engineering/phase-b-native-constraints-20261220.md"
     },
     {
       "network": "Litecoin",
@@ -1144,11 +1147,14 @@
         }
       ],
       "evidenceCommit": "8a1049b270e59fc1001eacdde9dbdf4096eb485e",
-      "blockers": [],
+      "blockers": [
+        "Pinned 0.21.4 interpreter has no applicable native output restriction in reviewed script path; no canonical fixed-destination guardian recovery implementation or evidence. Ordinary transfer only."
+      ],
       "nextMissingOperation": "Investigate native destination-constrained solution without off-chain custody/erasure trust; preserve prior reduced-policy proof.",
       "phaseBBlockers": [
         "Native existing relative timelock/multisig candidate does not constrain guardian destination; no generally available activated output covenant in reviewed native script. Cannot count reduced semantics. A new constrained native design or demonstrated equivalent required."
-      ]
+      ],
+      "phaseBConstraintRecord": "engineering/phase-b-native-constraints-20261220.md"
     },
     {
       "network": "Dogecoin",
@@ -1182,11 +1188,14 @@
         }
       ],
       "evidenceCommit": "8a1049b270e59fc1001eacdde9dbdf4096eb485e",
-      "blockers": [],
+      "blockers": [
+        "Pinned 1.14.9 interpreter has no applicable native output restriction in reviewed script path; no canonical fixed-destination guardian recovery implementation or evidence. Ordinary transfer only."
+      ],
       "nextMissingOperation": "Investigate native destination-constrained solution without off-chain custody/erasure trust; preserve prior reduced-policy proof.",
       "phaseBBlockers": [
         "Native existing relative timelock/multisig candidate does not constrain guardian destination; no generally available activated output covenant in reviewed native script. Cannot count reduced semantics. A new constrained native design or demonstrated equivalent required."
-      ]
+      ],
+      "phaseBConstraintRecord": "engineering/phase-b-native-constraints-20261220.md"
     },
     {
       "network": "Bitcoin Cash",
@@ -1316,11 +1325,14 @@
         }
       ],
       "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
-      "blockers": [],
+      "blockers": [
+        "Pinned prior validated signer-list regular-key rotation permitted arbitrary replacement keys and no heartbeat-reset delay. Native escrow fixes destination but uses immutable timing, hash-preimage fulfillment and expiry-only cancellation, not owner-resettable native quorum/veto."
+      ],
       "nextMissingOperation": "Determine enforceable native constraints and evidence; do not claim canonical recovery from key rotation.",
       "phaseBBlockers": [
         "Native signer list/regular key path alone cannot enforce resettable inactivity and immutable destination; no XRPL mainnet Hooks assumption."
-      ]
+      ],
+      "phaseBConstraintRecord": "engineering/phase-b-native-constraints-20261220.md"
     },
     {
       "network": "Solana",
@@ -1557,7 +1569,7 @@
       "family": "cardano",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "INCOMPLETE",
+      "phaseB": "COMPLETE",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1611,6 +1623,23 @@
           "license": "BSD-3-Clause",
           "sha256": "625e6b3f7170876645a980a9c5813c1bba8b3182ba2d06f002b8dcbb599b9f1f",
           "source": "https://go.dev/dl/"
+        },
+        {
+          "name": "Aiken official Linux musl complete archive",
+          "version": "1.1.24",
+          "license": "Apache-2.0",
+          "sha256": "c378acccdaf9533f3375ea623c948d3dcb21f7e8c5ecbb741162c53653470b13",
+          "source": "https://github.com/aiken-lang/aiken/releases/tag/v1.1.24",
+          "notice": "integrations/multichain/cardano-policy/guarded/LICENSE-aiken"
+        },
+        {
+          "name": "aiken-lang/stdlib",
+          "version": "v4.0.0",
+          "license": "Apache-2.0",
+          "localSortedFileDigestSha256": "7e54c07da2cf2e317a77bf252f2f343941fd3f9888f35665ad8e7c5cae036619",
+          "source": "https://github.com/aiken-lang/stdlib/tree/v4.0.0",
+          "lock": "integrations/multichain/cardano-policy/guarded/aiken.lock",
+          "notice": "integrations/multichain/cardano-policy/guarded/LICENSE-stdlib"
         }
       ],
       "integrationPaths": [
@@ -1621,7 +1650,14 @@
         "integrations/multichain/native-cardano/peer/main.go",
         "integrations/multichain/native-cardano/run-disposable.sh",
         "integrations/multichain/native-cardano/verify-receipt.py",
-        "integrations/multichain/native-cardano/README.md"
+        "integrations/multichain/native-cardano/README.md",
+        "integrations/multichain/cardano-policy/guarded/validators/omega_guarded.ak",
+        "integrations/multichain/cardano-policy/guarded/plutus.json",
+        "integrations/multichain/cardano-policy/guarded/client.mjs",
+        "integrations/multichain/cardano-policy/guarded/README.md",
+        "integrations/multichain/cardano-policy/native-check.mjs",
+        "integrations/multichain/native-cardano/run-policy-disposable.sh",
+        "integrations/multichain/cardano-policy/guarded/verify-native-evidence.mjs"
       ],
       "nativeRuntime": "Official Cardano node 11.2.4 Conway; one disposable producer and independent follower on loopback only; native N2N TxSubmission2 and ChainSync/BlockFetch",
       "evidence": [
@@ -1642,11 +1678,29 @@
       ],
       "evidenceCommit": "88d4cbfc1d5d6a570eb742af26ee834ce589e2c1",
       "blockers": [],
-      "nextMissingOperation": "Reconcile existing native policy code/evidence and close missing canonical native positive/negative checks; retain unchanged proof.",
+      "nextMissingOperation": "Phase C gated until all non-frozen Phase B targets complete.",
       "priorEvidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
       "resolvedBlockers": [
         "AF_UNIX remains unavailable; native N2N loopback uses optional local socket omission and standard upstream protocol, not gRPC (gRPC requires local node socket).",
         "Initial N2N attempts timed out before official 60s TxSubmissionInitDelay; documented isolated node configuration set delay to 0. Actual final runner exit 0."
+      ],
+      "phaseBEvidenceCommit": "SELF",
+      "phaseBEvidence": [
+        {
+          "path": "integrations/multichain/cardano-policy/guarded/evidence-native-20261220.json",
+          "sha256": "9b0da1a6c04934930c3f23b4c404c0f4a015c16e7a832228aea2dfb7e230c19d",
+          "scope": "Actual Conway native ADA escrow, producer and independent follower, owner-authorized one-shot marker. No emulator or public ledger claim.",
+          "positive": "8 native valid receipts (3 funding/collateral and 5 policy transitions). Fixed 20 ADA recovery, owner cancellation returning 20 ADA, guardian co-signing, heartbeat advances timestamp and replaces marked output.",
+          "negative": "7 native included phase-two-invalid receipts (unauthorized/duplicate enrollment, guardian heartbeat, inactivity, underquorum, wrong destination, guardian cancel), 3 native mempool denials (stale signed outpoint after heartbeat, fresh signed recovery and cancellation replays).",
+          "limitations": "Exact same terminal signed bytes not separately reoffered; actual fresh signed consumed-outpoint attempts denied. Guarded native ADA only; historical multiasset emulator evidence distinct. Raw runner phaseBComplete false pending receipt reconciliation."
+        },
+        {
+          "path": "integrations/multichain/cardano-policy/guarded/evidence-reconciliation-20261220.json",
+          "sha256": "31f194812d0168ab0dba63aa77ebed2b489ace8d46dfb9acd3a9caf37cece204",
+          "scope": "Post-run exact signed CBOR hash, marker, signer, input, native output and independent follower record reconciliation; not a second ledger test.",
+          "positive": "Actual raw native evidence meets canonical recovery requirement on guarded ADA escrow; two exact 20,000,000 lovelace payouts and consumed lineage verified.",
+          "negative": "Actual stale and terminal inputs match spent vault outputs and native denial records. No additional exact-byte replay claim."
+        }
       ]
     },
     {
@@ -2132,7 +2186,7 @@
       "family": "polkadot",
       "targetSource": "December 19 execution specification mandatory inventory",
       "phaseA": "COMPLETE",
-      "phaseB": "INCOMPLETE",
+      "phaseB": "BLOCKED",
       "phaseC": "GATED",
       "packages": [
         {
@@ -2224,11 +2278,14 @@
         }
       ],
       "evidenceCommit": "44c6f87b687dfbc0f6107818fc3b9933b329047d",
-      "blockers": [],
-      "nextMissingOperation": "Investigate target-native constrained runtime or approved equivalent; no generic pallet-recovery completion.",
+      "blockers": [
+        "Exact Fellowship v2.7.2 relay runtime has no Recovery/Contracts/Revive pallet. Scheduler requires privileged governance origins, not user vaults. Prior Rococo Recovery test established attempt-relative delay and unconstrained call authority, not canonical relay policy."
+      ],
+      "nextMissingOperation": "A target-native constrained relay runtime mechanism (not Asset Hub substitute), with owner enrollment, heartbeat-reset inactivity, quorum, fixed rescue, owner cancellation and replay resistance.",
       "phaseBBlockers": [
         "Existing pallet-recovery proof does not enforce canonical resettable inactivity and fixed rescue destination."
-      ]
+      ],
+      "phaseBConstraintRecord": "engineering/phase-b-native-constraints-20261220.md"
     },
     {
       "network": "Sui",

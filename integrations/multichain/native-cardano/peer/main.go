@@ -113,7 +113,8 @@ func scan(addr, good, bad string) error {
 				}
 				found = true
 				outputs := []map[string]any{}
-				for _, out := range tx.Outputs() {
+				for _, produced := range tx.Produced() {
+					out := produced.Output
 					a := out.Address()
 					outputs = append(outputs, map[string]any{"address": a.String(), "lovelace": out.Amount().String()})
 				}

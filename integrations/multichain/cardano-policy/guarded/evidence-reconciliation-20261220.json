@@ -1,0 +1,20 @@
+{
+  "nativeRecordsReconciled": true,
+  "successes": 8,
+  "nativePhase2Invalid": 7,
+  "nativeMempoolDenials": 3,
+  "recovery": "4f0a562a7fff7f8032f6f13dd57e35936abb86beda15fc4480f747e21d600389",
+  "rescued": {
+    "address": "addr_test1vz85a9vv5afcq5qvkyclnug7ryd7unrczkh9rzr82naqm7c99rr4s",
+    "lovelace": "20000000"
+  },
+  "cancellation": "1ca8b331e46a84945d04d2016697e0689f1989d885bdce9432ba586a74931207",
+  "returned": {
+    "address": "addr_test1vzkgyr7yev6k38yyrgq2nw87aedkz9hem4d2wjrlfcm27jget8zw9",
+    "lovelace": "20000000"
+  },
+  "staleOutpoint": "3baf0fed723889e0a16b9312469f210dd04d285c7d5f1be5df1043e470715b84#0",
+  "consumedVault": "e99cce6faa978b6b54beb92fd9f19dba20d588f151ce74dbf1c4b1550a509a28#0",
+  "exactSignedTerminalReplaySeparatelyTested": false,
+  "scope": "Native one-shot UTxO replay denials and exact independently read payouts; not a new native run."
+}
