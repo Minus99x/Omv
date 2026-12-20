@@ -2,7 +2,7 @@
   "schema": "omegavault.coverage-matrix.v1",
   "asOf": "2026-12-19",
   "controllingDirective": "a657a092e448e7ef80485025c5c304888e2647e3",
-  "cumulativeParent": "048c8ab5dc7f63e316f557ee751e51fe33ede8ea",
+  "cumulativeParent": "44c6f87b687dfbc0f6107818fc3b9933b329047d",
   "phase": "A",
   "gate": "No Phase B or C until every non-frozen row is Phase A COMPLETE; COMPLETE refers only to verified native infrastructure boundaries on stated disposable environment. No claim of production readiness or novel recovery completion.",
   "inventorySources": [
@@ -198,7 +198,7 @@
           "negative": "Local Bor RPC 18548 connection refused; no pairing or Polygon transfer"
         }
       ],
-      "evidenceCommit": "SELF",
+      "evidenceCommit": "44c6f87b687dfbc0f6107818fc3b9933b329047d",
       "blockers": [
         "Actual native Heimdall single-validator startup works. Bor genesis requires compatible validator/span/contract configuration and paired native chain; local Bor RPC not listening, no POL receipt."
       ],
@@ -318,21 +318,38 @@
           "license": "MIT",
           "integrity": "sha512-Ly6SlsVJ3mj+b18W3R8gNufB7dTICT105fJhodGAGgyC2oqnBAhqSiNDJ8V8DLY05cCz81GLI0CU5vNYA1EC/w==",
           "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "nitro complete official OCI image",
+          "version": "3.13.0-b72783f",
+          "license": "BUSL-1.1 (local non-production use only here; review exact Additional Use Grant)",
+          "integrity": "sha256:6af534165e6154c87c3e855c1c3f98064a0978dd537730970547433c8bc904e6",
+          "source": "https://github.com/OffchainLabs/nitro/releases/tag/v3.13.0",
+          "repository": "offchainlabs/nitro-node",
+          "pin": "integrations/multichain/runtime-acquisition/rollups/pins.json"
         }
       ],
       "integrationPaths": [
         "integrations/multichain/enrollment.mjs",
-        "integrations/multichain/safe.mjs"
+        "integrations/multichain/safe.mjs",
+        "integrations/multichain/runtime-acquisition/rollups/acquire.sh",
+        "integrations/multichain/runtime-acquisition/rollups/verify-image.py"
       ],
-      "nativeRuntime": "Nitro required; not integrated",
-      "evidence": [],
-      "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
+      "nativeRuntime": "Official full Nitro OCI image acquired, digest-verified; native version v3.13.0+b72783f verified",
+      "evidence": [
+        {
+          "path": "integrations/multichain/runtime-acquisition/rollups/acquisition-evidence-20261219.log",
+          "scope": "All OCI layers and manifest/config descriptor validation; native version probes only",
+          "positive": "Official full Nitro OCI image acquired, digest-verified; native version v3.13.0+b72783f verified",
+          "negative": "Native local ArbOS initialization and paired L1+L2 execution not verified; BUSL-1.1 local nonproduction only"
+        }
+      ],
+      "evidenceCommit": "SELF",
       "blockers": [
-        "No verified Nitro local execution.",
-        "Shared EVM SDKs are not evidence of this network's functionality",
-        "Official Nitro v3.13.0 GitHub release API returned zero binary assets; Docker and Podman unavailable. Complete native Nitro/rollup L1+L2 tooling not acquired."
+        "Native local ArbOS initialization and paired L1+L2 execution not verified; BUSL-1.1 local nonproduction only",
+        "No native transaction confirmation or authorization rejection on this network; EVM family is not proof."
       ],
-      "nextMissingOperation": "Acquire official source or complete compatible image and local rollup genesis tooling; verify isolated native receipt"
+      "nextMissingOperation": "Initialize isolated official native Nitro local chain, submit ordinary transfer, then verify paired L1/L2 path"
     },
     {
       "network": "Optimism",
@@ -362,21 +379,47 @@
           "license": "MIT",
           "integrity": "sha512-Ly6SlsVJ3mj+b18W3R8gNufB7dTICT105fJhodGAGgyC2oqnBAhqSiNDJ8V8DLY05cCz81GLI0CU5vNYA1EC/w==",
           "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "op-node complete official OCI image",
+          "version": "1.22.0",
+          "license": "MIT (Optimism tag; upstream dependencies retain licenses)",
+          "integrity": "sha256:1b7c79aee34f3226a02b965629aaf9726c5236f7f131c3187664c8504cc81e80",
+          "source": "https://github.com/ethereum-optimism/optimism/releases/tag/op-node%2Fv1.22.0",
+          "repository": "us-docker.pkg.dev/oplabs-tools-artifacts/images/op-node",
+          "pin": "integrations/multichain/runtime-acquisition/rollups/pins.json"
+        },
+        {
+          "name": "op-reth complete official OCI image",
+          "version": "2.12.0",
+          "license": "MIT / Apache-2.0 (exact upstream Reth subtree notices; other dependencies retain licenses)",
+          "integrity": "sha256:bf3e702c169ae0f1f011c68b26da7bceaa400fe3dacdada4328f5cdd31194f59",
+          "source": "https://github.com/ethereum-optimism/optimism/releases/tag/op-reth%2Fv2.12.0",
+          "repository": "us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth",
+          "pin": "integrations/multichain/runtime-acquisition/rollups/pins.json"
         }
       ],
       "integrationPaths": [
         "integrations/multichain/enrollment.mjs",
-        "integrations/multichain/safe.mjs"
+        "integrations/multichain/safe.mjs",
+        "integrations/multichain/runtime-acquisition/rollups/acquire.sh",
+        "integrations/multichain/runtime-acquisition/rollups/verify-image.py"
       ],
-      "nativeRuntime": "op-geth + op-node required; not integrated",
-      "evidence": [],
-      "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
+      "nativeRuntime": "Official full op-node and op-reth OCI images acquired and digest-verified; op-node version verified",
+      "evidence": [
+        {
+          "path": "integrations/multichain/runtime-acquisition/rollups/acquisition-evidence-20261219.log",
+          "scope": "All OCI layers and manifest/config descriptor validation; native version probes only",
+          "positive": "Official full op-node and op-reth OCI images acquired and digest-verified; op-node version verified",
+          "negative": "op-reth --version exits 1: GLIBC_2.44 not found; no paired L1/L2 execution"
+        }
+      ],
+      "evidenceCommit": "SELF",
       "blockers": [
-        "No verified OP Stack local execution.",
-        "Shared EVM SDKs are not evidence of this network's functionality",
-        "Official ethereum-optimism/optimism latest release is op-deployer/v0.10.1 with deployer binaries only; op-geth v1.101702.3 release had no binary asset; Docker and Podman not installed. No paired L1/L2 native path."
+        "op-reth --version exits 1: GLIBC_2.44 not found; no paired L1/L2 execution",
+        "No native transaction confirmation or authorization rejection on this network; EVM family is not proof."
       ],
-      "nextMissingOperation": "Acquire compatible official op-geth/op-node and local rollup genesis/sequencer tooling; verify isolated receipt"
+      "nextMissingOperation": "Use matching official image runtime libraries or compatible official runtime, initialize local paired L1/L2 and verify native transfer"
     },
     {
       "network": "Base",
@@ -406,21 +449,38 @@
           "license": "MIT",
           "integrity": "sha512-Ly6SlsVJ3mj+b18W3R8gNufB7dTICT105fJhodGAGgyC2oqnBAhqSiNDJ8V8DLY05cCz81GLI0CU5vNYA1EC/w==",
           "lock": "integrations/multichain/package-lock.json"
+        },
+        {
+          "name": "base-reth complete official OCI image",
+          "version": "1.2.0",
+          "license": "MIT (Base tag; Reth and upstream dependencies retain licenses)",
+          "integrity": "sha256:2c64822b23aebcffeceacf6150d94c4442bbda2950b6097f2f6ac3c6043dd111",
+          "source": "https://github.com/base/node/releases/tag/v1.2.0",
+          "repository": "ghcr.io/base/node-reth",
+          "pin": "integrations/multichain/runtime-acquisition/rollups/pins.json"
         }
       ],
       "integrationPaths": [
         "integrations/multichain/enrollment.mjs",
-        "integrations/multichain/safe.mjs"
+        "integrations/multichain/safe.mjs",
+        "integrations/multichain/runtime-acquisition/rollups/acquire.sh",
+        "integrations/multichain/runtime-acquisition/rollups/verify-image.py"
       ],
-      "nativeRuntime": "Base-specific OP Stack required; not integrated",
-      "evidence": [],
-      "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
+      "nativeRuntime": "Official full Base node OCI image acquired and digest-verified; base-reth-node and base-consensus 1.2.0 version verified",
+      "evidence": [
+        {
+          "path": "integrations/multichain/runtime-acquisition/rollups/acquisition-evidence-20261219.log",
+          "scope": "All OCI layers and manifest/config descriptor validation; native version probes only",
+          "positive": "Official full Base node OCI image acquired and digest-verified; base-reth-node and base-consensus 1.2.0 version verified",
+          "negative": "No Base-specific local ledger receipt or paired L1+L2 execution; basectl has no --version option"
+        }
+      ],
+      "evidenceCommit": "SELF",
       "blockers": [
-        "No verified Base-specific native execution.",
-        "Shared EVM SDKs are not evidence of this network's functionality",
-        "Official base/node v1.2.0 release API returned zero binary assets; Docker and Podman absent. Base-specific local OP Stack runtime not verified."
+        "No Base-specific local ledger receipt or paired L1+L2 execution; basectl has no --version option",
+        "No native transaction confirmation or authorization rejection on this network; EVM family is not proof."
       ],
-      "nextMissingOperation": "Acquire compatible official Base node and paired native L1/L2 local tooling, verify Base-specific receipt"
+      "nextMissingOperation": "Initialize Base-specific disposable local node and paired L1/L2 topology; verify native transfer"
     },
     {
       "network": "Avalanche C-Chain",
@@ -919,9 +979,10 @@
       "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
       "blockers": [
         "cardano-testnet and manual loopback start previously failed Network.Socket.socket: permission denied; no native full node receipt",
-        "Dec 19 exact SHA256-verified official archive re-acquired, explicit CARDANO_CLI/CARDANO_NODE resolved missing plan.json; cardano-testnet start still failed Network.Socket.socket: permission denied (Operation not permitted) at Testnet/Ping.hs:70:26. Same previously recorded native socket restriction; no new ledger evidence."
+        "Dec 19 exact SHA256-verified official archive re-acquired, explicit CARDANO_CLI/CARDANO_NODE resolved missing plan.json; cardano-testnet start still failed Network.Socket.socket: permission denied (Operation not permitted) at Testnet/Ping.hs:70:26. Same previously recorded native socket restriction; no new ledger evidence.",
+        "Current environment socket.socket(AF_UNIX, SOCK_STREAM) returns [Errno 1] Operation not permitted; AF_INET and AF_INET6 succeed. No unchanged node startup rerun."
       ],
-      "nextMissingOperation": "Retry verified Cardano runtime in environment with permitted loopback sockets; submit ordinary ADA transaction"
+      "nextMissingOperation": "Retry pinned Cardano runtime in environment supporting local AF_UNIX sockets; submit ordinary ADA transaction"
     },
     {
       "network": "TRON",
@@ -1290,7 +1351,7 @@
           "transactionHash": "0x1f011945ac3a61288f1e2c272366c78066cf86a5836aa0a3a1b4738774349232"
         }
       ],
-      "evidenceCommit": "SELF",
+      "evidenceCommit": "44c6f87b687dfbc0f6107818fc3b9933b329047d",
       "blockers": [],
       "nextMissingOperation": "Phase B gated by all other non-frozen Phase A targets"
     },

@@ -1,0 +1,55 @@
+{
+  "schema": "omegavault.rollup-runtime-pins.v1",
+  "platform": "linux/amd64",
+  "acquisitionTool": {
+    "name": "google/go-containerregistry crane",
+    "version": "0.22.1",
+    "sha256": "0ab7a1d6932a213aed964ce97666c3077fe691c8606413674a8b3e0b9ec4cda0",
+    "license": "Apache-2.0",
+    "source": "https://github.com/google/go-containerregistry/releases/tag/v0.22.1"
+  },
+  "images": {
+    "op-node": {
+      "version": "1.22.0",
+      "repository": "us-docker.pkg.dev/oplabs-tools-artifacts/images/op-node",
+      "digest": "sha256:1b7c79aee34f3226a02b965629aaf9726c5236f7f131c3187664c8504cc81e80",
+      "source": "https://github.com/ethereum-optimism/optimism/releases/tag/op-node%2Fv1.22.0",
+      "license": "MIT (Optimism tag; upstream dependencies retain licenses)",
+      "executables": [
+        "usr/local/bin/op-node"
+      ]
+    },
+    "op-reth": {
+      "version": "2.12.0",
+      "repository": "us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth",
+      "digest": "sha256:bf3e702c169ae0f1f011c68b26da7bceaa400fe3dacdada4328f5cdd31194f59",
+      "source": "https://github.com/ethereum-optimism/optimism/releases/tag/op-reth%2Fv2.12.0",
+      "license": "MIT / Apache-2.0 (exact upstream Reth subtree notices; other dependencies retain licenses)",
+      "executables": [
+        "usr/local/bin/op-reth"
+      ]
+    },
+    "base-reth": {
+      "version": "1.2.0",
+      "repository": "ghcr.io/base/node-reth",
+      "digest": "sha256:2c64822b23aebcffeceacf6150d94c4442bbda2950b6097f2f6ac3c6043dd111",
+      "source": "https://github.com/base/node/releases/tag/v1.2.0",
+      "license": "MIT (Base tag; Reth and upstream dependencies retain licenses)",
+      "executables": [
+        "app/base-reth-node",
+        "app/base-consensus",
+        "app/basectl"
+      ]
+    },
+    "nitro": {
+      "version": "3.13.0-b72783f",
+      "repository": "offchainlabs/nitro-node",
+      "digest": "sha256:6af534165e6154c87c3e855c1c3f98064a0978dd537730970547433c8bc904e6",
+      "source": "https://github.com/OffchainLabs/nitro/releases/tag/v3.13.0",
+      "license": "BUSL-1.1 (local non-production use only here; review exact Additional Use Grant)",
+      "executables": [
+        "usr/local/bin/nitro"
+      ]
+    }
+  }
+}

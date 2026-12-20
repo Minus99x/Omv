@@ -1,0 +1,28 @@
+OMEGAVAULT_ROLLUP_ACQUISITION {"allDescriptorsVerified": true, "configDigest": "sha256:95c27e6697782c189426a47273e6a6950951584e6071da5bc5c80aa75c8e51af", "executables": {"usr/local/bin/op-node": "7e51211cbc767f1aefb1ca94502ed1445edc9f824185156efa6edc874e00a701"}, "layers": 1, "manifestDigest": "sha256:1b7c79aee34f3226a02b965629aaf9726c5236f7f131c3187664c8504cc81e80", "name": "op-node", "platform": "linux/amd64", "scope": "acquisition only; no ledger execution", "version": "1.22.0"}
+OMEGAVAULT_ROLLUP_ACQUISITION {"allDescriptorsVerified": true, "configDigest": "sha256:aee82c8247ecbbcfc6eab6deeb1a8c3b88a427a565b6fb00de668746ec57ebfb", "executables": {"usr/local/bin/op-reth": "b669c04bc82188eba67c3caf6f3420403a2d9f86ca6a6b7281b8c8b7ce9245d6"}, "layers": 1, "manifestDigest": "sha256:bf3e702c169ae0f1f011c68b26da7bceaa400fe3dacdada4328f5cdd31194f59", "name": "op-reth", "platform": "linux/amd64", "scope": "acquisition only; no ledger execution", "version": "2.12.0"}
+OMEGAVAULT_ROLLUP_ACQUISITION {"allDescriptorsVerified": true, "configDigest": "sha256:ab703de58efc01aec520adcf99251168b62ea1a91e266867b73298029c94dd0e", "executables": {"app/base-consensus": "2b123861905118393b844eb93c6bdfe4f1e8adbe6357a98513ae5f29f95caf25", "app/base-reth-node": "3080cf167235c0608b2aa16984de7073ca1242c39935c89ff7089e15a957325f", "app/basectl": "bb9c9cc02f7f2e25cf0cc1357f146699a89bf91606e43b587aeab372748ba9fb"}, "layers": 10, "manifestDigest": "sha256:2c64822b23aebcffeceacf6150d94c4442bbda2950b6097f2f6ac3c6043dd111", "name": "base-reth", "platform": "linux/amd64", "scope": "acquisition only; no ledger execution", "version": "1.2.0"}
+
+OMEGAVAULT_ROLLUP_ACQUISITION {"allDescriptorsVerified": true, "configDigest": "sha256:86b00284858237a7211efa1c217827b820bf0344f8a393ef5f3c098109048d7a", "executables": {"usr/local/bin/nitro": "44b2f58269d77182ee247e54506bdd76299de7a961b6d95d829a8198f967d239"}, "layers": 32, "manifestDigest": "sha256:6af534165e6154c87c3e855c1c3f98064a0978dd537730970547433c8bc904e6", "name": "nitro", "platform": "linux/amd64", "scope": "acquisition only; no ledger execution", "version": "3.13.0-b72783f"}
+
+=== op-node --version
+op-node version v1.22.0-f3c48c1d-1795708719
+exit=0
+=== op-reth --version
+/tmp/omega-phase-a/op-reth-bins/op-reth: /lib/x86_64-linux-gnu/libm.so.6: version `GLIBC_2.44' not found (required by /tmp/omega-phase-a/op-reth-bins/op-reth)
+exit=1
+=== base-consensus --version
+base-consensus 1.2.0
+exit=0
+=== base-reth-node --version
+base-reth-node 1.2.0
+exit=0
+=== basectl --version
+error: unexpected argument '--version' found
+
+Usage: basectl [OPTIONS] [COMMAND]
+
+For more information, try '--help'.
+exit=2
+=== nitro --version
+v3.13.0+b72783f-20261116T155937Z
+exit=0
