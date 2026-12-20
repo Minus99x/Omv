@@ -2,7 +2,7 @@
   "schema": "omegavault.coverage-matrix.v1",
   "asOf": "2026-12-20",
   "controllingDirective": "a657a092e448e7ef80485025c5c304888e2647e3",
-  "cumulativeParent": "514411c5db2a32774f6299d14ac612faaf615125",
+  "cumulativeParent": "87da9a30c6b1f5cec98a0084c1b819139168a74e",
   "phase": "A",
   "gate": "No Phase B or C until every non-frozen row is Phase A COMPLETE; COMPLETE refers only to verified native infrastructure boundaries on stated disposable environment. No claim of production readiness or novel recovery completion.",
   "inventorySources": [
@@ -264,7 +264,7 @@
           "negative": "Wrong chain, unfunded signer, replay rejected; no peers; bridge disabled"
         }
       ],
-      "evidenceCommit": "SELF",
+      "evidenceCommit": "87da9a30c6b1f5cec98a0084c1b819139168a74e",
       "blockers": [],
       "nextMissingOperation": "None for ordinary native Phase A infrastructure; external L1 checkpoint, bridge state-sync event delivery and settlement not verified or claimed. Phase B gated.",
       "limitations": [
@@ -432,7 +432,7 @@
       "network": "Optimism",
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
-      "phaseA": "INCOMPLETE",
+      "phaseA": "COMPLETE",
       "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
@@ -502,6 +502,20 @@
           "license": "MIT",
           "sha256": "0607b2a7f1544bfe6220b8eea975a341538ba3873abe6b1c566118ca30638bcc",
           "source": "https://github.com/ethereum-optimism/optimism/releases/tag/op-deployer%2Fv0.9.0"
+        },
+        {
+          "name": "Foundry full Linux amd64 release archive (Anvil)",
+          "version": "1.11.0",
+          "license": "MIT / Apache-2.0",
+          "sha256": "efd0d8fedb6d8d07c33a66ce3743fe146b63d5f7f673f3e5b77538a0e9088b99",
+          "source": "https://github.com/foundry-rs/foundry/releases/tag/v1.11.0"
+        },
+        {
+          "name": "OP Batcher full OCI linux/amd64",
+          "version": "1.19.1",
+          "license": "MIT",
+          "integrity": "sha256:c06e6574d5ebff687142538c25c6a3fc4742658bc1bdf0430b66aa55a81f2026",
+          "source": "https://github.com/ethereum-optimism/optimism/releases/tag/op-batcher%2Fv1.19.1"
         }
       ],
       "integrationPaths": [
@@ -511,9 +525,11 @@
         "integrations/multichain/runtime-acquisition/rollups/verify-image.py",
         "integrations/multichain/runtime-acquisition/rollups/prepare-op-reth-runtime.sh",
         "integrations/multichain/native-evm/prepare-op-dev-genesis.sh",
-        "integrations/multichain/native-evm/op-stack-el-transfer.mjs"
+        "integrations/multichain/native-evm/op-stack-el-transfer.mjs",
+        "integrations/multichain/native-evm/prepare-op-paired-genesis.sh",
+        "integrations/multichain/native-evm/op-stack-paired-transfer.mjs"
       ],
-      "nativeRuntime": "Official OP Reth 2.12.0 native local dev execution with upstream generated genesis; paired L1 consensus pending",
+      "nativeRuntime": "OP Reth 2.12.0 + OP Node 1.22.0 + OP Batcher 1.19.1; exact native op-deployer 0.9.0 generated L1/L2 on Anvil 1.11.0; native calldata batches and L1-derived safe L2 head",
       "evidence": [
         {
           "path": "integrations/multichain/runtime-acquisition/rollups/acquisition-evidence-20261219.log",
@@ -532,13 +548,20 @@
           "scope": "Native chain-specific local dev; no paired L1/settlement",
           "positive": "Native OP Reth chain 19881, L1Block predeploy; 100000000000000000 wei delivered in receipt 0x2b3974a8f283da427be97e1cc1faffa67bffe37e46d562bfbe3401c5f06990c8; owner proof",
           "negative": "Wrong chain, unfunded signer and nonce replay rejected; paired L1 consensus and settlement not verified"
+        },
+        {
+          "path": "integrations/multichain/native-evm/optimism-paired-evidence-20261220.log",
+          "scope": "Actual ordinary native L2 transfer, L1 calldata submission and L1-derived safe confirmation in isolated Anvil dev L1; no live PoS finality",
+          "positive": "100000000000000000 wei; receipt 0x107edcb957b2d3789e7c80fef36b4b770fdee042bd98f6405afd693b4b701d15; block 70 canonical, safe head 74; authorized native L1 batch receipt 0x5cb422f75f005e0e7457b7bfcdd9ed71aff0245127cbe4229bb953e9134410f6 and earlier accepted batches; ownership proof",
+          "negative": "Wrong chain, unfunded signer and nonce replay rejected"
         }
       ],
-      "evidenceCommit": "b40c0822bbef679dfd6f16ec5017498e33bb0c3b",
-      "blockers": [
-        "Paired L1 genesis generation expects non-nil 0 L1 cancun time offset; paired consensus/derivation and settlement unverified."
-      ],
-      "nextMissingOperation": "Reproduce exact official L1 genesis hash, initialize paired L1 and native rollup consensus; verify ordinary native transaction confirmation and settlement boundary"
+      "evidenceCommit": "SELF",
+      "blockers": [],
+      "nextMissingOperation": "None for ordinary native Phase A infrastructure; Phase B gated. No external L1 PoS finality, blob data availability, withdrawal or fault proof claim.",
+      "limitations": [
+        "Exact isolated L1 Anvil development fixture with local faucet balance injection, not Ethereum beacon consensus or public finality. Actual L1 calldata batches and L1-derived safe L2 confirmation."
+      ]
     },
     {
       "network": "Base",
@@ -591,6 +614,20 @@
           "license": "MIT",
           "sha256": "0607b2a7f1544bfe6220b8eea975a341538ba3873abe6b1c566118ca30638bcc",
           "source": "https://github.com/ethereum-optimism/optimism/releases/tag/op-deployer%2Fv0.9.0"
+        },
+        {
+          "name": "Foundry full Linux amd64 release archive (Anvil)",
+          "version": "1.11.0",
+          "license": "MIT / Apache-2.0",
+          "sha256": "efd0d8fedb6d8d07c33a66ce3743fe146b63d5f7f673f3e5b77538a0e9088b99",
+          "source": "https://github.com/foundry-rs/foundry/releases/tag/v1.11.0"
+        },
+        {
+          "name": "op-deployer full Linux amd64 release (Base exact devnet pin)",
+          "version": "0.6.0-rc.3",
+          "license": "MIT",
+          "sha256": "94f717892f8c92d8434b6505237d4a7307b8c3b8284a269de92530d4f9f4ab1f",
+          "source": "https://github.com/ethereum-optimism/optimism/releases/tag/op-deployer%2Fv0.6.0-rc.3"
         }
       ],
       "integrationPaths": [
@@ -599,7 +636,9 @@
         "integrations/multichain/runtime-acquisition/rollups/acquire.sh",
         "integrations/multichain/runtime-acquisition/rollups/verify-image.py",
         "integrations/multichain/native-evm/prepare-op-dev-genesis.sh",
-        "integrations/multichain/native-evm/op-stack-el-transfer.mjs"
+        "integrations/multichain/native-evm/op-stack-el-transfer.mjs",
+        "integrations/multichain/native-evm/prepare-op-paired-genesis.sh",
+        "integrations/multichain/native-evm/op-stack-paired-transfer.mjs"
       ],
       "nativeRuntime": "Base native 1.2.0 execution client starts from separate official generated local genesis; no block/receipt in dev mode",
       "evidence": [
@@ -614,13 +653,19 @@
           "scope": "Native chain-specific local dev; no paired L1/settlement",
           "positive": "Base-specific generated genesis, native local chain 19883 and L1Block predeploy recognized",
           "negative": "Funding receipt timeout; native latest block 0, connected peers 0; no completed transfer or negative tx evidence"
+        },
+        {
+          "path": "integrations/multichain/native-evm/base-paired-blocker-20261220.log",
+          "scope": "Native Base exact genesis and consensus startup attempt",
+          "positive": "Exact native L1 and L2 genesis hashes accepted; disposable genesis sequencer key provided",
+          "negative": "Base consensus exited 101: Failed to load genesis time from beacon client; no native Base transfer"
         }
       ],
-      "evidenceCommit": "b40c0822bbef679dfd6f16ec5017498e33bb0c3b",
+      "evidenceCommit": "SELF",
       "blockers": [
-        "Base native execution client accepted separate genesis, but initial funding receipt timed out with latest block 0; requires consensus pairing. Paired L1 genesis generation expects non-nil 0 L1 cancun time offset."
+        "Exact native L1/L2 genesis and matching disposable sequencer key fixed. Base consensus 1.2.0 panics requesting /eth/v1/beacon/genesis despite slot duration override. No native Base transfer or L1-derived confirmation."
       ],
-      "nextMissingOperation": "Reproduce exact official L1 genesis hash, initialize paired L1 and native rollup consensus; verify ordinary native transaction confirmation and settlement boundary"
+      "nextMissingOperation": "Acquire and integrate real local L1 beacon prerequisite or independently verify supported compatible native Base sequencing/derivation path; no mocked beacon."
     },
     {
       "network": "Avalanche C-Chain",

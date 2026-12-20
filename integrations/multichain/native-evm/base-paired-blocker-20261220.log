@@ -1,0 +1,3 @@
+Base native v1.2.0 paired attempt with exact 0.6.0-rc.3 genesis, disposable sequencer key, native Anvil v1.11.0 L1 and Base Reth accepted exact L1/L2 genesis hashes. Base consensus process exited 101 before any native Base receipt.
+thread 'main' (139) panicked at crates/consensus/providers/src/blobs.rs:61:14:
+Failed to load genesis time from beacon client: Backend("HTTP request failed: error sending request for url (http://127.0.0.1:28555/eth/v1/beacon/genesis)")
