@@ -2,12 +2,13 @@
 // Only explicitly configured isolated network fixtures; no external RPC.
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {JsonRpcProvider,Wallet,Interface,parseEther,keccak256,Transaction,getCreateAddress} from "ethers";
+import {JsonRpcProvider,Wallet,Interface,parseEther,keccak256,Transaction,getCreateAddress,decodeBase58,toBeHex,dataSlice,sha256} from "ethers";
 import {artifact} from "./compile.mjs";
 
 const [network,fixture]=process.argv.slice(2);
 const profiles={
-  bsc:{name:"BNB Smart Chain",endpoint:"http://127.0.0.1:18546",chainId:714,version:/v1\.8\.3/,genesis:"0x24ee72b4b5ace8183dbd3979312a395f8f06a611582d0926ad6971a92f4c33f4",delay:24n}
+  bsc:{name:"BNB Smart Chain",endpoint:"http://127.0.0.1:18546",chainId:714,version:/v1\.8\.3/,genesis:"0x24ee72b4b5ace8183dbd3979312a395f8f06a611582d0926ad6971a92f4c33f4",delay:24n},
+  avalanche:{name:"Avalanche C-Chain",endpoint:"http://127.0.0.1:19650/ext/bc/C/rpc",chainId:43112,genesis:"0xa8ba8fe99b2affb0ed27d0d8c825f6292c3c6f5eb9d53707504bea02ac9c1a9b",delay:12n}
 };
 const profile=profiles[network];assert(profile&&fixture,"unknown isolated ledger profile");
 assert.equal(readFileSync("/proc/net/dev","utf8").split("\n").slice(2).filter(Boolean).map(l=>l.split(":")[0].trim()).join(","),"lo");
@@ -17,8 +18,21 @@ const rpc=(method,params=[])=>p.send(method,params);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const hex=v=>"0x"+BigInt(v).toString(16);
 assert.equal(BigInt(await rpc("eth_chainId")),BigInt(chainId));
-assert.equal(await rpc("net_peerCount"),"0x0");
-assert.match(await rpc("web3_clientVersion"),profile.version);
+const info=async(method,params={})=>{
+  const r=await fetch("http://127.0.0.1:19650/ext/info",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method,params})});
+  assert(r.ok);const b=await r.json();assert(b.result);return b.result;
+};
+const isolated=async()=>{
+  if(network==="avalanche")assert.equal((await info("info.peers")).peers.length,0);
+  else assert.equal(await rpc("net_peerCount"),"0x0");
+};
+await isolated();
+let runtime;
+if(network==="avalanche"){
+  assert.equal(String((await info("info.getNetworkID")).networkID),"12345");
+  assert.equal((await info("info.isBootstrapped",{chain:"C"})).isBootstrapped,true);
+  runtime=await info("info.getNodeVersion");assert.equal(runtime.version,"avalanchego/1.15.4");assert.equal(runtime.vmVersions.evm,"avalanchego/1.15.4");
+}else{runtime=await rpc("web3_clientVersion");assert.match(runtime,profile.version);}
 const genesis=(await rpc("eth_getBlockByNumber",["0x0",false])).hash;
 assert.equal(genesis,profile.genesis);
 const iface=new Interface(artifact.abi);
@@ -37,20 +51,34 @@ const bal=async a=>BigInt(await rpc("eth_getBalance",[a,"latest"]));
 const nonce=async a=>Number(BigInt(await rpc("eth_getTransactionCount",[a,"pending"])));
 const latest=async()=>await rpc("eth_getBlockByNumber",["latest",false]);
 const waitEligible=async eligible=>{
-  for(let i=0;i<360;i++){if(BigInt((await latest()).timestamp)>=eligible)return;await wait(250)}
+  for(let i=0;i<360;i++){if(BigInt((await latest()).timestamp)>=eligible)return;
+    if(network==="avalanche"){
+      await wait(1000);
+      const raw=await dev.signTransaction({chainId,type:0,nonce:await nonce(dev.address),to:dev.address,value:0n,gasLimit:21000n,gasPrice:await txPrice()});
+      assert.equal((await receipt(await rpc("eth_sendRawTransaction",[raw]))).status,"0x1");
+    }else await wait(250);
+  }
   throw Error("clock timeout");
 };
-const evidence={runtime:await rpc("web3_clientVersion"),network:profile.name,chainId,genesis,compiler:artifact.compiler,creationHash:artifact.creationHash,receipts:{},denials:{}};
-const dev=await Wallet.fromEncryptedJson(readFileSync(fixture,"utf8"),"");
-assert.equal(dev.address,"0x59b02D4d2F94ea5c55230715a58EBb0b703bCD4B");
+const evidence={runtime,network:profile.name,chainId,genesis,compiler:artifact.compiler,creationHash:artifact.creationHash,receipts:{},denials:{}};
+const txPrice=async()=>network==="avalanche"?2n*BigInt(await rpc("eth_gasPrice")):price;
+let dev;
+if(network==="avalanche"){
+  const encoded=readFileSync(fixture,"utf8").match(/EWOQKeyStr\s*=\s*"([1-9A-HJ-NP-Za-km-z]+)"/)?.[1];assert(encoded);
+  const bytes=toBeHex(decodeBase58(encoded),36),key=dataSlice(bytes,0,32);
+  assert.equal(dataSlice(sha256(key),28),dataSlice(bytes,32));
+  dev=new Wallet(key);assert.equal(dev.address,"0x8db97C7cEcE249c2b98bDC0226Cc4C2A57BF52FC");
+}else{
+  dev=await Wallet.fromEncryptedJson(readFileSync(fixture,"utf8"),"");assert.equal(dev.address,"0x59b02D4d2F94ea5c55230715a58EBb0b703bCD4B");
+}
 for(const actor of [owner,...gs,outsider]){
-  const raw=await dev.signTransaction({chainId,type:0,nonce:await nonce(dev.address),to:actor.address,value:parseEther("5"),gasLimit:21000n,gasPrice:price});
+  const raw=await dev.signTransaction({chainId,type:0,nonce:await nonce(dev.address),to:actor.address,value:parseEther("5"),gasLimit:21000n,gasPrice:await txPrice()});
   const hash=await rpc("eth_sendRawTransaction",[raw]);
   assert.equal((await receipt(hash)).status,"0x1");
 }
 async function tx(label,actor,{to,data,value=0n},ok=true){
   const n=await nonce(actor.address);
-  const raw=await actor.signTransaction({chainId,type:0,nonce:n,gasPrice:price,gasLimit:3_000_000n,to,
+  const raw=await actor.signTransaction({chainId,type:0,nonce:n,gasPrice:await txPrice(),gasLimit:3_000_000n,to,
     data,value});
   const hash=keccak256(raw);
   assert.equal(Transaction.from(raw).from,actor.address);
@@ -145,7 +173,7 @@ assert.equal(await bal(canceled),0n);
 await act("canceledRecover",g1,canceled,"recover",1n,false);
 await act("canceledHeartbeat",owner,canceled,"heartbeat",1n,false);
 evidence.canceled={...(await state(canceled)),returnedWei:amount.toString()};
-assert.equal(await rpc("net_peerCount"),"0x0");
+await isolated();
 evidence.verified=true;
 console.log(JSON.stringify(evidence,null,2));
 await p.destroy();

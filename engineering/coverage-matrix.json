@@ -3,8 +3,8 @@
   "asOf": "2026-12-20",
   "controllingDirective": "a657a092e448e7ef80485025c5c304888e2647e3",
   "cumulativeParent": {
-    "github": "4009fdb6fdfc01b73ebd3c999a903fd2d92daf50",
-    "gitlab": "c6d0609a1cb13f0e06cc25f0e0883edf44663e9c"
+    "github": "99760c61932045506324b584f8ae94ad8b7c88a6",
+    "gitlab": "a3d44c6a91fe02f13d2c0dc4b21899568cc23b5b"
   },
   "phase": "B IN PROGRESS \u2014 Phase A complete for all non-frozen targets; Phase C gated",
   "gate": "Phase A COMPLETE for all 21 active targets; Phase B requires native positive and negative canonical recovery execution on each active target. Phase C requires every non-frozen Phase B row COMPLETE. Sui FROZEN. No production readiness or legal novelty claim.",
@@ -392,7 +392,7 @@
       "evidenceCommit": "eb423bec9fe3f82fb9a4285a4565e9751e8df275",
       "blockers": [],
       "nextMissingOperation": "Phase C gated by all active Phase B rows; retain target-specific native Parlia evidence.",
-      "phaseBEvidenceCommit": "SELF",
+      "phaseBEvidenceCommit": "99760c61932045506324b584f8ae94ad8b7c88a6",
       "phaseBPaths": [
         "integrations/multichain/evm-policy/OmegaEthVault.sol",
         "integrations/multichain/evm-policy/native-ledger.mjs",
@@ -826,7 +826,7 @@
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "INCOMPLETE",
+      "phaseB": "COMPLETE",
       "phaseC": "GATED",
       "packages": [
         {
@@ -868,7 +868,39 @@
       ],
       "evidenceCommit": "379e8c13a293eb77d52b566e4b055f92b31dc944",
       "blockers": [],
-      "nextMissingOperation": "Implement or reconcile native Phase B recovery semantics and retain target-specific positive and negative execution evidence; no unchanged Phase A retest."
+      "nextMissingOperation": "Phase C gated by all active Phase B rows; retain target-specific native Avalanche evidence.",
+      "phaseBEvidenceCommit": "SELF",
+      "phaseBPaths": [
+        "integrations/multichain/evm-policy/OmegaEthVault.sol",
+        "integrations/multichain/evm-policy/native-ledger.mjs",
+        "integrations/multichain/native-evm/run-avalanche-local.sh"
+      ],
+      "phaseBPackages": [
+        {
+          "name": "solc",
+          "version": "0.8.26",
+          "license": "MIT wrapper / GPL-3.0 compiler",
+          "lock": "integrations/multichain/evm-policy/package-lock.json",
+          "integrity": "sha512-yiPQNVf5rBFHwN6SIf3TUUvVAFKcQqmSUFeq+fb6pNRCo0ZCgpYOZDi3BVoezCPIAcKrVYd/qXlBLUP9wVrZ9g=="
+        },
+        {
+          "name": "@openzeppelin/contracts",
+          "version": "5.6.1",
+          "license": "MIT",
+          "lock": "integrations/multichain/package-lock.json",
+          "integrity": "sha512-Ly6SlsVJ3mj+b18W3R8gNufB7dTICT105fJhodGAGgyC2oqnBAhqSiNDJ8V8DLY05cCz81GLI0CU5vNYA1EC/w=="
+        }
+      ],
+      "phaseBEvidence": [
+        {
+          "path": "integrations/multichain/evm-policy/evidence-avalanche-20261220.json",
+          "sha256": "8a9e03b7b0f8f96b2290772386a6c8594e3591b425f5fd5eafba16d54d17e3c2",
+          "scope": "Native AvalancheGo 1.15.4 C-Chain chain 43112, local network 12345 isolated single-validator consensus; exact unchanged EVM vault independently executed",
+          "positive": "8 mined successes incl owner enrollment, heartbeat reset, distinct 2-of-3 quorum, fixed 1 AVAX payout, cancellation with gas separately reconciled",
+          "negative": "17 mined reverts: duplicate guardian and owner guardian enrollment, wrong roles, early and insufficient quorum, duplicated/stale approvals, reset, alternate destination and unauthorized cancellation, terminal replay; exact signed replay rejected",
+          "limitations": "Native contract-held AVAX only; explicit heartbeat, rejecting rescue atomic revert, forced funds after closure stranded; reduced local consensus, not public finality"
+        }
+      ]
     },
     {
       "network": "Bitcoin",

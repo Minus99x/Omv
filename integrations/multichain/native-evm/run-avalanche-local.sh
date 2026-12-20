@@ -2,7 +2,7 @@
 # Native AvalancheGo C-Chain local genesis; only a disposable loopback environment.
 set -euo pipefail
 umask 077
-[[ $# == 2 ]] || { echo "usage: $0 AVALANCHEGO_ARCHIVE OFFICIAL_GENESIS_LOCAL_GO" >&2; exit 2; }
+[[ $# == 2 || ($# == 3 && "$3" == phase-b) ]] || { echo "usage: $0 AVALANCHEGO_ARCHIVE OFFICIAL_GENESIS_LOCAL_GO [phase-b]" >&2; exit 2; }
 archive="$(realpath "$1")"; fixture="$(realpath "$2")"; dir="$(cd "$(dirname "$0")" && pwd)"
 [[ "$(sha256sum "$archive" | cut -d' ' -f1)" == b67bc99020a6de331b3d715f811e8b98685d619eefa05f1d3e27928841cc9dc6 ]]
 [[ "$(sha256sum "$fixture" | cut -d' ' -f1)" == a5555e32462952e1e3efd1bdc48ec8beb3ca78dbd7cc577f6c01c43b36e38dea ]]
@@ -28,4 +28,9 @@ for _ in $(seq 1 60); do
  sleep 1
 done
 [[ "$ready" == 1 ]] || { echo "C-Chain did not bootstrap" >&2; exit 1; }
-env -i PATH="$PATH" HOME="$tmp/home" node "$dir/avalanche-transfer.mjs" "$fixture"
+if [[ "${3:-}" == phase-b ]]; then
+  check=("$dir/../evm-policy/native-ledger.mjs" avalanche "$fixture")
+else
+  check=("$dir/avalanche-transfer.mjs" "$fixture")
+fi
+env -i PATH="$PATH" HOME="$tmp/home" node "${check[@]}"
