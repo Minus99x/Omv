@@ -2,7 +2,7 @@
 # Native Parlia BSC official upstream local truffle genesis. Disposable only.
 set -euo pipefail
 umask 077
-[[ $# == 4 ]] || { echo "usage: $0 BSC_GET_H GENESIS_JSON VALIDATOR_FIXTURE FUNDER_FIXTURE" >&2; exit 2; }
+[[ $# == 4 || ($# == 5 && "$5" == phase-b) ]] || { echo "usage: $0 BSC_GET_H GENESIS_JSON VALIDATOR_FIXTURE FUNDER_FIXTURE [phase-b]" >&2; exit 2; }
 bin="$(realpath "$1")"; genesis="$(realpath "$2")"; validator="$(realpath "$3")"; funder="$(realpath "$4")"; dir="$(cd "$(dirname "$0")" && pwd)"
 verify(){ [[ "$(sha256sum "$1" | cut -d' ' -f1)" == "$2" ]]; }
 verify "$bin" d00197e25c924fe4f5a472e36b4e903d98c9fc427624f248de66c683abbd6195
@@ -31,4 +31,9 @@ for _ in $(seq 1 30); do
  sleep 1
 done
 [[ "$ready" == 1 ]] || { echo "BSC RPC not ready" >&2; tail -n 12 "$tmp/node.log" >&2; exit 1; }
-if ! env -i PATH="$PATH" HOME="$tmp/home" node "$dir/bsc-transfer.mjs" "$funder"; then tail -n 12 "$tmp/node.log" >&2; exit 1; fi
+if [[ "${5:-}" == phase-b ]]; then
+  check=("$dir/../evm-policy/native-ledger.mjs" bsc "$funder")
+else
+  check=("$dir/bsc-transfer.mjs" "$funder")
+fi
+if ! env -i PATH="$PATH" HOME="$tmp/home" node "${check[@]}"; then tail -n 12 "$tmp/node.log" >&2; exit 1; fi

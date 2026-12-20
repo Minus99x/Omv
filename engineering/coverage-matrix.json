@@ -3,8 +3,8 @@
   "asOf": "2026-12-20",
   "controllingDirective": "a657a092e448e7ef80485025c5c304888e2647e3",
   "cumulativeParent": {
-    "github": "f86450d31eee374c5a123bde63e5fa4b3212f341",
-    "gitlab": "e4f3ed2f3ef57bd6023f5fdb74aec6afb63cba27"
+    "github": "4009fdb6fdfc01b73ebd3c999a903fd2d92daf50",
+    "gitlab": "c6d0609a1cb13f0e06cc25f0e0883edf44663e9c"
   },
   "phase": "B IN PROGRESS \u2014 Phase A complete for all non-frozen targets; Phase C gated",
   "gate": "Phase A COMPLETE for all 21 active targets; Phase B requires native positive and negative canonical recovery execution on each active target. Phase C requires every non-frozen Phase B row COMPLETE. Sui FROZEN. No production readiness or legal novelty claim.",
@@ -312,7 +312,7 @@
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "INCOMPLETE",
+      "phaseB": "COMPLETE",
       "phaseC": "GATED",
       "packages": [
         {
@@ -391,7 +391,39 @@
       ],
       "evidenceCommit": "eb423bec9fe3f82fb9a4285a4565e9751e8df275",
       "blockers": [],
-      "nextMissingOperation": "Implement or reconcile native Phase B recovery semantics and retain target-specific positive and negative execution evidence; no unchanged Phase A retest."
+      "nextMissingOperation": "Phase C gated by all active Phase B rows; retain target-specific native Parlia evidence.",
+      "phaseBEvidenceCommit": "SELF",
+      "phaseBPaths": [
+        "integrations/multichain/evm-policy/OmegaEthVault.sol",
+        "integrations/multichain/evm-policy/native-ledger.mjs",
+        "integrations/multichain/native-evm/run-bsc-local.sh"
+      ],
+      "phaseBPackages": [
+        {
+          "name": "solc",
+          "version": "0.8.26",
+          "license": "MIT wrapper / GPL-3.0 compiler",
+          "lock": "integrations/multichain/evm-policy/package-lock.json",
+          "integrity": "sha512-yiPQNVf5rBFHwN6SIf3TUUvVAFKcQqmSUFeq+fb6pNRCo0ZCgpYOZDi3BVoezCPIAcKrVYd/qXlBLUP9wVrZ9g=="
+        },
+        {
+          "name": "@openzeppelin/contracts",
+          "version": "5.6.1",
+          "license": "MIT",
+          "lock": "integrations/multichain/package-lock.json",
+          "integrity": "sha512-Ly6SlsVJ3mj+b18W3R8gNufB7dTICT105fJhodGAGgyC2oqnBAhqSiNDJ8V8DLY05cCz81GLI0CU5vNYA1EC/w=="
+        }
+      ],
+      "phaseBEvidence": [
+        {
+          "path": "integrations/multichain/evm-policy/evidence-bsc-20261220.json",
+          "sha256": "6430fecf47bf3d37c1a9ec7cf0f2c617a68458c8f60f256a7a8881435c2e4569",
+          "scope": "Native official BSC 1.8.3 Parlia local validator, chain 714, fixed upstream genesis, no peers; exact unchanged Ethereum policy bytecode independently executed on BSC",
+          "positive": "8 mined successes including distinct guardian quorum, heartbeat reset, 1 BNB fixed recovery and owner refund",
+          "negative": "17 mined reverts including invalid enrollment, wrong roles, early and insufficient quorum, duplicate and stale approval, heartbeat reset, wrong destination ABI, guardian cancellation and replay; exact raw replay rejected",
+          "limitations": "Native contract-held BNB only; explicit heartbeat; rejecting destination atomic revert; forced balance after closure stranded; local Parlia single validator and fixture fork schedule, not public BSC finality"
+        }
+      ]
     },
     {
       "network": "Arbitrum",
@@ -1825,7 +1857,7 @@
       "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
       "blockers": [],
       "nextMissingOperation": "Phase C gated by every active Phase B row; preserve exact tested CosmWasm bytes and prior evidence.",
-      "phaseBEvidenceCommit": "SELF",
+      "phaseBEvidenceCommit": "4009fdb6fdfc01b73ebd3c999a903fd2d92daf50",
       "phaseBPaths": [
         "integrations/cosmos/omega-policy/src/lib.rs",
         "integrations/cosmos/local-policy.mjs",

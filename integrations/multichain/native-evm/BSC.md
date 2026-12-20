@@ -40,3 +40,27 @@ were rejected by the native BSC node. Zero peers. See
 bsc-evidence-20261219.log for receipt and block hash, native errors.
 Single validator and upstream local fork schedule, not current public BSC
 consensus/finality or later-fork coverage, and not canonical recovery.
+
+### Phase B native policy verification (December 20)
+
+The same exact compiled dedicated EVM vault policy (Solidity 0.8.26 GPL-3.0
+compiler/MIT wrapper, OpenZeppelin 5.6.1 MIT, ethers 6.17.0 MIT) was independently
+executed on this pinned **Parlia** native chain. The prior Ethereum execution
+does not establish BSC behavior. Contract creation hash:
+`0x3776aecc9ef7734f495e907d50cf8614cb1ff9b9cb3f863d77343ad552e37cf4`.
+
+```sh
+bash integrations/multichain/native-evm/run-bsc-local.sh BSC_GET_H GENESIS_JSON VALIDATOR_FIXTURE FUNDER_FIXTURE phase-b
+```
+
+Exit 0: 8 native successes, 17 independently indexed mined revert receipts,
+exact signed nonce replay rejected. Verified owner enrollment, heartbeat
+invalidation of approvals and inactivity reset, 2-of-3 distinct guardians,
+chain-time threshold, immutable recipient, cancellation and terminal replay.
+Native BNB recovery of exactly 1e18 wei at block 37:
+`0x98f93c4d4f4867c4669fa337cd2adcdf1c6df7c4ab828544cae682972ab57f61`.
+Owner cancellation refunded principal (fees separately reconciled), block 40.
+Full receipts: `../evm-policy/evidence-bsc-20261220.json`.
+Same dedicated native-coin escrow scope and limitations as Ethereum, not
+arbitrary account control or other EVM networks; single-validator local
+fixture only, no public-chain finality or production/security qualification.
