@@ -2,7 +2,7 @@
   "schema": "omegavault.coverage-matrix.v1",
   "asOf": "2026-12-19",
   "controllingDirective": "a657a092e448e7ef80485025c5c304888e2647e3",
-  "cumulativeParent": "4405844130b4e5b4029927c78638249b4b945694",
+  "cumulativeParent": "b40c0822bbef679dfd6f16ec5017498e33bb0c3b",
   "phase": "A",
   "gate": "No Phase B or C until every non-frozen row is Phase A COMPLETE; COMPLETE refers only to verified native infrastructure boundaries on stated disposable environment. No claim of production readiness or novel recovery completion.",
   "inventorySources": [
@@ -176,14 +176,67 @@
           "license": "GPL-3.0",
           "sha256": "97cbe7e5b786dd51176226ec166194e21783732e9579b578d8c2a28ef1135724",
           "source": "https://github.com/0xPolygon/heimdall-v2/releases/tag/v0.14.4"
+        },
+        {
+          "name": "Polygon genesis-contracts complete source",
+          "version": "5c006e2bbf2252523b4d0fdac5e1f1e13759950f",
+          "license": "MIT per upstream package.json; no standalone root notice in archive",
+          "sha256": "5c9e6c4050d6c07a991acbde5fb01125f156a56f6d6919b5b1b7228454c388e5",
+          "source": "https://github.com/0xPolygon/genesis-contracts/tree/5c006e2bbf2252523b4d0fdac5e1f1e13759950f"
+        },
+        {
+          "name": "Matic contracts full direct submodule",
+          "version": "50db5e7c5a4149712ffae46219b18aeaa3ad3e66 (0.3.2)",
+          "license": "MIT",
+          "sha256": "0afdc486b15d084a310364473a8bf195eb2112dc577eb23fc1ed7493e8962fde",
+          "source": "https://github.com/maticnetwork/contracts/tree/50db5e7c5a4149712ffae46219b18aeaa3ad3e66"
+        },
+        {
+          "name": "Forge Std full direct submodule",
+          "version": "58d30519826c313ce47345abedfdc07679e944d1",
+          "license": "MIT/Apache-2.0",
+          "sha256": "9d28f0faa4e33257870a944ea3f89f4e695b3aa0f43d1c1b623aea44a5047eb5",
+          "source": "https://github.com/foundry-rs/forge-std/tree/58d30519826c313ce47345abedfdc07679e944d1"
+        },
+        {
+          "name": "OpenZeppelin contracts upgradeable full direct submodule",
+          "version": "7bf4727aacdbfaa0f36cbd664654d0c9e1dc52bf (5.6.1)",
+          "license": "MIT",
+          "sha256": "dfcfbbd457cf68f1da611df22732e190fb80c9dffce33e45eb50abe192bea0eb",
+          "source": "https://github.com/OpenZeppelin/openzeppelin-contracts-upgradeable/tree/7bf4727aacdbfaa0f36cbd664654d0c9e1dc52bf"
+        },
+        {
+          "name": "solc-select wheel",
+          "version": "1.2.0",
+          "license": "AGPL-3.0",
+          "sha256": "dd00cab29229570c4399058852a4052f2120d87c7e341e35f04794a13cfdd1de",
+          "source": "https://pypi.org/project/solc-select/1.2.0/"
+        },
+        {
+          "name": "official Solidity native compiler",
+          "version": "0.5.17",
+          "license": "GPL-3.0",
+          "sha256": "c35ce7a4d3ffa5747c178b1e24c8541b2e5d8a82c1db3719eb4433a1f19e16f3",
+          "source": "https://binaries.soliditylang.org/linux-amd64/list.json"
+        },
+        {
+          "name": "official Solidity native compiler",
+          "version": "0.6.12",
+          "license": "GPL-3.0",
+          "sha256": "f6cb519b01dabc61cab4c184a3db11aa591d18151e362fcae850e42cffdfb09a",
+          "source": "https://binaries.soliditylang.org/linux-amd64/list.json"
         }
       ],
       "integrationPaths": [
         "integrations/multichain/enrollment.mjs",
         "integrations/multichain/safe.mjs",
-        "integrations/multichain/runtime-acquisition/probe-heimdall-local.sh"
+        "integrations/multichain/runtime-acquisition/probe-heimdall-local.sh",
+        "integrations/multichain/native-evm/acquire-polygon-genesis.sh",
+        "integrations/multichain/native-evm/polygon-solc-select.lock",
+        "integrations/multichain/native-evm/prepare-polygon-genesis.sh",
+        "integrations/multichain/native-evm/polygon-bor-transfer.mjs"
       ],
-      "nativeRuntime": "Bor2.13.0 plus Heimdall-v2 0.14.4 pinned verified; actual isolated single-validator Heimdall CometBFT finalized block, Bor not paired",
+      "nativeRuntime": "Official Bor 2.13.0 native local ledger with upstream generated validator/state receiver genesis, real validator block sealing; separate Heimdall-v2 0.14.4 actual standalone block already verified; not paired",
       "evidence": [
         {
           "path": "integrations/multichain/runtime-acquisition/README.md",
@@ -196,13 +249,19 @@
           "scope": "Standalone actual Heimdall block production only",
           "positive": "Native CometBFT RPC height 1, hash 8F7655E0E6A2A14C5DC4A41FAE6ADDAE0589FC50C33D3E7EF592D97C13A842AC",
           "negative": "Local Bor RPC 18548 connection refused; no pairing or Polygon transfer"
+        },
+        {
+          "path": "integrations/multichain/native-evm/polygon-bor-evidence-20261219.log",
+          "scope": "Native Bor with official standalone --bor.withoutheimdall testing mode, no fake author, not paired",
+          "positive": "100000000000000000 wei delivered in native Bor receipt 0x08f67023d03e241cca7c5aa3b7631fd81af073dc7cd724f513f2d531407dba29; genuine chain-specific validator/state receiver contracts and owner proof",
+          "negative": "Wrong chain, unfunded signer and nonce replay rejected; Heimdall not paired"
         }
       ],
-      "evidenceCommit": "44c6f87b687dfbc0f6107818fc3b9933b329047d",
+      "evidenceCommit": "SELF",
       "blockers": [
-        "Actual native Heimdall single-validator startup works. Bor genesis requires compatible validator/span/contract configuration and paired native chain; local Bor RPC not listening, no POL receipt."
+        "Bor standalone actual transfer and separate Heimdall native consensus proven; native paired validator/spans/state sync/checkpoint behavior still unverified. Legacy generator locked dependencies have deprecation warnings; no new audit run. Nested test-only submodules not acquired; root generator package declares MIT but lacks separate license file."
       ],
-      "nextMissingOperation": "Obtain legally reusable chain-specific Bor genesis generation tooling and pair with Heimdall validator; verify signed native transfer"
+      "nextMissingOperation": "Pair actual local Heimdall and Bor with same validator/genesis and verify native submission, receipt and consensus checkpoint/state sync"
     },
     {
       "network": "BNB Smart Chain",
@@ -466,7 +525,7 @@
           "negative": "Wrong chain, unfunded signer and nonce replay rejected; paired L1 consensus and settlement not verified"
         }
       ],
-      "evidenceCommit": "SELF",
+      "evidenceCommit": "b40c0822bbef679dfd6f16ec5017498e33bb0c3b",
       "blockers": [
         "Paired L1 genesis generation expects non-nil 0 L1 cancun time offset; paired consensus/derivation and settlement unverified."
       ],
@@ -548,7 +607,7 @@
           "negative": "Funding receipt timeout; native latest block 0, connected peers 0; no completed transfer or negative tx evidence"
         }
       ],
-      "evidenceCommit": "SELF",
+      "evidenceCommit": "b40c0822bbef679dfd6f16ec5017498e33bb0c3b",
       "blockers": [
         "Base native execution client accepted separate genesis, but initial funding receipt timed out with latest block 0; requires consensus pairing. Paired L1 genesis generation expects non-nil 0 L1 cancun time offset."
       ],

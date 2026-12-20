@@ -1,0 +1,30 @@
+Actual source package SHA256s:
+5c9e6c4050d6c07a991acbde5fb01125f156a56f6d6919b5b1b7228454c388e5  polygon-genesis.tar.gz
+0afdc486b15d084a310364473a8bf195eb2112dc577eb23fc1ed7493e8962fde  matic-contracts.tar.gz
+9d28f0faa4e33257870a944ea3f89f4e695b3aa0f43d1c1b623aea44a5047eb5  forge-std.tar.gz
+dfcfbbd457cf68f1da611df22732e190fb80c9dffce33e45eb50abe192bea0eb  oz-upgradeable.tar.gz
+Actual locked native generator dependency acquisition:
+a1e1055c2a4dc8f9be7411c92a1667eb77cf8bbe6e624955bcd8f1a09867c786  genesis/package-lock.json
+d60ede05b2c1cbcc444c331e26fbf9eb6e30b245549eb306d9f6e8bbf03fc271  genesis/matic-contracts/package-lock.json
+genesis-npm-ci.log:added 1001 packages in 25s
+matic-npm-ci.log:added 2138 packages in 41s
+uv pip sync --require-hashes; solc-select install 0.5.17 0.6.12
+Installing solc '0.6.12'...
+Version '0.6.12' installed.
+Installing solc '0.5.17'...
+Version '0.5.17' installed.
+c35ce7a4d3ffa5747c178b1e24c8541b2e5d8a82c1db3719eb4433a1f19e16f3  solc-home/.solc-select/artifacts/solc-0.5.17/solc-0.5.17
+f6cb519b01dabc61cab4c184a3db11aa591d18151e362fcae850e42cffdfb09a  solc-home/.solc-select/artifacts/solc-0.6.12/solc-0.6.12
+node scripts/process-templates.js --bor-chain-id 19884
+All template files have been processed.
+node generate-genesis.js --bor-chain-id 19884 --heimdall-chain-id omega-heimdall-local (default output, all native compilers exit 0)
+Bor validator set file updated.
+child process exited with code 0
+child process exited with code 0
+child process exited with code 0
+380b9a8ec9ccea95472ebd134c56f0c180a5e44ea5a957fcb8b6f9ad2045568d  genesis/genesis.json
+fded87a459b6445709a3d32ff74109a9495997816406d2b778bc052e3e70e66a  bor.deb
+node integrations/multichain/native-evm/polygon-bor-transfer.mjs VERIFIED_BOR GENERATED_GENESIS DISPOSABLE_VALIDATOR_KEY NEW_PRIVATE_DIR (exit 0)
+OMEGAVAULT_BOR {"chainId":"19884","genesisHash":"0xdaf26211e76a8a033302356f98964293f7aa8f62ef02f187bc72710b326bdd43","transactionHash":"0x08f67023d03e241cca7c5aa3b7631fd81af073dc7cd724f513f2d531407dba29","blockHash":"0x16d9f505338b02e29a2dfa415dc89197d70f37ecc36778d48483c68f3d686edb","blockNumber":"0x5","recipientWei":"100000000000000000","nativeValidatorAndStateReceiver":true,"genesisValidatorAuthorization":true,"ownerProof":true,"wrongChainRejected":"invalid sender: invalid chain id for signer: have 19885 want 19884","wrongSignerRejected":"insufficient funds for gas * price + value: balance 0, tx cost 101084606933620000, overshot 101084606933620000","replayRejected":"nonce too low: next nonce 1, tx nonce 0","peerCount":0,"pairedHeimdall":false}
+Native log (isolated standalone testing mode, not paired):
+ERROR[12-20|04:36:12.427] error while getting the ethHandler       err="bor consensus without heimdall"
