@@ -121,3 +121,38 @@ consensus v1.2.0 startup remains blocked as recorded above. No claim of
 Base Rust consensus verification, L1 beacon/PoS finality, blob DA,
 withdrawals, fault proofs, or recovery policy. The verified local
 fixture uses Anvil funding and actual native signed transactions.
+
+### Native OmegaVault lifecycle — independent Optimism and Base (Phase B)
+
+Execute the prior pinned paired-ledger command for each target with
+`OMEGA_PHASE_B=1` and its own genesis/config, batcher and sequencer
+fixture. The exact upstream execution binaries are distinct:
+OP Reth 2.12.0 (Optimism) and Base Reth node 1.2.0 (Base), both with
+compatible OP Node 1.22.0 and OP Batcher 1.19.1; exact binary hashes
+and licenses are retained in the acquisition records. The unchanged
+OmegaVault policy creation hash is
+`0x3776aecc9ef7734f495e907d50cf8614cb1ff9b9cb3f863d77343ad552e37cf4`
+(solc 0.8.26, GPL-3.0 compiler/MIT wrapper; OpenZeppelin 5.6.1 and
+ethers 6.17.0, MIT). Each independent native target produced eight
+successful and 17 reverted receipt-bearing transactions, including
+owner enrollment, distinct 2-of-3 guardian quorum, resettable
+inactivity, heartbeat invalidating approvals, role/destination denials,
+fixed 1 ETH recovery, owner cancellation (L2 gas plus L1 data fee
+reconciled) and exact signed replay rejection. The native OP-derived
+safe L2 head reached every receipt block and the corresponding native
+L1 batch inbox accepted actual calldata transactions. Canonical
+receipt blocks and recipient balance were verified independently.
+See `../evm-policy/evidence-optimism-20261220.json` and
+`../evm-policy/evidence-base-20261220.json`.
+
+A stale local Base genesis accelerated block production while catching
+up to wall time; the nominally early approval actually reached an
+eligible block and was correctly accepted. Regenerating the isolated
+Base genesis with the same pinned upstream deployer and fresh
+disposable roles corrected the test fixture, without changing the
+policy. The successful result is solely from that fresh native ledger.
+
+No public finality, fault-proof, bridge, withdrawal or native Base
+Rust consensus claim. Native contract escrow only. An independently
+configured Arbitrum profile is in the shared vector runner but its
+native lifecycle is not qualified by these OP-family receipts.

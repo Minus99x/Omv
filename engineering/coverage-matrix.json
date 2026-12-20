@@ -3,8 +3,8 @@
   "asOf": "2026-12-20",
   "controllingDirective": "a657a092e448e7ef80485025c5c304888e2647e3",
   "cumulativeParent": {
-    "github": "20a2cf5c01590e6982713b79705a50597de5b3f8",
-    "gitlab": "2aa6b69af3f7ce59e9a002f9c04f897de8bc90c6"
+    "github": "175199e5d8ce8480a9d520ffbc3f7d7081950123",
+    "gitlab": "a64a3e65a0e20057309707f82f5796f424b4a73c"
   },
   "phase": "B IN PROGRESS \u2014 Phase A complete for all non-frozen targets; Phase C gated",
   "gate": "Phase A COMPLETE for all 21 active targets; Phase B requires native positive and negative canonical recovery execution on each active target. Phase C requires every non-frozen Phase B row COMPLETE. Sui FROZEN. No production readiness or legal novelty claim.",
@@ -306,7 +306,7 @@
         "Legacy upstream genesis generator dependencies emit deprecation warnings; root MIT declaration has no standalone LICENSE; generator not redistributed; nested test-only submodules not acquired. No production qualification.",
         "No bridge, external state-sync event delivery, or L1 checkpoint settlement proof; ordinary native confirmation verified through Heimdall milestone."
       ],
-      "phaseBEvidenceCommit": "SELF",
+      "phaseBEvidenceCommit": "175199e5d8ce8480a9d520ffbc3f7d7081950123",
       "phaseBPaths": [
         "integrations/multichain/evm-policy/OmegaEthVault.sol",
         "integrations/multichain/evm-policy/native-ledger.mjs",
@@ -598,7 +598,7 @@
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "INCOMPLETE",
+      "phaseB": "COMPLETE",
       "phaseC": "GATED",
       "packages": [
         {
@@ -723,9 +723,41 @@
       ],
       "evidenceCommit": "17cc32fee0932ecf223909f14baf1a158b97c80a",
       "blockers": [],
-      "nextMissingOperation": "Implement or reconcile native Phase B recovery semantics and retain target-specific positive and negative execution evidence; no unchanged Phase A retest.",
+      "nextMissingOperation": "Phase C gated by all active Phase B rows; retain target-specific actual native Optimism evidence.",
       "limitations": [
         "Exact isolated L1 Anvil development fixture with local faucet balance injection, not Ethereum beacon consensus or public finality. Actual L1 calldata batches and L1-derived safe L2 confirmation."
+      ],
+      "phaseBEvidenceCommit": "SELF",
+      "phaseBPaths": [
+        "integrations/multichain/evm-policy/OmegaEthVault.sol",
+        "integrations/multichain/evm-policy/native-ledger.mjs",
+        "integrations/multichain/native-evm/op-stack-paired-transfer.mjs"
+      ],
+      "phaseBPackages": [
+        {
+          "name": "solc",
+          "version": "0.8.26",
+          "license": "MIT wrapper / GPL-3.0 compiler",
+          "lock": "integrations/multichain/evm-policy/package-lock.json",
+          "integrity": "sha512-yiPQNVf5rBFHwN6SIf3TUUvVAFKcQqmSUFeq+fb6pNRCo0ZCgpYOZDi3BVoezCPIAcKrVYd/qXlBLUP9wVrZ9g=="
+        },
+        {
+          "name": "@openzeppelin/contracts",
+          "version": "5.6.1",
+          "license": "MIT",
+          "lock": "integrations/multichain/package-lock.json",
+          "integrity": "sha512-Ly6SlsVJ3mj+b18W3R8gNufB7dTICT105fJhodGAGgyC2oqnBAhqSiNDJ8V8DLY05cCz81GLI0CU5vNYA1EC/w=="
+        }
+      ],
+      "phaseBEvidence": [
+        {
+          "path": "integrations/multichain/evm-policy/evidence-optimism-20261220.json",
+          "sha256": "2bf003b3331bb6be95efcc44be47c29359ea44f91b8edce3828ff9b559e4d8de",
+          "scope": "Actual Optimism op-reth/v2.12.0-1f6ece60/x86_64-linux, OP Node v1.22.0 and OP Batcher v1.19.1, independent target-specific local L1/L2 genesis and native L1-derived safe head, all receipt blocks canonical",
+          "positive": "8 native mined successes including owner enrollment, heartbeat reset, fresh distinct guardian 2-of-3, exact fixed 1 ETH payout and owner cancellation with L1 data fee reconciled",
+          "negative": "17 mined reverts including duplicate/owner guardian enrollment, wrong roles, early and insufficient quorum, duplicated/stale approvals, post-heartbeat inactivity reset, alternate destination and unauthorized cancellation, terminal replay; exact signed replay rejected",
+          "limitations": "Native contract-held ETH only, local Anvil L1 calldata settlement and OP Node derivation; no Ethereum PoS finality, public rollup, fault proofs, withdrawals, blob DA or Base Rust native consensus."
+        }
       ]
     },
     {
@@ -733,7 +765,7 @@
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "INCOMPLETE",
+      "phaseB": "COMPLETE",
       "phaseC": "GATED",
       "packages": [
         {
@@ -848,10 +880,42 @@
       ],
       "evidenceCommit": "3afefa57e167962b50b5f23ca8c9e6f845ff1dad",
       "blockers": [],
-      "nextMissingOperation": "Implement or reconcile native Phase B recovery semantics and retain target-specific positive and negative execution evidence; no unchanged Phase A retest.",
+      "nextMissingOperation": "Phase C gated by all active Phase B rows; retain target-specific actual native Base evidence.",
       "limitations": [
         "Base Rust consensus 1.2.0 exits 101 when genuine L1 beacon genesis endpoint unavailable; native Base Reth plus exact Base genesis and compatible OP Node tested instead.",
         "Local Anvil L1 fixture, calldata, no live Ethereum beacon/PoS finality, blobs, withdrawals or fault proofs."
+      ],
+      "phaseBEvidenceCommit": "SELF",
+      "phaseBPaths": [
+        "integrations/multichain/evm-policy/OmegaEthVault.sol",
+        "integrations/multichain/evm-policy/native-ledger.mjs",
+        "integrations/multichain/native-evm/op-stack-paired-transfer.mjs"
+      ],
+      "phaseBPackages": [
+        {
+          "name": "solc",
+          "version": "0.8.26",
+          "license": "MIT wrapper / GPL-3.0 compiler",
+          "lock": "integrations/multichain/evm-policy/package-lock.json",
+          "integrity": "sha512-yiPQNVf5rBFHwN6SIf3TUUvVAFKcQqmSUFeq+fb6pNRCo0ZCgpYOZDi3BVoezCPIAcKrVYd/qXlBLUP9wVrZ9g=="
+        },
+        {
+          "name": "@openzeppelin/contracts",
+          "version": "5.6.1",
+          "license": "MIT",
+          "lock": "integrations/multichain/package-lock.json",
+          "integrity": "sha512-Ly6SlsVJ3mj+b18W3R8gNufB7dTICT105fJhodGAGgyC2oqnBAhqSiNDJ8V8DLY05cCz81GLI0CU5vNYA1EC/w=="
+        }
+      ],
+      "phaseBEvidence": [
+        {
+          "path": "integrations/multichain/evm-policy/evidence-base-20261220.json",
+          "sha256": "7f0faee9e869e999d03c3fef441faa0dda2dc4be049056375b1800c23e927c8b",
+          "scope": "Actual Base reth/v2.3.0-9384bc5/x86_64-unknown-linux-gnu/base/v1.2.0, OP Node v1.22.0 and OP Batcher v1.19.1, independent target-specific local L1/L2 genesis and native L1-derived safe head, all receipt blocks canonical",
+          "positive": "8 native mined successes including owner enrollment, heartbeat reset, fresh distinct guardian 2-of-3, exact fixed 1 ETH payout and owner cancellation with L1 data fee reconciled",
+          "negative": "17 mined reverts including duplicate/owner guardian enrollment, wrong roles, early and insufficient quorum, duplicated/stale approvals, post-heartbeat inactivity reset, alternate destination and unauthorized cancellation, terminal replay; exact signed replay rejected",
+          "limitations": "Native contract-held ETH only, local Anvil L1 calldata settlement and OP Node derivation; no Ethereum PoS finality, public rollup, fault proofs, withdrawals, blob DA or Base Rust native consensus."
+        }
       ]
     },
     {

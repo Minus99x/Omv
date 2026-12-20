@@ -3,11 +3,14 @@
 import assert from 'node:assert/strict';
 import {readFileSync,mkdirSync,writeFileSync,openSync,closeSync} from 'node:fs';
 import {randomBytes} from 'node:crypto';
-import {spawn} from 'node:child_process';
+import {spawn,execFile} from 'node:child_process';
 import {once} from 'node:events';
+import {promisify} from 'node:util';
+import {fileURLToPath} from 'node:url';
 import {Wallet,Transaction,verifyMessage,parseEther} from 'ethers';
 const [kind,anvil,el,cl,l1Genesis,l2Genesis,rollupPath,work,loader,lib]=process.argv.slice(2);
 const sequencerKey=process.env.OMEGA_SEQUENCER_KEY_FILE,batcherKey=process.env.OMEGA_BATCHER_KEY_FILE,batcherBin=process.env.OMEGA_BATCHER_BIN;
+const phaseB=process.env.OMEGA_PHASE_B==='1';
 const baseOpNode=kind==='base'&&process.env.OMEGA_BASE_CL==='op-node';
 assert.ok(kind!=='base'||baseOpNode||sequencerKey,'Base Rust consensus requires the disposable genesis sequencer key');
 assert.ok(Boolean(batcherKey)===Boolean(batcherBin));
@@ -70,6 +73,27 @@ try {
   assert.equal((await poll(()=>rpc(l1url,'eth_getTransactionReceipt',[fundingHash]),v=>!!v)).status,'0x1');
   start('batcher',batcherBin,['--l1-eth-rpc',l1url,'--l2-eth-rpc',url,'--rollup-rpc',clurl,'--data-availability-type','calldata','--throttle.unsafe-da-bytes-lower-threshold','0','--poll-interval','1s','--max-channel-duration','1','--num-confirmations','1','--sub-safety-margin','1','--rpc.addr','127.0.0.1','--rpc.port','28556'],{OP_BATCHER_PRIVATE_KEY:batcher.privateKey});
  }
+ if(phaseB){
+   assert(batcher,'Phase B requires actual L1 batcher');
+   const path=fileURLToPath(new URL('../evm-policy/native-ledger.mjs',import.meta.url));
+   const running=promisify(execFile)(process.execPath,[path,kind,'public-anvil-development-key',rollupPath],{timeout:600000,maxBuffer:2**20});
+   running.child.stderr.pipe(process.stderr);
+   const evidence=JSON.parse((await running).stdout),receipts=Object.values({...evidence.receipts,...evidence.denials});
+   const last=Math.max(...receipts.map(x=>x.height));
+   const state=await poll(()=>rpc(clurl,'optimism_syncStatus'),s=>BigInt(s.safe_l2.number)>=BigInt(last),180000);
+   for(const r of receipts){const block=await l2('eth_getBlockByNumber',['0x'+BigInt(r.height).toString(16),false]);assert.equal(block.hash,r.block);assert(block.transactions.includes(r.hash));}
+   assert.equal(await balance(evidence.recovered.rescueAddress),BigInt(evidence.recovered.receivedWei));
+   const head=BigInt(await rpc(l1url,'eth_blockNumber')),batches=[];
+   for(let n=1n;n<=head;n++){
+     const block=await rpc(l1url,'eth_getBlockByNumber',['0x'+n.toString(16),true]);
+     for(const tx of block.transactions){
+       if(tx.from.toLowerCase()!==batcher.address.toLowerCase()||tx.to?.toLowerCase()!==rollup.batch_inbox_address.toLowerCase())continue;
+       const r=await rpc(l1url,'eth_getTransactionReceipt',[tx.hash]);if(r?.status==='0x1'&&r.blockHash===block.hash&&tx.input!=='0x')batches.push({hash:tx.hash,blockHash:block.hash,blockNumber:r.blockNumber});
+     }
+   }
+   assert(batches.length);Object.assign(evidence,{kind,l1chain,l1GenesisHash:l1hash,safeL2:state.safe_l2,l1Head:state.head_l1,consensusImplementation:kind==='base'&&!baseOpNode?'base-consensus':'op-node',allReceiptBlocksCanonical:true,batchSettlementVerified:true,settlement:{batcher:batcher.address,batchInbox:rollup.batch_inbox_address,batches}});
+   console.log('OMEGAVAULT_OP_PHASE_B '+JSON.stringify(evidence));
+ }else{
  const fund=await faucet.signTransaction({type:0,chainId,nonce:Number(BigInt(await l2('eth_getTransactionCount',[faucet.address,'latest']))),to:owner.address,value:parseEther('1'),gasPrice:BigInt(await l2('eth_gasPrice'))*2n,gasLimit:100000n});
  assert.equal((await receipt(await l2('eth_sendRawTransaction',[fund]))).status,'0x1');
  const before=await balance(recipient.address);
@@ -103,4 +127,5 @@ try {
   settlement={batcher:batcher.address,batchInbox:rollup.batch_inbox_address,batches,receiptBlockCanonical:true};
  }
  console.log('OMEGAVAULT_PAIRED_ROLLUP '+JSON.stringify({kind,l1chain,chainId:String(chainId),l1GenesisHash:l1hash,l2GenesisHash:rollup.genesis.l2.hash,transactionHash:hash,blockHash:conf.blockHash,blockNumber:conf.blockNumber,recipientWei:String(spec.value),ownerProof:true,wrongChainRejected:wrongChain,wrongSignerRejected:wrongSigner,replayRejected:replay,unsafeL2:state.unsafe_l2,safeL2:state.safe_l2,l1Head:state.head_l1,pairedNativeConsensus:true,consensusImplementation:kind==='base'&&!baseOpNode?'base-consensus':'op-node',batchSettlementVerified:!!settlement,settlement}));
+ }
 }finally{for(const item of processes.reverse()){item.p.kill('SIGTERM');await Promise.race([item.exited.catch(()=>{}),pause(5000)]);if(item.p.exitCode===null&&item.p.signalCode===null)item.p.kill('SIGKILL');closeSync(item.log);}}

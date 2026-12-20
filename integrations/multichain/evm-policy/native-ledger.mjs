@@ -9,8 +9,12 @@ const [network,fixture,genesisFixture]=process.argv.slice(2);
 const profiles={
   bsc:{name:"BNB Smart Chain",endpoint:"http://127.0.0.1:18546",chainId:714,version:/v1\.8\.3/,genesis:"0x24ee72b4b5ace8183dbd3979312a395f8f06a611582d0926ad6971a92f4c33f4",delay:24n},
   polygon:{name:"Polygon",endpoint:"http://127.0.0.1:28550",chainId:19884,version:/2\.13\.0/,delay:30n},
+  arbitrum:{name:"Arbitrum One",endpoint:"http://127.0.0.1:28561",chainId:412346,version:/Nitro|Geth|arbitrum/i,delay:24n},
+  optimism:{name:"Optimism",endpoint:"http://127.0.0.1:28552",chainId:19881,version:/reth/i,delay:24n},
+  base:{name:"Base",endpoint:"http://127.0.0.1:28552",chainId:19883,version:/reth/i,delay:24n},
   avalanche:{name:"Avalanche C-Chain",endpoint:"http://127.0.0.1:19650/ext/bc/C/rpc",chainId:43112,genesis:"0xa8ba8fe99b2affb0ed27d0d8c825f6292c3c6f5eb9d53707504bea02ac9c1a9b",delay:12n}
 };
+const rollup=["arbitrum","optimism","base"].includes(network);
 const profile=profiles[network];assert(profile&&fixture,"unknown isolated ledger profile");
 assert.equal(readFileSync("/proc/net/dev","utf8").split("\n").slice(2).filter(Boolean).map(l=>l.split(":")[0].trim()).join(","),"lo");
 const chainId=profile.chainId;
@@ -25,7 +29,11 @@ const info=async(method,params={})=>{
 };
 const isolated=async()=>{
   if(network==="avalanche")assert.equal((await info("info.peers")).peers.length,0);
-  else assert.equal(await rpc("net_peerCount"),"0x0");
+  else if(network==="arbitrum"){
+    // Nitro's native JSON-RPC does not expose net_peerCount.
+    assert.equal(readFileSync("/proc/net/route","utf8").trim().split("\n").length,1);
+    assert(readFileSync("/proc/net/ipv6_route","utf8").trim().split("\n").every(l=>l.trim().split(/\s+/).at(-1)==="lo"));
+  }else assert.equal(await rpc("net_peerCount"),"0x0");
 };
 await isolated();
 let runtime;
@@ -33,6 +41,9 @@ if(network==="avalanche"){
   assert.equal(String((await info("info.getNetworkID")).networkID),"12345");
   assert.equal((await info("info.isBootstrapped",{chain:"C"})).isBootstrapped,true);
   runtime=await info("info.getNodeVersion");assert.equal(runtime.version,"avalanchego/1.15.4");assert.equal(runtime.vmVersions.evm,"avalanchego/1.15.4");
+}else if(network==="arbitrum"){
+  runtime=process.env.OMEGA_NITRO_VERSION;
+  assert.match(runtime,/^v3\.13\.0\+b72783f/);
 }else{runtime=await rpc("web3_clientVersion");assert.match(runtime,profile.version);}
 const genesis=(await rpc("eth_getBlockByNumber",["0x0",false])).hash;
 if(network==="polygon"){
@@ -41,6 +52,15 @@ if(network==="polygon"){
   for(const a of [conf.config.bor.validatorContract,conf.config.bor.stateReceiverContract]){
     assert.notEqual(await rpc("eth_getCode",[a,"latest"]),"0x");
   }
+}else if(network==="arbitrum"){
+  const [conf]=JSON.parse(readFileSync(genesisFixture,"utf8"));
+  assert.equal(conf["parent-chain-id"],19885); assert.equal(conf["chain-config"].chainId,chainId);
+  assert(conf["chain-config"].arbitrum.EnableArbOS);
+}else if(network==="optimism"||network==="base"){
+  const conf=JSON.parse(readFileSync(genesisFixture,"utf8"));
+  assert.equal(Number(conf.l2_chain_id),chainId);
+  assert.equal(genesis,conf.genesis.l2.hash);
+  assert.notEqual(await rpc("eth_getCode",["0x4200000000000000000000000000000000000015","latest"]),"0x");
 }else assert.equal(genesis,profile.genesis);
 const iface=new Interface(artifact.abi);
 const owner=Wallet.createRandom(), gs=Array.from({length:3},()=>Wallet.createRandom()), outsider=Wallet.createRandom(), rescue=Wallet.createRandom();
@@ -59,16 +79,16 @@ const nonce=async a=>Number(BigInt(await rpc("eth_getTransactionCount",[a,"pendi
 const latest=async()=>await rpc("eth_getBlockByNumber",["latest",false]);
 const waitEligible=async eligible=>{
   for(let i=0;i<360;i++){if(BigInt((await latest()).timestamp)>=eligible)return;
-    if(network==="avalanche"){
+    if(network==="avalanche"||network==="arbitrum"){
       await wait(1000);
-      const raw=await dev.signTransaction({chainId,type:0,nonce:await nonce(dev.address),to:dev.address,value:0n,gasLimit:21000n,gasPrice:await txPrice()});
+      const raw=await dev.signTransaction({chainId,type:0,nonce:await nonce(dev.address),to:dev.address,value:0n,gasLimit:rollup?1000000n:21000n,gasPrice:await txPrice()});
       assert.equal((await receipt(await rpc("eth_sendRawTransaction",[raw]))).status,"0x1");
     }else await wait(250);
   }
   throw Error("clock timeout");
 };
 const evidence={runtime,network:profile.name,chainId,genesis,compiler:artifact.compiler,creationHash:artifact.creationHash,receipts:{},denials:{}};
-const txPrice=async()=>["avalanche","polygon"].includes(network)?2n*BigInt(await rpc("eth_gasPrice")):price;
+const txPrice=async()=>(["avalanche","polygon"].includes(network)||rollup)?2n*BigInt(await rpc("eth_gasPrice")):price;
 let dev;
 if(network==="avalanche"){
   const encoded=readFileSync(fixture,"utf8").match(/EWOQKeyStr\s*=\s*"([1-9A-HJ-NP-Za-km-z]+)"/)?.[1];assert(encoded);
@@ -83,11 +103,17 @@ if(network==="avalanche"){
   const span=(await r.json()).span;assert.equal(String(span.bor_chain_id),String(chainId));
   assert(span.validator_set.validators.some(v=>v.signer.toLowerCase().replace(/^0x/,"")===dev.address.toLowerCase().slice(2)));
   evidence.heimdallSpanId=span.id;
+}else if(rollup){
+  // Fixed, public Anvil development fixture only, not a supplied wallet key.
+  assert.equal(fixture,"public-anvil-development-key");
+  dev=Wallet.fromPhrase("test test test test test test test test test test test junk");
+  assert.equal(dev.address,"0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266");
+  assert(await bal(dev.address)>=parseEther("30"));
 }else{
   dev=await Wallet.fromEncryptedJson(readFileSync(fixture,"utf8"),"");assert.equal(dev.address,"0x59b02D4d2F94ea5c55230715a58EBb0b703bCD4B");
 }
 for(const actor of [owner,...gs,outsider]){
-  const raw=await dev.signTransaction({chainId,type:0,nonce:await nonce(dev.address),to:actor.address,value:parseEther("5"),gasLimit:21000n,gasPrice:await txPrice()});
+  const raw=await dev.signTransaction({chainId,type:0,nonce:await nonce(dev.address),to:actor.address,value:parseEther("5"),gasLimit:rollup?1000000n:21000n,gasPrice:await txPrice()});
   const hash=await rpc("eth_sendRawTransaction",[raw]);
   assert.equal((await receipt(hash)).status,"0x1");
   console.error("FUNDED",actor.address,hash);
@@ -106,6 +132,8 @@ async function tx(label,actor,{to,data,value=0n},ok=true){
   const result={hash,block:rec.blockHash,height:Number(BigInt(rec.blockNumber)),seconds:Number(BigInt(block.timestamp)),
     from:rec.from,to:rec.to,gasUsed:BigInt(rec.gasUsed).toString(),effectiveGasPrice:BigInt(rec.effectiveGasPrice).toString(),status:Number(BigInt(rec.status))};
   if(rec.contractAddress)result.contractAddress=rec.contractAddress;
+  if(rec.l1Fee!==undefined)result.l1Fee=BigInt(rec.l1Fee).toString();
+  if(rec.gasUsedForL1!==undefined)result.gasUsedForL1=BigInt(rec.gasUsedForL1).toString();
   (ok?evidence.receipts:evidence.denials)[label]=result;
   console.error("NATIVE_EVM",label,hash,result.status,result.height);
   if(!ok){
@@ -179,17 +207,19 @@ try{await rpc("eth_sendRawTransaction",[raw])}catch{replayRejected=true}
 assert.ok(replayRejected);
 await act("freshReplay",g1,vault,"recover",2n,false);
 assert.equal(await bal(rescue.address)-before,amount);
-evidence.recovered={...(await state(vault)),receivedWei:amount.toString(),exactSignedReplayRejected:replayRejected};
+evidence.recovered={...(await state(vault)),rescueAddress:rescue.address,receivedWei:amount.toString(),exactSignedReplayRejected:replayRejected};
 const canceled=await deploy("enrollCancel",owner,guardians);
 const ownerBefore=await bal(owner.address);
 const cancel=await act("cancel",owner,canceled,"cancel");
-const fee=BigInt(cancel.rec.gasUsed)*BigInt(cancel.rec.effectiveGasPrice);
+const fee=BigInt(cancel.rec.gasUsed)*BigInt(cancel.rec.effectiveGasPrice)
+  + (["optimism","base"].includes(network)?BigInt(cancel.rec.l1Fee??0)+BigInt(cancel.rec.operatorFee??0)
+    + (cancel.rec.operatorFee===undefined?BigInt(cancel.rec.operatorFeeConstant??0)+BigInt(cancel.rec.operatorFeeScalar??0)*BigInt(cancel.rec.gasUsed)/1000000n:0n):0n);
 assert.equal(await bal(owner.address)-ownerBefore+fee,amount);
 assert.equal(await get(canceled,"status"),2n);
 assert.equal(await bal(canceled),0n);
 await act("canceledRecover",g1,canceled,"recover",1n,false);
 await act("canceledHeartbeat",owner,canceled,"heartbeat",1n,false);
-evidence.canceled={...(await state(canceled)),returnedWei:amount.toString()};
+evidence.canceled={...(await state(canceled)),returnedWei:amount.toString(),cancelFeeWei:fee.toString()};
 await isolated();
 evidence.verified=true;
 console.log(JSON.stringify(evidence,null,2));
