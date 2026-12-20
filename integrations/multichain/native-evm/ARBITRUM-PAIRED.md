@@ -1,4 +1,4 @@
-# Arbitrum exact-tag local rollup infrastructure (Phase A partial)
+# Arbitrum exact-tag local rollup infrastructure (Phase A verified ordinary transfer)
 
 The earlier native ArbOS isolated transaction is retained in ARBITRUM-DEV.md.
 This delivery acquires parent-contract tooling from the exact Nitro v3.13.0
@@ -50,6 +50,15 @@ First source deployment succeeded, both native Nitro nodes started, and the
 sequencer posted a calldata batch independently read by the follower.
 A later ordinary deposit message was enqueued but no completed transfer or
 negative case appeared before interruption. The revised runner adds pinned
-WASM machines and bounds direct RPC polling. Its full native-transfer
-outcome is not established. Do not mark Arbitrum complete from compilation,
-deployment or initial batch alone.
+WASM machines and bounded direct RPC polling. Its actual second run exited
+0: L1 Inbox deposit of 5 ETH credited to the disposable owner, signed
+ordinary L2 transfer of 0.1 ETH, and an independent follower without a
+sequencer feed derived the identical L2 receipt and recipient balance from
+the L1 calldata batches. The L1 batch containing the transfer was sequence
+3, actual successful tx
+0x740d48e6e532dc19320c5f7861e777479a21bf2ec00a21bfc982980a5f27cb8c
+at block 221. Native RPC explicitly refused wrong-chain, unfunded and
+stale-nonce transactions. Actual output in arbitrum-paired-evidence-20261220.log.
+This completes the ordinary local Phase A path, not Phase B recovery or
+public-chain finality. The native validator/staker/challenge path was
+intentionally disabled; no rollup challenge proof or Ethereum PoS claim.

@@ -1,0 +1,23 @@
+timeout 12m bash integrations/multichain/native-evm/run-arbitrum-paired.sh BUILT_EXACT_CONTRACT_SOURCE VERIFIED_NITRO VERIFIED_ANVIL VERIFIED_MACHINES NEW_WORK_DIRECTORY
+exit status 0
+OMEGAVAULT_ARBITRUM_DEPOSIT {"transaction":"0xfc69cd0d1977a2e8b774ad4901ee6e0cce05279c3f347d652851c0d1f1ffbf4c","block":"0xba","blockHash":"0x49107601a4477fcfbb0f78acd45274896ca1f02b7788a9d92a07254045e815c9"}
+OMEGAVAULT_ARBITRUM_DEPOSIT_CREDITED 0x4563e5831ceaaa00
+OMEGAVAULT_ARBITRUM_PAIRED {"chainId":"412346","parentChainId":19885,"deposit":"0xfc69cd0d1977a2e8b774ad4901ee6e0cce05279c3f347d652851c0d1f1ffbf4c","transaction":"0x9b0375e77c838ab162aed65b5f3b77c28f67b46fe58e217775fbc3745f42153b","block":"0xa","blockHash":"0x0bc2524be9cab7d721c0f2e250c77e1b720ea5ea41cac87a6cc77f1c87f06e69","recipient":"0xedF8d5BB01709f8de04964329038182b2054c396","receivedWei":"100000000000000000","independentFollower":true,"batches":[{"tx":"0x055dca0a1603ac03a255cd0cc25aaa2e065044448ca9e816f4b816276f03a057","block":187,"blockHash":"0x98349575608e596026f6856c2a046831e5b753bf93db34d6c1541aabc6b5c97e","sequence":"1"},{"tx":"0x46e1b80dfd16e50f54f5cc77ec5465161b7c85c7a77b65051e9354ecf707aad9","block":219,"blockHash":"0x7d3c1b3f052ae2a2528a5e8986a4b3139fa293c32cb4c3a7a2fde5ee6429148b","sequence":"2"},{"tx":"0x740d48e6e532dc19320c5f7861e777479a21bf2ec00a21bfc982980a5f27cb8c","block":221,"blockHash":"0xdca646fc3c8389af29ec38519b431a45360850fb17dfa5a1493df70ebfc022f7","sequence":"3"}],"wrongChain":"invalid chain id for signer: have 412347 want 412346","unfunded":"insufficient funds for gas * price + value: address 0x12Eb00bd320F14e766618c1753F6B084dFa99678 have 0 want 100004200000000000","replay":"nonce too low: address 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266, tx: 0 state: 1","scope":"local native rollup calldata batch derivation; no challenge/withdrawal or Ethereum PoS finality"}
+INFO [12-20|09:51:32.962] Genesis assertion validated              genesisAssertionKind=null genesisAssertionHash=75c2df..e1c278 genesisBlockHash=c427f6..cadff4 genesisSendRoot=000000..000000
+INFO [12-20|09:52:33.386] Delayed messages enqueued                msgnum=8 startpos=1
+INFO [12-20|09:52:34.414] DataPoster sent transaction              nonce=29 hash=055dca..03a057 feeCap=12,000,000,070 tipCap=1,200,000,000 blobFeeCap=<nil> gas=199,567
+INFO [12-20|09:52:34.414] BatchPoster: batch sent                  sequenceNumber=1 from=1 to=9 prevDelayed=1 currentDelayed=9 totalSegments=8 numBlobs=0
+INFO [12-20|09:53:06.468] Delayed messages enqueued                msgnum=1 startpos=9
+INFO [12-20|09:53:06.510] DataPoster sent transaction              nonce=30 hash=46e1b8..07aad9 feeCap=12,000,000,070 tipCap=1,200,000,000 blobFeeCap=<nil> gas=199,531
+INFO [12-20|09:53:06.510] BatchPoster: batch sent                  sequenceNumber=2 from=9 to=10 prevDelayed=9 currentDelayed=10 totalSegments=1 numBlobs=0
+INFO [12-20|09:53:07.469] Delayed messages enqueued                msgnum=1 startpos=10
+INFO [12-20|09:53:08.752] DataPoster sent transaction              nonce=31 hash=740d48..27cb8c feeCap=12,000,000,070 tipCap=1,200,000,000 blobFeeCap=<nil> gas=201,593
+INFO [12-20|09:53:08.752] BatchPoster: batch sent                  sequenceNumber=3 from=10 to=12 prevDelayed=10 currentDelayed=11 totalSegments=4 numBlobs=0
+INFO [12-20|09:52:32.727] InboxTracker                             sequencerBatchCount=1 messageCount=1 l1Block=120 l1Timestamp=2026-12-20T09:51:27+0000
+INFO [12-20|09:52:35.833] InboxTracker                             sequencerBatchCount=2 messageCount=9 l1Block=187 l1Timestamp=2026-12-20T09:51:27+0000
+INFO [12-20|09:52:35.843] created block                            l2Block=1 l2BlockHash=291c2f..e2b5bc
+INFO [12-20|09:52:36.844] created block                            l2Block=8 l2BlockHash=e16134..addf2e
+INFO [12-20|09:53:08.010] InboxTracker                             sequencerBatchCount=3 messageCount=10 l1Block=219 l1Timestamp=2026-12-20T09:52:33+0000
+INFO [12-20|09:53:08.015] created block                            l2Block=9 l2BlockHash=97ac73..c6b587
+INFO [12-20|09:53:09.935] InboxTracker                             sequencerBatchCount=4 messageCount=12 l1Block=221 l1Timestamp=2026-12-20T09:52:34+0000
+INFO [12-20|09:53:09.939] created block                            l2Block=10 l2BlockHash=0bc252..f06e69

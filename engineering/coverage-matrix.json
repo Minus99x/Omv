@@ -2,7 +2,7 @@
   "schema": "omegavault.coverage-matrix.v1",
   "asOf": "2026-12-20",
   "controllingDirective": "a657a092e448e7ef80485025c5c304888e2647e3",
-  "cumulativeParent": "a2290e0cbbea47cf5200c5348c3bb34b847969a8",
+  "cumulativeParent": "3c32c63011583097af4128e6f0de3c56e436e6dc",
   "phase": "A",
   "gate": "No Phase B or C until every non-frozen row is Phase A COMPLETE; COMPLETE refers only to verified native infrastructure boundaries on stated disposable environment. No claim of production readiness or novel recovery completion.",
   "inventorySources": [
@@ -362,7 +362,7 @@
       "network": "Arbitrum",
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
-      "phaseA": "INCOMPLETE",
+      "phaseA": "COMPLETE",
       "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
@@ -457,7 +457,7 @@
         "integrations/multichain/native-evm/run-arbitrum-paired.sh",
         "integrations/multichain/native-evm/arbitrum-paired-transfer.mjs"
       ],
-      "nativeRuntime": "Native Nitro v3.13.0 built-in arb-dev-test sequencer, chain ID 412346, ArbSys precompile reports ArbOS version 114; parent-chain disabled for isolated development only; additional exact-source parent contract deployment on Anvil chain ID 19885 and native Nitro sequencer/follower on child ID 412346; initial native calldata batch independently read, full transfer incomplete.",
+      "nativeRuntime": "Native Nitro v3.13.0-b72783f sequencer and independent L1-only follower, chain ID 412346, exact tag native parent contracts on Anvil 1.11.0 chain ID 19885. Verified ordinary L1 deposit and native L2 transfer, L1 calldata batch derivation. Prior standalone ArbOS dev evidence preserved.",
       "evidence": [
         {
           "path": "integrations/multichain/runtime-acquisition/rollups/acquisition-evidence-20261219.log",
@@ -478,13 +478,20 @@
           "scope": "Exact native parent contracts built and deployed; initial paired batch only",
           "positive": "209 Solidity files and one Yul file compiled; real L1 RollupCreator deployed; Nitro native initial batch sequence 1 read by independent follower; verified machine extraction",
           "negative": "First pairing stalled after delayed deposit enqueue, exited 130 when interrupted; no ordinary paired transfer or negative cases established; revised runner pending"
+        },
+        {
+          "path": "integrations/multichain/native-evm/arbitrum-paired-evidence-20261220.log",
+          "scope": "Actual native paired local rollup ordinary Phase A transfer; no challenges/withdrawals/Ethereum PoS finality",
+          "positive": "Actual L1 deposit credited 5 ETH; native signed ordinary 0.1 ETH transfer, owner signature challenge; independent no-feed follower received matching block hash and exact recipient balance; authorized L1 batch sequence 3 at block 221",
+          "negative": "Native RPC rejected wrong chain ID 412347, insufficient funds, and nonce replay",
+          "transactionHash": "0x9b0375e77c838ab162aed65b5f3b77c28f67b46fe58e217775fbc3745f42153b",
+          "blockHash": "0x0bc2524be9cab7d721c0f2e250c77e1b720ea5ea41cac87a6cc77f1c87f06e69",
+          "l1Batch": "0x740d48e6e532dc19320c5f7861e777479a21bf2ec00a21bfc982980a5f27cb8c"
         }
       ],
       "evidenceCommit": "SELF",
-      "blockers": [
-        "Ordinary paired native transfer and negative cases not yet verified; initial L1 batch/read observed. BUSL-1.1 nonproduction acquisition only."
-      ],
-      "nextMissingOperation": "Run paired fixture with verified native WASM machine root and bounded direct RPC; diagnose any deposit/transfer or confirmation failure."
+      "blockers": [],
+      "nextMissingOperation": "Phase A complete for ordinary local path. Phase B gated by all other non-frozen targets; BUSL-1.1 production permission and independent security qualification not inferred."
     },
     {
       "network": "Optimism",
