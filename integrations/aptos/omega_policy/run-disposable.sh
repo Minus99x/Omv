@@ -17,6 +17,7 @@ export APTOS_DISABLE_TELEMETRY=1
 unset HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy
 export NO_PROXY=127.0.0.1,localhost
 here=$(cd "$(dirname "$0")" && pwd)
+case "${3:-}" in "") test_file=local-policy.mjs;; phase-b-gaps) test_file=phase-b-gaps.mjs;; *) exit 2;; esac
 cli_archive=$(realpath "${1:?Supply official aptos-cli-v7.8.1 Linux x86_64 zip}")
 framework_archive=$(realpath "${2:?Supply official aptos-cli-v7.8.1 source tar.gz}")
 printf '%s  %s\n' 0aeb90d54bb5df0d458c609323463bc1d5db6dae5e83ae64f6fe86dc14e1fda4 "$cli_archive" | sha256sum -c -
@@ -45,7 +46,7 @@ pid=$!
 for i in {1..90}; do
   kill -0 "$pid" || { tail -40 "$tmp/node.log"; exit 1; }
   if curl -fsS http://127.0.0.1:8070/ >/dev/null 2>&1 && curl -fsS http://127.0.0.1:8080/v1 >/dev/null 2>&1; then
-    "${clean[@]}" node "$here/local-policy.mjs" "$tmp/aptos" "$tmp/policy"
+    "${clean[@]}" node "$here/$test_file" "$tmp/aptos" "$tmp/policy"
     exit
   fi
   sleep 1

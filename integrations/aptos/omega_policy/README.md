@@ -135,3 +135,26 @@ deposit returned to its owner. Exact hashes and transaction versions:
 `aptos-detached-ledger-evidence-20261218.json`. Local receipts are not
 public-chain transactions or independent production security qualification.
 CLI/framework hashes remain unchanged; no new dependency or Move code.
+
+### Native Phase B gap execution (2026-12-20)
+
+The exact existing Move source and prior detached native ledger evidence
+were matched against the current cumulative repository. Only the missing
+native checks were added: outsider approval and outsider recovery with
+an already-established distinct quorum both executed as E_GUARDIAN (0x5)
+aborts. A manually constructed *upstream SDK BCS* entry-function payload
+with an additional rescue address passed native admission but executed as
+NUMBER_OF_ARGUMENTS_MISMATCH at ledger version 102; neither the enrolled
+rescue nor the proposed alternate recipient received funds. The next
+valid guardian recovery succeeded at version 107 and delivered exactly
+1,000,000 octas to the immutable rescue. Five successful and three failed
+native transactions (including package publication) were independently
+queried from the isolated node. The original Move policy is unchanged,
+and the earlier full lifecycle, cancellation and exact replay receipts
+are retained without rerunning the prior suite.
+
+Run `bash integrations/aptos/omega_policy/run-disposable.sh CLI_ZIP FRAMEWORK_TAR_GZ phase-b-gaps`
+with the same pinned official CLI/framework and SDK dependencies.
+Actual output: phase-b-gaps-evidence-20261220.json.
+Scope is escrowed native APT; no mainnet, existing account takeover,
+arbitrary asset scope or independent production qualification.

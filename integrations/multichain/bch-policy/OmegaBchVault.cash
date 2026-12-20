@@ -1,0 +1,51 @@
+pragma cashscript ^0.14.1;
+
+// Original BCH-native covenant. One outpoint per enrolled tranche. Owner
+// renewal preserves the exact covenant, so pre-signed old-outpoint guardian
+// authorizations cannot carry forward. Delay is native relative block age.
+// Fixed fee is a bounded test policy, not production fee management.
+contract OmegaBchVault(pubkey owner, pubkey g1, pubkey g2, pubkey g3, bytes20 rescue, int delay) {
+    function heartbeat(sig ownerSig) {
+        require(checkSig(ownerSig, owner));
+        require(tx.inputs.length == 1);
+        require(tx.outputs.length == 1);
+        require(tx.outputs[0].lockingBytecode == tx.inputs[this.activeInputIndex].lockingBytecode);
+        require(tx.outputs[0].value == tx.inputs[this.activeInputIndex].value - 1000);
+        require(tx.inputs[this.activeInputIndex].tokenCategory == 0x);
+        require(tx.outputs[0].tokenCategory == 0x);
+    }
+
+    function cancel(sig ownerSig) {
+        require(checkSig(ownerSig, owner));
+        require(tx.inputs.length == 1);
+        require(tx.outputs.length == 1);
+        require(tx.outputs[0].lockingBytecode == new LockingBytecodeP2PKH(hash160(owner)));
+        require(tx.outputs[0].value == tx.inputs[this.activeInputIndex].value - 1000);
+        require(tx.inputs[this.activeInputIndex].tokenCategory == 0x);
+        require(tx.outputs[0].tokenCategory == 0x);
+    }
+
+    function recover(sig first, sig second, int pair) {
+        require(g1 != g2 && g1 != g3 && g2 != g3);
+        require(owner != g1 && owner != g2 && owner != g3);
+        require(delay > 0 && delay <= 65535);
+        require(this.age >= delay);
+        if (pair == 0) {
+            require(checkSig(first, g1));
+            require(checkSig(second, g2));
+        } else if (pair == 1) {
+            require(checkSig(first, g1));
+            require(checkSig(second, g3));
+        } else {
+            require(pair == 2);
+            require(checkSig(first, g2));
+            require(checkSig(second, g3));
+        }
+        require(tx.inputs.length == 1);
+        require(tx.outputs.length == 1);
+        require(tx.outputs[0].lockingBytecode == new LockingBytecodeP2PKH(rescue));
+        require(tx.outputs[0].value == tx.inputs[this.activeInputIndex].value - 1000);
+        require(tx.inputs[this.activeInputIndex].tokenCategory == 0x);
+        require(tx.outputs[0].tokenCategory == 0x);
+    }
+}

@@ -1,0 +1,47 @@
+{
+  "chainId": 4,
+  "module": "0xb9448a91659762b8a8965b60cdbe2f523d2948fa58682769069a06d604f6d900::vault",
+  "moduleSha256": "8ec8b272e3a8abd569201a887cac5b782c95ca1b082c682537eecc572f232c0a",
+  "genesisHash": "0x945dae6299af7684677b331c7cbf8e5db1e05a9a18ae4ef7d656009f641c353d",
+  "receipts": {
+    "publish": {
+      "hash": "0xf2069738ec228aaa5d56e938eaaff78ef87fef68a39b092a4c04dc4efbd5eede",
+      "version": "60"
+    },
+    "enroll": {
+      "hash": "0x3aaed70f386a64ec6dd1599a6cc06247abb6b9e48d2db2e056c83a578eaabde9",
+      "version": "65"
+    },
+    "approve1": {
+      "hash": "0x19bcdbec8f7d37d178e68d03c56367c96939f19e79947f07ccf2cb7fef419d24",
+      "version": "87"
+    },
+    "approve2": {
+      "hash": "0x0a5d38117f960eb3e94d87543352988e5dbcda03a226af5ea57d16112061d597",
+      "version": "92"
+    },
+    "recover": {
+      "hash": "0xf4a7a96eea86392c70ef0ec9ab1908cf714a252c22dde7f7dcbf6106ac1695c8",
+      "version": "107"
+    }
+  },
+  "denied": {
+    "outsiderApproval": {
+      "hash": "0x908fb4584336d1420eba81af9193faaaef14275710d171ff4104717e3e1023f7",
+      "version": "82",
+      "status": "Move abort in 0xb9448a91659762b8a8965b60cdbe2f523d2948fa58682769069a06d604f6d900::vault: E_GUARDIAN(0x5): "
+    },
+    "outsiderRecover": {
+      "hash": "0x2866c071f6abb38caba80e67e248699a0d8863eca0b5fe7f5db8bf8758f375fa",
+      "version": "97",
+      "status": "Move abort in 0xb9448a91659762b8a8965b60cdbe2f523d2948fa58682769069a06d604f6d900::vault: E_GUARDIAN(0x5): "
+    }
+  },
+  "malformedDestination": {
+    "hash": "0x17397876afea5917fc7aa9417f15d0c77a6559407f1f58890b207fc580ff5e3c",
+    "version": "102",
+    "status": "NUMBER_OF_ARGUMENTS_MISMATCH"
+  },
+  "receivedOctas": "1000000",
+  "verified": true
+}

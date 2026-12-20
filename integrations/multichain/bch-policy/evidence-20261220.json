@@ -1,0 +1,142 @@
+{
+  "runtime": "/Bitcoin Cash Node:29.2.0/",
+  "network": "BCH regtest",
+  "genesis": "0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206",
+  "compiler": {
+    "name": "cashc",
+    "version": "0.14.1",
+    "options": {
+      "enforceFunctionParameterTypes": true,
+      "enforceLocktimeGuard": true
+    }
+  },
+  "redeemScriptSha256": "63daea6d1c356725406871b4a691451dabce76ba5166c941fca9c2bcffece305",
+  "vault": "bchreg:p0mk7m985a540ydwv0dzgqhxx9jd2he8qy29yuzxl6khc7sh7z4cznj9xlxu4",
+  "owner": "bchreg:qpy7prn8qt4gfcu6xuznkq2m649pwj2zystwz77un8",
+  "rescue": "bchreg:qr246kcslyk8y9yreawr9hqqysjw98f0uu03ms7pnt",
+  "delayBlocks": 5,
+  "feeSats": "1000",
+  "receipts": {
+    "enroll": {
+      "txid": "adcd1cb9327aec0f96a9e23ebae5538e776669d53bc7798f0d745d73530db70c",
+      "block": "783a8d2b2c396148358e8b9e4940d34c45173e3dcfeb263a7bc6563a9c600dbc",
+      "height": 103,
+      "spent": "82c401b0a9750bc8bb80ac41ad1d0d66c2d905f9467e20d3bab2a22f4b961f4b:0",
+      "output": 0,
+      "receivedSats": "99999000",
+      "script": "aa20f76f6ca7a7695791ae63da2402e63164d55f270114527046fead7c7a17f0ab8187"
+    },
+    "heartbeat": {
+      "txid": "178a53c4182e310df2b4935738a8dea4f883a400ac0992d7f9f6ed25bc3dd09c",
+      "block": "626d482757ea73c812187371e3abacb5874b9714a2f11b9d2aadd4e940e1b258",
+      "height": 109,
+      "spent": "adcd1cb9327aec0f96a9e23ebae5538e776669d53bc7798f0d745d73530db70c:0",
+      "output": 0,
+      "receivedSats": "99998000",
+      "script": "aa20f76f6ca7a7695791ae63da2402e63164d55f270114527046fead7c7a17f0ab8187"
+    },
+    "recover": {
+      "txid": "6896b919fc08564c3b8d535fdd8329a5d8d85e7f75bb9fbe20ee474413729222",
+      "block": "3f99d9729c0b6df2a12d14a47548e80cd77c559335f8336f27fcee2dfe1f3b75",
+      "height": 115,
+      "spent": "178a53c4182e310df2b4935738a8dea4f883a400ac0992d7f9f6ed25bc3dd09c:0",
+      "output": 0,
+      "receivedSats": "99997000",
+      "script": "76a914d55d5b10f92c721483cf5c32dc002424e29d2fe788ac"
+    },
+    "enrollCancel": {
+      "txid": "5e073e5126391b677fa44fe1639ef6ca5b09366ead9eac8a5bae964cd62af481",
+      "block": "2f8341acc4e5c3f8b6dee8f840312944d69062d04fb1def9371a6ec5ef4d3a1e",
+      "height": 117,
+      "spent": "7ebb28ec9df8fb81615ad786192fcb94d23a3cd9a323bf3c11b474913590b8c0:0",
+      "output": 0,
+      "receivedSats": "99999000",
+      "script": "aa20f76f6ca7a7695791ae63da2402e63164d55f270114527046fead7c7a17f0ab8187"
+    },
+    "cancel": {
+      "txid": "b83e723e01209bcf6a2857c572bd816d1fd1551720d818f6ee2d7e8f36d09781",
+      "block": "6357082b90d3e38ea157d29e23402bcfd11c3582569a0af67622e7d3cdfc5462",
+      "height": 118,
+      "spent": "5e073e5126391b677fa44fe1639ef6ca5b09366ead9eac8a5bae964cd62af481:0",
+      "output": 0,
+      "receivedSats": "99998000",
+      "script": "76a91449e08e6702ea84e39a37053b015bd54a1749422488ac"
+    }
+  },
+  "denials": {
+    "wrongOwnerEnrollmentSignature": {
+      "txid": "c3535716ed0f6743278f98481ec5b4fbd3b92c4d22596ed3c1ea53f004ea69d3",
+      "reason": "16: mandatory-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)",
+      "error": "sendrawtransaction: error code: -26\nerror message:\nmandatory-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation) (code 16)"
+    },
+    "early": {
+      "txid": "8e1366d3d15349b4b6086f66afb5b6039cd48008a3e97a2969d5dd01bb55b5a0",
+      "reason": "64: non-BIP68-final",
+      "error": "sendrawtransaction: error code: -26\nerror message:\nnon-BIP68-final (code 64)"
+    },
+    "wrongHeartbeatSigner": {
+      "txid": "b1531b2cff97430b8e73d08b5ae4fe217f7b62b3871369fa72ca12a49d8ecd38",
+      "reason": "16: mandatory-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)",
+      "error": "sendrawtransaction: error code: -26\nerror message:\nmandatory-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation) (code 16)"
+    },
+    "heartbeatRedirect": {
+      "txid": "46bc933e5033f816859f3ee98b1fd3603ac70512590ee253fff66b3694c21b70",
+      "reason": "16: mandatory-script-verify-flag-failed (Script failed an OP_EQUALVERIFY operation)",
+      "error": "sendrawtransaction: error code: -26\nerror message:\nmandatory-script-verify-flag-failed (Script failed an OP_EQUALVERIFY operation) (code 16)"
+    },
+    "guardianCancel": {
+      "txid": "3c36282fe70d8ff81ba16e5f72daec6454b881b481e0ad7dfa1e441d8a02fab5",
+      "reason": "16: mandatory-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)",
+      "error": "sendrawtransaction: error code: -26\nerror message:\nmandatory-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation) (code 16)"
+    },
+    "singleGuardian": {
+      "txid": "8bc324bc103ec5904d6019a3b4bf3bf6c33ab9d29a548314419fd512eea31cbc",
+      "reason": "16: mandatory-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)",
+      "error": "sendrawtransaction: error code: -26\nerror message:\nmandatory-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation) (code 16)"
+    },
+    "outsiderGuardian": {
+      "txid": "9fbf052e6830a1192a40e2a7abd36029bedc50651af3966851bbcb66816efec4",
+      "reason": "16: mandatory-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)",
+      "error": "sendrawtransaction: error code: -26\nerror message:\nmandatory-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation) (code 16)"
+    },
+    "wrongDestination": {
+      "txid": "8f0390203edfa211e8563f39f8806187c44a544b1c88b9625138490d74b783ef",
+      "reason": "16: mandatory-script-verify-flag-failed (Script failed an OP_EQUALVERIFY operation)",
+      "error": "sendrawtransaction: error code: -26\nerror message:\nmandatory-script-verify-flag-failed (Script failed an OP_EQUALVERIFY operation) (code 16)"
+    },
+    "staleApprovedOutpoint": {
+      "txid": "8e1366d3d15349b4b6086f66afb5b6039cd48008a3e97a2969d5dd01bb55b5a0",
+      "reason": "missing-inputs",
+      "error": "sendrawtransaction: error code: -25\nerror message:\nMissing inputs"
+    },
+    "resetEarly": {
+      "txid": "1c7e3de04f9b46494644e76364912e3ba05aa266d416afcc0134d28064268802",
+      "reason": "64: non-BIP68-final",
+      "error": "sendrawtransaction: error code: -26\nerror message:\nnon-BIP68-final (code 64)"
+    },
+    "resetUnderQuorum": {
+      "txid": "1bfd65c0e912f0d07738813aff9d1f0a71a4cd35cce239615ff95e6278b55da1",
+      "reason": "16: mandatory-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)",
+      "error": "sendrawtransaction: error code: -26\nerror message:\nmandatory-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation) (code 16)"
+    },
+    "exactReplay": {
+      "txid": "6896b919fc08564c3b8d535fdd8329a5d8d85e7f75bb9fbe20ee474413729222",
+      "reason": "18: txn-already-known",
+      "error": "sendrawtransaction: error code: -27\nerror message:\ntransaction already in block chain"
+    },
+    "canceledRecovery": {
+      "txid": "0280aa4c6f65f1fac2775f349de29e14da4c9d794821af2d5daa096f19c08237",
+      "reason": "missing-inputs",
+      "error": "sendrawtransaction: error code: -25\nerror message:\nMissing inputs"
+    },
+    "canceledReplay": {
+      "txid": "b83e723e01209bcf6a2857c572bd816d1fd1551720d818f6ee2d7e8f36d09781",
+      "reason": "18: txn-already-known",
+      "error": "sendrawtransaction: error code: -27\nerror message:\ntransaction already in block chain"
+    }
+  },
+  "receivedSats": "99997000",
+  "returnedSats": "99998000",
+  "heartbeatInvalidatedSignedOldOutpoint": true,
+  "verified": true
+}

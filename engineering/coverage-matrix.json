@@ -2,7 +2,7 @@
   "schema": "omegavault.coverage-matrix.v1",
   "asOf": "2026-12-20",
   "controllingDirective": "a657a092e448e7ef80485025c5c304888e2647e3",
-  "cumulativeParent": "8eda34991956f6a33e3239883e0702c1d2db7695",
+  "cumulativeParent": "0e91477b8c1ccb3bc18b107b354c39b75e5620e1",
   "phase": "B IN PROGRESS — Phase A complete for all non-frozen targets; Phase C gated",
   "gate": "Phase A COMPLETE for all 21 active targets; Phase B requires native positive and negative canonical recovery execution on each active target. Phase C requires every non-frozen Phase B row COMPLETE. Sui FROZEN. No production readiness or legal novelty claim.",
   "inventorySources": [
@@ -987,7 +987,7 @@
       "family": "bitcoin-utxo",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "INCOMPLETE",
+      "phaseB": "COMPLETE",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1015,7 +1015,49 @@
       ],
       "evidenceCommit": "8a1049b270e59fc1001eacdde9dbdf4096eb485e",
       "blockers": [],
-      "nextMissingOperation": "Reconcile existing native policy code/evidence and close missing canonical native positive/negative checks; retain unchanged proof."
+      "nextMissingOperation": "Phase C gated by all active Phase B targets; release fee/dust handling and optional transport attribution gaps, independent security review.",
+      "phaseBEvidenceCommit": "SELF",
+      "phaseBPaths": [
+        "integrations/multichain/bch-policy/OmegaBchVault.cash",
+        "integrations/multichain/bch-policy/ledger.mjs",
+        "integrations/multichain/bch-policy/run-disposable.sh"
+      ],
+      "phaseBPackages": [
+        {
+          "name": "cashc",
+          "version": "0.14.1",
+          "license": "MIT",
+          "integrity": "sha512-EIYZtL8OsC/4MCKAuG6WxFt9pxjByQ2txYYe6KVD78MuxcHFZxw7AbEcieoEgbj00mC6fDFumWQj6hNtnn5LZw==",
+          "lock": "integrations/multichain/bch-policy/package-lock.json",
+          "notices": "integrations/multichain/bch-policy/upstream-notices.json"
+        },
+        {
+          "name": "cashscript",
+          "version": "0.14.1",
+          "license": "MIT",
+          "integrity": "sha512-1vDpwYHJeZ0yE8y/madNZnOi9UWf97QcKWHNWP6jkOmGQY+dgcn4aV8nUoMdGjGlNHzDyeKpBV6T8g/Ag7qT6A==",
+          "lock": "integrations/multichain/bch-policy/package-lock.json",
+          "notices": "integrations/multichain/bch-policy/upstream-notices.json"
+        },
+        {
+          "name": "@bitauth/libauth",
+          "version": "3.1.0-next.8",
+          "license": "MIT",
+          "integrity": "sha512-Pm+Ju+YP3JeBLLTiVrBnia2wwE4G17r4XqpvPRMcklElJTe8J6x3JgKRg1by0Xm3ZY6UFxACkEAoSA+x419/zA==",
+          "lock": "integrations/multichain/bch-policy/package-lock.json",
+          "notices": "integrations/multichain/bch-policy/upstream-notices.json"
+        }
+      ],
+      "phaseBEvidence": [
+        {
+          "path": "integrations/multichain/bch-policy/evidence-20261220.json",
+          "sha256": "dc8d3f0a0ade5a4df61384e404a44ec032f43bd2f0b7af4cb8c2668582a69f50",
+          "scope": "Actual BCHN 29.2.0 isolated native regtest, P2SH32 introspection covenant",
+          "positive": "5 confirmed transactions; owner-signed enrollment and identical-covenant heartbeat; mature fresh 2-of-3 recovery fixed 99,997,000 sats; owner cancel fixed 99,998,000 sats; exact independent block and UTXO confirmation",
+          "negative": "14 explicit native admission/broadcast denials; invalid owner signature, early/reset-early BIP68, wrong heartbeat signer/redirect, guardian cancel, single guardian, outsider, wrong destination, spent old approved outpoint, reset underquorum, exact and canceled replay",
+          "limitations": "Dedicated outpoint, fixed 2-of-3, relative blocks, owner heartbeat replaces outpoint and invalidates exact old signatures; fees fixed 1000 sats per spend, dust/fee management and non-used Electrum transport notice gaps require release qualification; no CashTokens or other Core network claim"
+        }
+      ]
     },
     {
       "network": "XRP Ledger",
@@ -1408,7 +1450,7 @@
       "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
       "blockers": [],
       "nextMissingOperation": "Phase C gated by all active Phase B targets; prior native signer review evidence retained.",
-      "phaseBEvidenceCommit": "SELF",
+      "phaseBEvidenceCommit": "0e91477b8c1ccb3bc18b107b354c39b75e5620e1",
       "phaseBPaths": [
         "integrations/multichain/tron-policy/contracts/OmegaTronVault.sol",
         "integrations/multichain/tron-policy/local-ledger.mjs",
@@ -1591,7 +1633,7 @@
       "evidenceCommit": "905ebf77f35525c60450cb977c2060d548caccdd",
       "blockers": [],
       "nextMissingOperation": "Phase C gated by all active Phase B targets; separate historical @ton/ton/zod dependency issue and security qualification remain.",
-      "phaseBEvidenceCommit": "SELF",
+      "phaseBEvidenceCommit": "0e91477b8c1ccb3bc18b107b354c39b75e5620e1",
       "phaseBPaths": [
         "integrations/ton/contracts/omega_vault.tolk",
         "integrations/ton/tolk-vault.mjs",
@@ -1624,7 +1666,7 @@
       "family": "aptos",
       "targetSource": "December 19 execution specification mandatory inventory (Aptos source a88a77331cd7405eab9f83da6bacc851a0e2314c)",
       "phaseA": "COMPLETE",
-      "phaseB": "INCOMPLETE",
+      "phaseB": "COMPLETE",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1665,7 +1707,31 @@
       ],
       "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
       "blockers": [],
-      "nextMissingOperation": "Reconcile existing native policy code/evidence and close missing canonical native positive/negative checks; retain unchanged proof."
+      "nextMissingOperation": "Phase C gated by all active Phase B targets; preserve matching immutable module and native evidence.",
+      "phaseBEvidenceCommit": "SELF",
+      "phaseBPaths": [
+        "integrations/aptos/omega_policy/sources/vault.move",
+        "integrations/aptos/omega_policy/local-policy.mjs",
+        "integrations/aptos/omega_policy/phase-b-gaps.mjs",
+        "integrations/aptos/omega_policy/run-disposable.sh"
+      ],
+      "phaseBEvidence": [
+        {
+          "path": "integrations/aptos/omega_policy/aptos-detached-ledger-evidence-20261218.json",
+          "sha256": "e75ed1db81a66ee1e31e91ef57fbe5d895cdf57b223a1f2a86e29e5abe07e6d4",
+          "scope": "Prior matching Aptos SDK/CLI 7.8.1 native localnet; original immutable Move policy",
+          "positive": "9 confirmed successes; owner enrollment, approved inactivity, heartbeat reset and fresh 2-of-2 quorum, 1000000 octas fixed rescue, owner cancellation",
+          "negative": "10 native abort receipts including duplicate enrollment, early, unauthorized heartbeat, duplicate approval, underquorum, stale round, reset early, closed replay, guardian cancel, canceled recovery; exact signed replay denied"
+        },
+        {
+          "path": "integrations/aptos/omega_policy/phase-b-gaps-evidence-20261220.json",
+          "sha256": "48faf0d58499ad81de44dda607d70a75227b42a7f11de177f16118ee57b849d5",
+          "scope": "Actual fresh isolated Aptos localnet with unchanged Move source and official CLI/framework 7.8.1; new missing native behavior only",
+          "positive": "5 native successful receipts including module publication, enrollment, guardian quorum, fixed 1000000 octas recovery at ledger version 107",
+          "negative": "3 native failed receipts: outsider approval and outsider recover with quorum (E_GUARDIAN); alternate recipient extra BCS argument NUMBER_OF_ARGUMENTS_MISMATCH at ledger version 102; balances unchanged",
+          "limitations": "Dedicated native APT vault resource only; no account takeover or production qualification"
+        }
+      ]
     },
     {
       "network": "Cosmos Hub",
