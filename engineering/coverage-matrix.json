@@ -3,8 +3,8 @@
   "asOf": "2026-12-20",
   "controllingDirective": "a657a092e448e7ef80485025c5c304888e2647e3",
   "cumulativeParent": {
-    "github": "d90b7b47f28f0be2e1fee593811aa350ba4cca35",
-    "gitlab": "fe118ef829ae5703f560b1dcb590a711113c77bf"
+    "github": "905cc3511da42c034c430e9655cb6ce458f68e4c",
+    "gitlab": "f7290e6ae4176221e95bd24c60accc40c27bd08f"
   },
   "phase": "B IN PROGRESS \u2014 Phase A complete for all non-frozen targets; Phase C gated",
   "gate": "Phase A COMPLETE for all 21 active targets; Phase B requires native positive and negative canonical recovery execution on each active target. Phase C requires every non-frozen Phase B row COMPLETE. Sui FROZEN. No production readiness or legal novelty claim.",
@@ -283,6 +283,17 @@
           "license": "GPL-3.0",
           "sha256": "f6cb519b01dabc61cab4c184a3db11aa591d18151e362fcae850e42cffdfb09a",
           "source": "https://binaries.soliditylang.org/linux-amd64/list.json"
+        },
+        {
+          "name": "solc",
+          "version": "0.8.26",
+          "license": "GPL-3.0 compiler / MIT JS wrapper",
+          "integrity": "sha512-yiPQNVf5rBFHwN6SIf3TUUvVAFKcQqmSUFeq+fb6pNRCo0ZCgpYOZDi3BVoezCPIAcKrVYd/qXlBLUP9wVrZ9g==",
+          "lock": "integrations/multichain/evm-policy/package-lock.json",
+          "notices": [
+            "integrations/multichain/evm-policy/LICENSE-solc-js-0.8.26-MIT",
+            "integrations/multichain/evm-policy/LICENSE-solidity-0.8.26-GPL"
+          ]
         }
       ],
       "integrationPaths": [
@@ -293,7 +304,10 @@
         "integrations/multichain/native-evm/polygon-solc-select.lock",
         "integrations/multichain/native-evm/prepare-polygon-genesis.sh",
         "integrations/multichain/native-evm/polygon-bor-transfer.mjs",
-        "integrations/multichain/native-evm/run-polygon-paired.sh"
+        "integrations/multichain/native-evm/run-polygon-paired.sh",
+        "integrations/multichain/evm-policy/native-ledger.mjs",
+        "integrations/multichain/evm-policy/OmegaEthVault.sol",
+        "integrations/multichain/evm-policy/compile.mjs"
       ],
       "nativeRuntime": "Official Bor 2.13.0 + Heimdall-v2 0.14.4 actual paired isolated native validator, official genesis contracts and verified Heimdall milestone for ordinary native POL receipt",
       "evidence": [
@@ -723,6 +737,17 @@
           "license": "MIT",
           "integrity": "sha256:c06e6574d5ebff687142538c25c6a3fc4742658bc1bdf0430b66aa55a81f2026",
           "source": "https://github.com/ethereum-optimism/optimism/releases/tag/op-batcher%2Fv1.19.1"
+        },
+        {
+          "name": "solc",
+          "version": "0.8.26",
+          "license": "GPL-3.0 compiler / MIT JS wrapper",
+          "integrity": "sha512-yiPQNVf5rBFHwN6SIf3TUUvVAFKcQqmSUFeq+fb6pNRCo0ZCgpYOZDi3BVoezCPIAcKrVYd/qXlBLUP9wVrZ9g==",
+          "lock": "integrations/multichain/evm-policy/package-lock.json",
+          "notices": [
+            "integrations/multichain/evm-policy/LICENSE-solc-js-0.8.26-MIT",
+            "integrations/multichain/evm-policy/LICENSE-solidity-0.8.26-GPL"
+          ]
         }
       ],
       "integrationPaths": [
@@ -734,7 +759,10 @@
         "integrations/multichain/native-evm/prepare-op-dev-genesis.sh",
         "integrations/multichain/native-evm/op-stack-el-transfer.mjs",
         "integrations/multichain/native-evm/prepare-op-paired-genesis.sh",
-        "integrations/multichain/native-evm/op-stack-paired-transfer.mjs"
+        "integrations/multichain/native-evm/op-stack-paired-transfer.mjs",
+        "integrations/multichain/evm-policy/native-ledger.mjs",
+        "integrations/multichain/evm-policy/OmegaEthVault.sol",
+        "integrations/multichain/evm-policy/compile.mjs"
       ],
       "nativeRuntime": "OP Reth 2.12.0 + OP Node 1.22.0 + OP Batcher 1.19.1; exact native op-deployer 0.9.0 generated L1/L2 on Anvil 1.11.0; native calldata batches and L1-derived safe L2 head",
       "evidence": [
@@ -881,6 +909,17 @@
           "license": "MIT",
           "integrity": "sha256:c06e6574d5ebff687142538c25c6a3fc4742658bc1bdf0430b66aa55a81f2026",
           "source": "https://github.com/ethereum-optimism/optimism/releases/tag/op-batcher%2Fv1.19.1"
+        },
+        {
+          "name": "solc",
+          "version": "0.8.26",
+          "license": "GPL-3.0 compiler / MIT JS wrapper",
+          "integrity": "sha512-yiPQNVf5rBFHwN6SIf3TUUvVAFKcQqmSUFeq+fb6pNRCo0ZCgpYOZDi3BVoezCPIAcKrVYd/qXlBLUP9wVrZ9g==",
+          "lock": "integrations/multichain/evm-policy/package-lock.json",
+          "notices": [
+            "integrations/multichain/evm-policy/LICENSE-solc-js-0.8.26-MIT",
+            "integrations/multichain/evm-policy/LICENSE-solidity-0.8.26-GPL"
+          ]
         }
       ],
       "integrationPaths": [
@@ -891,7 +930,10 @@
         "integrations/multichain/native-evm/prepare-op-dev-genesis.sh",
         "integrations/multichain/native-evm/op-stack-el-transfer.mjs",
         "integrations/multichain/native-evm/prepare-op-paired-genesis.sh",
-        "integrations/multichain/native-evm/op-stack-paired-transfer.mjs"
+        "integrations/multichain/native-evm/op-stack-paired-transfer.mjs",
+        "integrations/multichain/evm-policy/native-ledger.mjs",
+        "integrations/multichain/evm-policy/OmegaEthVault.sol",
+        "integrations/multichain/evm-policy/compile.mjs"
       ],
       "nativeRuntime": "Separate Base Reth 1.2.0 native EL, Base exact op-deployer 0.6.0-rc.3 genesis, compatible official OP Node 1.22.0 and OP Batcher 1.19.1 on isolated exact Anvil 1.11.0 L1; actual L1-derived safe L2 confirmation",
       "evidence": [
@@ -1475,6 +1517,42 @@
           "license": "Apache-2.0 with LLVM exceptions and additional component notices",
           "sha256": "8473b38395b7e2d754146750a9ad71a699bb09e1f958f06a7e6804eda37f45c6",
           "source": "https://deb.debian.org/debian/pool/main/l/llvm-toolchain-19/"
+        },
+        {
+          "name": "soroban-sdk",
+          "version": "23.5.3",
+          "license": "Apache-2.0",
+          "cargoChecksum": "dd1e11f9fd537f9df29ec1a66c1b78d666094df56e196565d292ebf9a72732b4",
+          "lock": "integrations/multichain/stellar-policy/Cargo.lock",
+          "source": "https://github.com/stellar/rs-soroban-sdk"
+        },
+        {
+          "name": "stellar-xdr",
+          "version": "23.0.0",
+          "license": "Apache-2.0",
+          "cargoChecksum": "89d2848e1694b0c8db81fd812bfab5ea71ee28073e09ccc45620ef3cf7a75a9b",
+          "lock": "integrations/multichain/stellar-policy/Cargo.lock",
+          "source": "https://github.com/stellar/rs-stellar-xdr"
+        },
+        {
+          "name": "Stellar XDR official Linux x86-64 CLI",
+          "version": "23.0.0",
+          "license": "Apache-2.0",
+          "sha256": "17361cbd00976655815c0e96cd0cbf895f2b66aa1f137e9faf309213124b6fdb",
+          "source": "https://github.com/stellar/rs-stellar-xdr/releases/tag/v23.0.0",
+          "notice": "integrations/multichain/stellar-policy/LICENSE-stellar-xdr"
+        },
+        {
+          "name": "Stellar Quickstart exact protocol-23 settings",
+          "version": "7d97eb9c6312bb276d2b61bc3aebb820ae664e72",
+          "license": "Apache-2.0",
+          "source": "https://github.com/stellar/quickstart/tree/7d97eb9c6312bb276d2b61bc3aebb820ae664e72",
+          "integrity": {
+            "settings_enable_upgrades.json": "ebd4658f8aba1f823e74e609f1c6393f29b29d8430810e075b6f55b28ca911bf",
+            "testnet-p23.json": "aa87af45605997f775064824a7490cf856cb2025699ec66d05a334fab392d001",
+            "LICENSE": "c6ac1da01f3d9086d1e65f8ba7b4efea203478cd6f822224bea57c3b6cba6194"
+          },
+          "notice": "integrations/multichain/stellar-policy/upstream-quickstart/LICENSE"
         }
       ],
       "integrationPaths": [
@@ -1482,7 +1560,11 @@
         "integrations/multichain/stellar-policy/core-runtime.sh",
         "integrations/multichain/enrollment.mjs",
         "integrations/multichain/native-stellar/run-disposable.sh",
-        "integrations/multichain/native-stellar/transfer.mjs"
+        "integrations/multichain/native-stellar/transfer.mjs",
+        "integrations/multichain/stellar-policy/src/lib.rs",
+        "integrations/multichain/stellar-policy/run-validator-disposable.sh",
+        "integrations/multichain/stellar-policy/local-protocol-config.mjs",
+        "integrations/multichain/stellar-policy/validator-check.mjs"
       ],
       "nativeRuntime": "Actual isolated Stellar Core protocol 23 validator and compatible captive Core RPC, single-validator local history",
       "evidence": [
@@ -1684,7 +1766,7 @@
         "AF_UNIX remains unavailable; native N2N loopback uses optional local socket omission and standard upstream protocol, not gRPC (gRPC requires local node socket).",
         "Initial N2N attempts timed out before official 60s TxSubmissionInitDelay; documented isolated node configuration set delay to 0. Actual final runner exit 0."
       ],
-      "phaseBEvidenceCommit": "SELF",
+      "phaseBEvidenceCommit": "905cc3511da42c034c430e9655cb6ce458f68e4c",
       "phaseBEvidence": [
         {
           "path": "integrations/multichain/cardano-policy/guarded/evidence-native-20261220.json",
