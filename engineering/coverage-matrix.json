@@ -2,9 +2,9 @@
   "schema": "omegavault.coverage-matrix.v1",
   "asOf": "2026-12-20",
   "controllingDirective": "a657a092e448e7ef80485025c5c304888e2647e3",
-  "cumulativeParent": "905ebf77f35525c60450cb977c2060d548caccdd",
-  "phase": "A COMPLETE — all non-frozen targets satisfy Phase A; Phase B gate open, Phase C remains gated",
-  "gate": "No Phase B or C until every non-frozen row is Phase A COMPLETE; COMPLETE refers only to verified native infrastructure boundaries on stated disposable environment. No claim of production readiness or novel recovery completion.",
+  "cumulativeParent": "88d4cbfc1d5d6a570eb742af26ee834ce589e2c1",
+  "phase": "B IN PROGRESS — Phase A complete for all non-frozen targets; Phase C gated",
+  "gate": "Phase A COMPLETE for all 21 active targets; Phase B requires native positive and negative canonical recovery execution on each active target. Phase C requires every non-frozen Phase B row COMPLETE. Sui FROZEN. No production readiness or legal novelty claim.",
   "inventorySources": [
     "December 19 execution specification mandatory inventory",
     "engineering/network-families.json (existing target names; governing private documents not copied)",
@@ -17,7 +17,7 @@
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "COMPLETE",
       "phaseC": "GATED",
       "packages": [
         {
@@ -56,14 +56,46 @@
       ],
       "evidenceCommit": "8a1049b270e59fc1001eacdde9dbdf4096eb485e",
       "blockers": [],
-      "nextMissingOperation": "Phase B gated by entire inventory; no further Phase A retesting"
+      "nextMissingOperation": "Phase C gated by all active Phase B targets; retain matching native policy evidence.",
+      "phaseBPackages": [
+        {
+          "name": "solc",
+          "version": "0.8.26",
+          "license": "MIT wrapper / GPL-3.0 compiler",
+          "lock": "integrations/multichain/evm-policy/package-lock.json",
+          "integrity": "sha512-yiPQNVf5rBFHwN6SIf3TUUvVAFKcQqmSUFeq+fb6pNRCo0ZCgpYOZDi3BVoezCPIAcKrVYd/qXlBLUP9wVrZ9g=="
+        },
+        {
+          "name": "@openzeppelin/contracts",
+          "version": "5.6.1",
+          "license": "MIT",
+          "lock": "integrations/multichain/package-lock.json",
+          "integrity": "sha512-Ly6SlsVJ3mj+b18W3R8gNufB7dTICT105fJhodGAGgyC2oqnBAhqSiNDJ8V8DLY05cCz81GLI0CU5vNYA1EC/w=="
+        }
+      ],
+      "phaseBPaths": [
+        "integrations/multichain/evm-policy/OmegaEthVault.sol",
+        "integrations/multichain/evm-policy/ethereum-ledger.mjs",
+        "integrations/multichain/evm-policy/run-ethereum-disposable.sh"
+      ],
+      "phaseBEvidenceCommit": "SELF",
+      "phaseBEvidence": [
+        {
+          "path": "integrations/multichain/evm-policy/evidence-geth-20261220.json",
+          "sha256": "22415c49f092d0eb57edcc60e1aa78397079ac074ce6d190781aaf5ad1447bd4",
+          "scope": "Actual Geth 1.16.5 isolated developer ledger; native ETH escrow",
+          "positive": "8 confirmed receipts, owner enrollment, heartbeat reset, distinct 2-of-3 approvals, fixed 1 ETH recovery, owner cancellation refund",
+          "negative": "17 mined revert receipts; invalid policy, wrong roles, early/under-quorum, duplicate, stale, reset, alternate recovery ABI, cancellation and terminal replay; exact raw replay rejected",
+          "limitations": "Native held ETH only; explicit heartbeat; rejecting destination causes atomic revert; forced ETH after closure stranded; no other EVM network claim"
+        }
+      ]
     },
     {
       "network": "XDC",
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "INCOMPLETE",
       "phaseC": "GATED",
       "packages": [
         {
@@ -132,14 +164,14 @@
       ],
       "evidenceCommit": "048c8ab5dc7f63e316f557ee751e51fe33ede8ea",
       "blockers": [],
-      "nextMissingOperation": "Phase B gated by all other non-frozen Phase A targets"
+      "nextMissingOperation": "Implement or reconcile native Phase B recovery semantics and retain target-specific positive and negative execution evidence; no unchanged Phase A retest."
     },
     {
       "network": "Polygon",
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "INCOMPLETE",
       "phaseC": "GATED",
       "packages": [
         {
@@ -266,7 +298,7 @@
       ],
       "evidenceCommit": "87da9a30c6b1f5cec98a0084c1b819139168a74e",
       "blockers": [],
-      "nextMissingOperation": "None for ordinary native Phase A infrastructure; external L1 checkpoint, bridge state-sync event delivery and settlement not verified or claimed. Phase B gated.",
+      "nextMissingOperation": "Implement or reconcile native Phase B recovery semantics and retain target-specific positive and negative execution evidence; no unchanged Phase A retest.",
       "limitations": [
         "Legacy upstream genesis generator dependencies emit deprecation warnings; root MIT declaration has no standalone LICENSE; generator not redistributed; nested test-only submodules not acquired. No production qualification.",
         "No bridge, external state-sync event delivery, or L1 checkpoint settlement proof; ordinary native confirmation verified through Heimdall milestone."
@@ -277,7 +309,7 @@
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "INCOMPLETE",
       "phaseC": "GATED",
       "packages": [
         {
@@ -356,14 +388,14 @@
       ],
       "evidenceCommit": "eb423bec9fe3f82fb9a4285a4565e9751e8df275",
       "blockers": [],
-      "nextMissingOperation": "Phase B gated; only official local fork schedule and disposable native BNB path; not public BSC finality"
+      "nextMissingOperation": "Implement or reconcile native Phase B recovery semantics and retain target-specific positive and negative execution evidence; no unchanged Phase A retest."
     },
     {
       "network": "Arbitrum",
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "INCOMPLETE",
       "phaseC": "GATED",
       "packages": [
         {
@@ -491,14 +523,14 @@
       ],
       "evidenceCommit": "89a6e60a788311511468b445837d70c1dc37afc5",
       "blockers": [],
-      "nextMissingOperation": "Phase A complete for ordinary local path. Phase B gated by all other non-frozen targets; BUSL-1.1 production permission and independent security qualification not inferred."
+      "nextMissingOperation": "Implement or reconcile native Phase B recovery semantics and retain target-specific positive and negative execution evidence; no unchanged Phase A retest."
     },
     {
       "network": "Optimism",
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "INCOMPLETE",
       "phaseC": "GATED",
       "packages": [
         {
@@ -623,7 +655,7 @@
       ],
       "evidenceCommit": "17cc32fee0932ecf223909f14baf1a158b97c80a",
       "blockers": [],
-      "nextMissingOperation": "None for ordinary native Phase A infrastructure; Phase B gated. No external L1 PoS finality, blob data availability, withdrawal or fault proof claim.",
+      "nextMissingOperation": "Implement or reconcile native Phase B recovery semantics and retain target-specific positive and negative execution evidence; no unchanged Phase A retest.",
       "limitations": [
         "Exact isolated L1 Anvil development fixture with local faucet balance injection, not Ethereum beacon consensus or public finality. Actual L1 calldata batches and L1-derived safe L2 confirmation."
       ]
@@ -633,7 +665,7 @@
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "INCOMPLETE",
       "phaseC": "GATED",
       "packages": [
         {
@@ -748,7 +780,7 @@
       ],
       "evidenceCommit": "3afefa57e167962b50b5f23ca8c9e6f845ff1dad",
       "blockers": [],
-      "nextMissingOperation": "None for verified ordinary Base native infrastructure via compatible OP Node alternative; Rust Base CL beacon genesis startup remains unverified. Phase B gated.",
+      "nextMissingOperation": "Implement or reconcile native Phase B recovery semantics and retain target-specific positive and negative execution evidence; no unchanged Phase A retest.",
       "limitations": [
         "Base Rust consensus 1.2.0 exits 101 when genuine L1 beacon genesis endpoint unavailable; native Base Reth plus exact Base genesis and compatible OP Node tested instead.",
         "Local Anvil L1 fixture, calldata, no live Ethereum beacon/PoS finality, blobs, withdrawals or fault proofs."
@@ -759,7 +791,7 @@
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "INCOMPLETE",
       "phaseC": "GATED",
       "packages": [
         {
@@ -801,14 +833,14 @@
       ],
       "evidenceCommit": "379e8c13a293eb77d52b566e4b055f92b31dc944",
       "blockers": [],
-      "nextMissingOperation": "Phase B gated; no new policy work"
+      "nextMissingOperation": "Implement or reconcile native Phase B recovery semantics and retain target-specific positive and negative execution evidence; no unchanged Phase A retest."
     },
     {
       "network": "Bitcoin",
       "family": "bitcoin-utxo",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "BLOCKED",
       "phaseC": "GATED",
       "packages": [
         {
@@ -869,14 +901,17 @@
       ],
       "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
       "blockers": [],
-      "nextMissingOperation": "Phase B gated; native script limitations preserved in prior README"
+      "nextMissingOperation": "Investigate native destination-constrained solution without off-chain custody/erasure trust; preserve prior reduced-policy proof.",
+      "phaseBBlockers": [
+        "Native existing relative timelock/multisig candidate does not constrain guardian destination; no generally available activated output covenant in reviewed native script. Cannot count reduced semantics. A new constrained native design or demonstrated equivalent required."
+      ]
     },
     {
       "network": "Litecoin",
       "family": "bitcoin-utxo",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "BLOCKED",
       "phaseC": "GATED",
       "packages": [
         {
@@ -904,14 +939,17 @@
       ],
       "evidenceCommit": "8a1049b270e59fc1001eacdde9dbdf4096eb485e",
       "blockers": [],
-      "nextMissingOperation": "Phase B gated; no novel recovery work"
+      "nextMissingOperation": "Investigate native destination-constrained solution without off-chain custody/erasure trust; preserve prior reduced-policy proof.",
+      "phaseBBlockers": [
+        "Native existing relative timelock/multisig candidate does not constrain guardian destination; no generally available activated output covenant in reviewed native script. Cannot count reduced semantics. A new constrained native design or demonstrated equivalent required."
+      ]
     },
     {
       "network": "Dogecoin",
       "family": "bitcoin-utxo",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "BLOCKED",
       "phaseC": "GATED",
       "packages": [
         {
@@ -939,14 +977,17 @@
       ],
       "evidenceCommit": "8a1049b270e59fc1001eacdde9dbdf4096eb485e",
       "blockers": [],
-      "nextMissingOperation": "Phase B gated; no novel recovery work"
+      "nextMissingOperation": "Investigate native destination-constrained solution without off-chain custody/erasure trust; preserve prior reduced-policy proof.",
+      "phaseBBlockers": [
+        "Native existing relative timelock/multisig candidate does not constrain guardian destination; no generally available activated output covenant in reviewed native script. Cannot count reduced semantics. A new constrained native design or demonstrated equivalent required."
+      ]
     },
     {
       "network": "Bitcoin Cash",
       "family": "bitcoin-utxo",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "INCOMPLETE",
       "phaseC": "GATED",
       "packages": [
         {
@@ -974,14 +1015,14 @@
       ],
       "evidenceCommit": "8a1049b270e59fc1001eacdde9dbdf4096eb485e",
       "blockers": [],
-      "nextMissingOperation": "Phase B gated; no novel recovery work"
+      "nextMissingOperation": "Reconcile existing native policy code/evidence and close missing canonical native positive/negative checks; retain unchanged proof."
     },
     {
       "network": "XRP Ledger",
       "family": "xrpl",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "BLOCKED",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1028,14 +1069,17 @@
       ],
       "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
       "blockers": [],
-      "nextMissingOperation": "Phase B gated; no Hooks mainnet assumption"
+      "nextMissingOperation": "Determine enforceable native constraints and evidence; do not claim canonical recovery from key rotation.",
+      "phaseBBlockers": [
+        "Native signer list/regular key path alone cannot enforce resettable inactivity and immutable destination; no XRPL mainnet Hooks assumption."
+      ]
     },
     {
       "network": "Solana",
       "family": "solana",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "COMPLETE",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1097,14 +1141,30 @@
       ],
       "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
       "blockers": [],
-      "nextMissingOperation": "Phase B gated; preserve existing evidence without reruns"
+      "nextMissingOperation": "Phase C gated by all active Phase B targets; retain matching native policy evidence.",
+      "phaseBPaths": [
+        "integrations/multichain/solana-policy/src/lib.rs",
+        "integrations/multichain/solana-policy/validator-check.mjs",
+        "integrations/multichain/solana-policy/run-validator-disposable.sh"
+      ],
+      "phaseBEvidenceCommit": "88d4cbfc1d5d6a570eb742af26ee834ce589e2c1",
+      "phaseBEvidence": [
+        {
+          "path": "integrations/multichain/solana-policy/evidence-validator-ows-20261219.json",
+          "sha256": "c89dc7252cc5820f48720d1480fad18c866440d6ccc6c48f2fe4dbfa29147ae7",
+          "scope": "Existing matching native Agave 2.3.13 validator, immutable genesis program, prior evidence reused with files freshly compared at cumulative parent",
+          "positive": "8 confirmed receipts, owner enrollment, heartbeat reset, distinct threshold, fixed 1000000 lamports, owner cancellation",
+          "negative": "12 native instruction failures: invalid duplicate enrollment, early, unauthorized heartbeat, outsider, duplicate approval, under-quorum, stale, reset early, wrong destination, replay, guardian cancellation, canceled recovery",
+          "limitations": "Enrolled program-held lamports only, not SPL or existing wallet authority; no rerun"
+        }
+      ]
     },
     {
       "network": "Stellar",
       "family": "stellar",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "INCOMPLETE",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1188,14 +1248,14 @@
       ],
       "evidenceCommit": "eb423bec9fe3f82fb9a4285a4565e9751e8df275",
       "blockers": [],
-      "nextMissingOperation": "Phase B gated; historical native Soroban host evidence separate; no new policy/UI work"
+      "nextMissingOperation": "Reconcile existing native policy code/evidence and close missing canonical native positive/negative checks; retain unchanged proof."
     },
     {
       "network": "Cardano",
       "family": "cardano",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "INCOMPLETE",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1278,9 +1338,9 @@
           "command": "bash integrations/multichain/native-cardano/run-disposable.sh /tmp/ov-cardano/bin /tmp/ov-cardano-wrapper-evidence.json; exit 0"
         }
       ],
-      "evidenceCommit": "SELF",
+      "evidenceCommit": "88d4cbfc1d5d6a570eb742af26ee834ce589e2c1",
       "blockers": [],
-      "nextMissingOperation": "Phase A closed; Phase B requires native patent-derived recovery guarantees and positive/negative lifecycle execution evidence; no new Phase B work in this delivery.",
+      "nextMissingOperation": "Reconcile existing native policy code/evidence and close missing canonical native positive/negative checks; retain unchanged proof.",
       "priorEvidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
       "resolvedBlockers": [
         "AF_UNIX remains unavailable; native N2N loopback uses optional local socket omission and standard upstream protocol, not gRPC (gRPC requires local node socket).",
@@ -1292,7 +1352,7 @@
       "family": "tron",
       "targetSource": "December 19 execution specification mandatory inventory",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "INCOMPLETE",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1347,14 +1407,14 @@
       ],
       "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
       "blockers": [],
-      "nextMissingOperation": "Phase B gated"
+      "nextMissingOperation": "Reconcile existing native policy code/evidence and close missing canonical native positive/negative checks; retain unchanged proof."
     },
     {
       "network": "TON",
       "family": "ton",
       "targetSource": "December 19 execution specification mandatory inventory",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "INCOMPLETE",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1506,14 +1566,14 @@
       ],
       "evidenceCommit": "905ebf77f35525c60450cb977c2060d548caccdd",
       "blockers": [],
-      "nextMissingOperation": "None for Phase A. Preserve native and SDK boundary evidence; Phase B gated by all active targets."
+      "nextMissingOperation": "Reconcile existing native policy code/evidence and close missing canonical native positive/negative checks; retain unchanged proof."
     },
     {
       "network": "Aptos",
       "family": "aptos",
       "targetSource": "December 19 execution specification mandatory inventory (Aptos source a88a77331cd7405eab9f83da6bacc851a0e2314c)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "INCOMPLETE",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1554,14 +1614,14 @@
       ],
       "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
       "blockers": [],
-      "nextMissingOperation": "Phase B gated"
+      "nextMissingOperation": "Reconcile existing native policy code/evidence and close missing canonical native positive/negative checks; retain unchanged proof."
     },
     {
       "network": "Cosmos Hub",
       "family": "cosmos-sdk",
       "targetSource": "December 19 execution specification mandatory inventory (Cosmos source b5b4400d42339b3914ec76d5a2d536a298a56133)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "INCOMPLETE",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1644,14 +1704,14 @@
       ],
       "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
       "blockers": [],
-      "nextMissingOperation": "Phase B gated; no Cosmos family-wide portability"
+      "nextMissingOperation": "Reconcile existing native policy code/evidence and close missing canonical native positive/negative checks; retain unchanged proof."
     },
     {
       "network": "Polkadot",
       "family": "polkadot",
       "targetSource": "December 19 execution specification mandatory inventory",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "INCOMPLETE",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1744,7 +1804,10 @@
       ],
       "evidenceCommit": "44c6f87b687dfbc0f6107818fc3b9933b329047d",
       "blockers": [],
-      "nextMissingOperation": "Phase B gated by all other non-frozen Phase A targets"
+      "nextMissingOperation": "Investigate target-native constrained runtime or approved equivalent; no generic pallet-recovery completion.",
+      "phaseBBlockers": [
+        "Existing pallet-recovery proof does not enforce canonical resettable inactivity and fixed rescue destination."
+      ]
     },
     {
       "network": "Sui",
