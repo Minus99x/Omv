@@ -1,0 +1,58 @@
+Exact Nitro v3.13.0 b72783f5a8cccaf59884d78a1b1c0a073fa631 source tree submodules:
+contracts	4d0430cfd07dc6369e44fe946cda89e08b5dbb0d
+nitro-testnode	dd4ec77866d249e654cc385805aea499ca8a5709
+5a8f74307fd15c6f82f951f4476a57e170e127af61978036c4d48d1b5d32670a  nitro-contracts.tar.gz
+c3ed5f9b7fa1d8919c915fba98690598d182fce31e507730d2db25ea5fc13f33  nitro-testnode.tar.gz
+b6a00c72abb2a9083378844b52829d49ba04ac09ed6bb1f2eb2d8bac7af3da1d  arb-forge-std.tar.gz
+3359013880a2ed997c229e33842514f77dbf860a1f557d960ffb9ad00305ab57  arb-precompiles.tar.gz
+1dd529e8e28909e23c789b300e68e2d290277c27767ff8477e8c7b16d1f26d02  nitro-contracts/yarn.lock
+4e8385526b2ba7cd575865753f57be93d46c073cc55d03644d218cf8ec90ff39  nitro-testnode/scripts/yarn.lock
+OMEGAVAULT_ROLLUP_ACQUISITION {"allDescriptorsVerified": true, "configDigest": "sha256:86b00284858237a7211efa1c217827b820bf0344f8a393ef5f3c098109048d7a", "executables": {"usr/local/bin/nitro": "44b2f58269d77182ee247e54506bdd76299de7a961b6d95d829a8198f967d239"}, "layers": 32, "manifestDigest": "sha256:6af534165e6154c87c3e855c1c3f98064a0978dd537730970547433c8bc904e6", "name": "nitro", "platform": "linux/amd64", "scope": "acquisition only; no ledger execution", "version": "3.13.0-b72783f"}
+OMEGAVAULT_ARBITRUM_MACHINES {"files": {"0x2c54f6e9e378ba320ed9c713a1d9f067a572b1437e4f1c40b1a915d3066c04f2/forward.wasm": "20d0f74829077ed4d6d5ef904cc8f12221eab449e4aabe39799088dd92d4a0da", "0x2c54f6e9e378ba320ed9c713a1d9f067a572b1437e4f1c40b1a915d3066c04f2/host_io.wasm": "56bef3f4d6467d04f74e5d0413c23a3d3faaa32deb9bd85e4237a281363ea0fe", "0x2c54f6e9e378ba320ed9c713a1d9f067a572b1437e4f1c40b1a915d3066c04f2/machine.v2.wavm.br": "cf8ffc5f40546b99a0cd39bddaf6958ebba560cbfeb79cc4f1aec4f10a554d1f", "0x2c54f6e9e378ba320ed9c713a1d9f067a572b1437e4f1c40b1a915d3066c04f2/module-root.txt": "1d74c3b1653d412b23f186f89891ab549cde3764541fb5468ea243c9af6cb307", "0x2c54f6e9e378ba320ed9c713a1d9f067a572b1437e4f1c40b1a915d3066c04f2/program_exec.wasm": "9d1b23226c145db3acf3742946f2e2d1ad67dbf5c36d22b5a9a529cc51613407", "0x2c54f6e9e378ba320ed9c713a1d9f067a572b1437e4f1c40b1a915d3066c04f2/replay.wasm": "74dcefc80b6e9a5935aeae77658d4c2666c67e19a300b330760aca7abcd561ff", "0x2c54f6e9e378ba320ed9c713a1d9f067a572b1437e4f1c40b1a915d3066c04f2/soft-float.wasm": "7de12d794046dc33d080f8ad6a64fd6dacee2db462028e150451f1d02b164093", "0x2c54f6e9e378ba320ed9c713a1d9f067a572b1437e4f1c40b1a915d3066c04f2/user_host.wasm": "c98922bd499bc6c3d456615e69462f78b7a2f8a9344fa5ba6ee3997edd27bc49", "0x2c54f6e9e378ba320ed9c713a1d9f067a572b1437e4f1c40b1a915d3066c04f2/wasi_stub.wasm": "12f03392081a52bf1b3b2b13c6425b417264b7beb4ebef540e3fb25bf28703b7", "0x8a7513bf7bb3e3db04b0d982d0e973bcf57bf8b88aef7c6d03dba3a81a56a499/forward.wasm": "20d0f74829077ed4d6d5ef904cc8f12221eab449e4aabe39799088dd92d4a0da", "0x8a7513bf7bb3e3db04b0d982d0e973bcf57bf8b88aef7c6d03dba3a81a56a499/host_io.wasm": "56bef3f4d6467d04f74e5d0413c23a3d3faaa32deb9bd85e4237a281363ea0fe", "0x8a7513bf7bb3e3db04b0d982d0e973bcf57bf8b88aef7c6d03dba3a81a56a499/machine.v2.wavm.br": "f54da8f40c305da1b26b3a2648394c3ced7ca8261a7fc06c2eca34d0caca0e05", "0x8a7513bf7bb3e3db04b0d982d0e973bcf57bf8b88aef7c6d03dba3a81a56a499/module-root.txt": "4f03eb7407d5b0c58f380947977e006f79008615b8c56567d267bf8e88f64cb3", "0x8a7513bf7bb3e3db04b0d982d0e973bcf57bf8b88aef7c6d03dba3a81a56a499/program_exec.wasm": "9d1b23226c145db3acf3742946f2e2d1ad67dbf5c36d22b5a9a529cc51613407", "0x8a7513bf7bb3e3db04b0d982d0e973bcf57bf8b88aef7c6d03dba3a81a56a499/replay.wasm": "a2783ec6e6a2ed48604aa9cfc240cf6dbdc6229d3b7af4b95f475ba0688d3f1b", "0x8a7513bf7bb3e3db04b0d982d0e973bcf57bf8b88aef7c6d03dba3a81a56a499/soft-float.wasm": "7de12d794046dc33d080f8ad6a64fd6dacee2db462028e150451f1d02b164093", "0x8a7513bf7bb3e3db04b0d982d0e973bcf57bf8b88aef7c6d03dba3a81a56a499/user_host.wasm": "c98922bd499bc6c3d456615e69462f78b7a2f8a9344fa5ba6ee3997edd27bc49", "0x8a7513bf7bb3e3db04b0d982d0e973bcf57bf8b88aef7c6d03dba3a81a56a499/wasi_stub.wasm": "12f03392081a52bf1b3b2b13c6425b417264b7beb4ebef540e3fb25bf28703b7", "0xc10cd7ec6acaf1c441a3f6bd0900ad20f15855ba775a96f1939118cbc629dc97/forward.wasm": "20d0f74829077ed4d6d5ef904cc8f12221eab449e4aabe39799088dd92d4a0da", "0xc10cd7ec6acaf1c441a3f6bd0900ad20f15855ba775a96f1939118cbc629dc97/host_io.wasm": "8211a146be8b87748fabf0027a0bea0b011b25c536223e47f20533b0302a92ce", "0xc10cd7ec6acaf1c441a3f6bd0900ad20f15855ba775a96f1939118cbc629dc97/machine.v2.wavm.br": "791073b628dee37ed5faccb43841dc317dc24e21bd0bb0b7d38c08e652cd78a5", "0xc10cd7ec6acaf1c441a3f6bd0900ad20f15855ba775a96f1939118cbc629dc97/module-root.txt": "31ea9746e168fe49059a1bf7a49509a2827d48a07444cc97618d1b0c01351306", "0xc10cd7ec6acaf1c441a3f6bd0900ad20f15855ba775a96f1939118cbc629dc97/program_exec.wasm": "5d380b41a80e12caa8f472fe3dff59121e84431f96ceaea7da6ac92cd1663d16", "0xc10cd7ec6acaf1c441a3f6bd0900ad20f15855ba775a96f1939118cbc629dc97/replay.wasm": "9d6d28c4810cfc220b5fdbc4a7a675ee333dc86a5e998a6380c1c62a59b260af", "0xc10cd7ec6acaf1c441a3f6bd0900ad20f15855ba775a96f1939118cbc629dc97/soft-float.wasm": "7de12d794046dc33d080f8ad6a64fd6dacee2db462028e150451f1d02b164093", "0xc10cd7ec6acaf1c441a3f6bd0900ad20f15855ba775a96f1939118cbc629dc97/user_host.wasm": "f765e08cfdc1ee9c47b56bc54c9d1690a31fd8a9b8b5fdd1dc5110033a71e1c2", "0xc10cd7ec6acaf1c441a3f6bd0900ad20f15855ba775a96f1939118cbc629dc97/wasi_stub.wasm": "7a19e8bbad49c7251fbcb13f4dc8c94d8bfa5bf556eb3835ed832e7e426b47cb", "0xc2c02df561d4afaf9a1d6785f70098ec3874765c638e3cb6dbe8d3c83333e14c/forward.wasm": "20d0f74829077ed4d6d5ef904cc8f12221eab449e4aabe39799088dd92d4a0da", "0xc2c02df561d4afaf9a1d6785f70098ec3874765c638e3cb6dbe8d3c83333e14c/host_io.wasm": "56bef3f4d6467d04f74e5d0413c23a3d3faaa32deb9bd85e4237a281363ea0fe", "0xc2c02df561d4afaf9a1d6785f70098ec3874765c638e3cb6dbe8d3c83333e14c/machine.v2.wavm.br": "e48b604abbd89beea326548c60f53dd464d8d97c6f63d4c62662a15d60dad77b", "0xc2c02df561d4afaf9a1d6785f70098ec3874765c638e3cb6dbe8d3c83333e14c/module-root.txt": "34a05dd5674f544dfa5270f42d584f56130215b1857f9d111a8ec2aa9d727aab", "0xc2c02df561d4afaf9a1d6785f70098ec3874765c638e3cb6dbe8d3c83333e14c/program_exec.wasm": "9d1b23226c145db3acf3742946f2e2d1ad67dbf5c36d22b5a9a529cc51613407", "0xc2c02df561d4afaf9a1d6785f70098ec3874765c638e3cb6dbe8d3c83333e14c/replay.wasm": "5a17f7dfa21f4aa1ee20d26bfa2864f1e5ae7130895f91b8a20660a869663268", "0xc2c02df561d4afaf9a1d6785f70098ec3874765c638e3cb6dbe8d3c83333e14c/soft-float.wasm": "7de12d794046dc33d080f8ad6a64fd6dacee2db462028e150451f1d02b164093", "0xc2c02df561d4afaf9a1d6785f70098ec3874765c638e3cb6dbe8d3c83333e14c/user_host.wasm": "c98922bd499bc6c3d456615e69462f78b7a2f8a9344fa5ba6ee3997edd27bc49", "0xc2c02df561d4afaf9a1d6785f70098ec3874765c638e3cb6dbe8d3c83333e14c/wasi_stub.wasm": "12f03392081a52bf1b3b2b13c6425b417264b7beb4ebef540e3fb25bf28703b7"}, "latest": "0xc10cd7ec6acaf1c441a3f6bd0900ad20f15855ba775a96f1939118cbc629dc97", "manifest": "6af534165e6154c87c3e855c1c3f98064a0978dd537730970547433c8bc904e6"}
+corepack yarn@1.22.22 install --frozen-lockfile --ignore-scripts --non-interactive
+warning Ignored scripts due to flag.
+Done in 258.25s.
+./node_modules/.bin/hardhat compile
+Generating typings for: 210 artifacts in dir: build/types for target: ethers-v5
+Successfully generated 440 typings!
+Compiled 209 Solidity files successfully (evm target: london).
+FOUNDRY_PROFILE=yul forge build
+Compiling 1 files with Solc 0.8.17
+Solc 0.8.17 finished in 45.12ms
+Compiler run successful!
+Solc native 0.8.17 official manifest SHA256 and verified local binary:
+99f2070b776e9714f1f76c43c229cf99b8978a92938ee8d2364c6de11c1a03d4  /home/agent/.cache/hardhat-nodejs/compilers-v2/linux-amd64/solc-linux-amd64-v0.8.17+commit.8df45f5f
+99f2070b776e9714f1f76c43c229cf99b8978a92938ee8d2364c6de11c1a03d4  /home/agent/.local/share/svm/0.8.17/solc-0.8.17
+First deploy attempt: upstream local script requires scripts/config.ts:
+Error: Cannot find module './config'
+Require stack:
+- nitro-contracts/scripts/rollupCreation.ts
+- nitro-contracts/scripts/local-deployment/deployCreatorAndCreateRollup.ts
+    at Module.<anonymous> (node:internal/modules/cjs/loader:1576:15)
+Resolved by cp scripts/config.example.ts scripts/config.ts; exact-source contract deployment:
+* RollupCreator created at address: 0x3Bd98B2c421D74C8D4cddc7cC968E55947FE8618 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 0xbE28737B6B8FE0C985502479899Bb1ccc8775344 0x5087a6fD526eFD5c6770d94D0c325de0e2A2c44D 0xCAaa9332F940362aEAAADD1B0A59c229C4fD8f79 0xAb7A44CE7e66963d2116dCe74AB63eeF88266C82 0xedC23dFC7D1e57EC07eA5ff7419634DbAe08Ed2C 0x9149DF379237a935cf0658fE54D2325109493CBb 0xB7FE37712e46F28C8f22Ec4bAA33A09fb8B52BD0 0xD5ac692aD897742eFE44d54fDA338B244Fc7cfb6
+Set templates on the Rollup Creator
+Create rollup on top of chain 19885 using RollupCreator 0x3Bd98B2c421D74C8D4cddc7cC968E55947FE8618
+Calling createRollup to generate a new rollup ...
+Congratulations! 🎉🎉🎉 All DONE! Here's your addresses:
+RollupProxy Contract created at address: 0xb300A9E8CE3EFe89a1c5657fEEeAdbD8dEfF9E5c
+Inbox (proxy) Contract created at address: 0xD0B2418Bf8EA52432DDd1A01A141EE607406Fa7D
+Outbox (proxy) Contract created at address: 0x0F3148f0B655Aab02fc871Ffba9F4c7F3Ec0034E
+rollupEventInbox (proxy) Contract created at address: 0xf58286151E5f5882dba12AC5B69A0aeb32Ad402F
+challengeManager (proxy) Contract created at address: 0xF951dc9319169D55dF96E03425B57C7dbfD83cf2
+AdminProxy Contract created at address: 0xdadDC6fD9F8FEFd95b28d4091F0e562f055F3b30
+SequencerInbox (proxy) created at address: 0x8B66A732344BF007982436cfaDEE3c433cE80f0a
+Bridge (proxy) Contract created at address: 0x267E5b243ff14065B96392c8269D4Fd808428e37
+ValidatorWalletCreator Contract created at address: 0xB7FE37712e46F28C8f22Ec4bAA33A09fb8B52BD0
+All deployed at block number: 121
+First native paired attempt: independent follower derived initial native calldata batch, before ordinary transfer:
+ERROR[12-20|09:43:20.924] failed to check if node is compatible with on-chain WASM module root err="unable to find validator machine directory for the on-chain WASM module root: stat 0xc10cd7ec6acaf1c441a3f6bd0900ad20f15855ba775a96f1939118cbc629dc97: no such file or directory"
+INFO [12-20|09:43:20.987] Genesis assertion validated              genesisAssertionKind=null genesisAssertionHash=75c2df..e1c278 genesisBlockHash=51e20d..0a64ee genesisSendRoot=000000..000000
+INFO [12-20|09:44:22.445] Delayed messages enqueued                msgnum=8 startpos=1
+INFO [12-20|09:44:23.493] DataPoster sent transaction              nonce=28 hash=bcffc3..afaa6b feeCap=12,000,000,070 tipCap=1,200,000,000 blobFeeCap=<nil> gas=197,535
+INFO [12-20|09:44:23.494] BatchPoster: batch sent                  sequenceNumber=1 from=1 to=9 prevDelayed=1 currentDelayed=9 totalSegments=8 numBlobs=0
+INFO [12-20|09:44:56.592] Delayed messages enqueued                msgnum=1 startpos=9
+INFO [12-20|09:44:24.426] InboxTracker                             sequencerBatchCount=2 messageCount=9 l1Block=188 l1Timestamp=2026-12-20T09:43:16+0000
+INFO [12-20|09:44:24.443] created block                            l2Block=1 l2BlockHash=ed1075..3df2da
+INFO [12-20|09:44:25.444] created block                            l2Block=8 l2BlockHash=67eed2..08ea53
+Initial paired runner had no final transfer result; interrupted after prolonged wait (exit 130). No recipient balance or negative cases verified in paired path. Next attempt adds verified native WASM machine path and bounded direct RPC polling.

@@ -2,7 +2,7 @@
   "schema": "omegavault.coverage-matrix.v1",
   "asOf": "2026-12-20",
   "controllingDirective": "a657a092e448e7ef80485025c5c304888e2647e3",
-  "cumulativeParent": "3afefa57e167962b50b5f23ca8c9e6f845ff1dad",
+  "cumulativeParent": "a2290e0cbbea47cf5200c5348c3bb34b847969a8",
   "phase": "A",
   "gate": "No Phase B or C until every non-frozen row is Phase A COMPLETE; COMPLETE refers only to verified native infrastructure boundaries on stated disposable environment. No claim of production readiness or novel recovery completion.",
   "inventorySources": [
@@ -17,7 +17,7 @@
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -63,7 +63,7 @@
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -139,7 +139,7 @@
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -277,7 +277,7 @@
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -363,7 +363,7 @@
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "INCOMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -395,6 +395,53 @@
           "source": "https://github.com/OffchainLabs/nitro/releases/tag/v3.13.0",
           "repository": "offchainlabs/nitro-node",
           "pin": "integrations/multichain/runtime-acquisition/rollups/pins.json"
+        },
+        {
+          "name": "@arbitrum/nitro-contracts (exact Nitro submodule source)",
+          "version": "3.2.0 @ 4d0430cfd07dc6369e44fe946cda89e08b5dbb0d",
+          "license": "BUSL-1.1",
+          "integrity": "sha256:5a8f74307fd15c6f82f951f4476a57e170e127af61978036c4d48d1b5d32670a",
+          "source": "https://github.com/OffchainLabs/nitro-contracts",
+          "provenance": "integrations/multichain/native-evm/ARBITRUM-PAIRED.md"
+        },
+        {
+          "name": "nitro-testnode (exact Nitro submodule source)",
+          "version": "dd4ec77866d249e654cc385805aea499ca8a5709",
+          "license": "Apache-2.0",
+          "integrity": "sha256:c3ed5f9b7fa1d8919c915fba98690598d182fce31e507730d2db25ea5fc13f33",
+          "source": "https://github.com/OffchainLabs/nitro-testnode",
+          "provenance": "integrations/multichain/native-evm/ARBITRUM-PAIRED.md"
+        },
+        {
+          "name": "forge-std (contracts submodule)",
+          "version": "e8a047e3f40f13fa37af6fe14e6e06283d9a060e",
+          "license": "MIT / Apache-2.0",
+          "integrity": "sha256:b6a00c72abb2a9083378844b52829d49ba04ac09ed6bb1f2eb2d8bac7af3da1d",
+          "source": "https://github.com/foundry-rs/forge-std",
+          "provenance": "integrations/multichain/native-evm/ARBITRUM-PAIRED.md"
+        },
+        {
+          "name": "nitro-precompile-interfaces (contracts submodule)",
+          "version": "f49a4889b486fd804a7901203f5f663cfd1581c8",
+          "license": "BUSL-1.1; individual source notices retained upstream",
+          "integrity": "sha256:3359013880a2ed997c229e33842514f77dbf860a1f557d960ffb9ad00305ab57",
+          "source": "https://github.com/OffchainLabs/nitro-precompile-interfaces",
+          "provenance": "integrations/multichain/native-evm/ARBITRUM-PAIRED.md"
+        },
+        {
+          "name": "solc linux-amd64",
+          "version": "0.8.17+commit.8df45f5f",
+          "license": "GPL-3.0",
+          "integrity": "sha256:99f2070b776e9714f1f76c43c229cf99b8978a92938ee8d2364c6de11c1a03d4",
+          "source": "https://github.com/ethereum/solidity",
+          "provenance": "integrations/multichain/native-evm/ARBITRUM-PAIRED.md"
+        },
+        {
+          "name": "Foundry complete Linux amd64 release archive (Forge and Anvil)",
+          "version": "1.11.0",
+          "license": "MIT / Apache-2.0",
+          "integrity": "sha256:efd0d8fedb6d8d07c33a66ce3743fe146b63d5f7f673f3e5b77538a0e9088b99",
+          "source": "https://github.com/foundry-rs/foundry/releases/tag/v1.11.0"
         }
       ],
       "integrationPaths": [
@@ -403,9 +450,14 @@
         "integrations/multichain/runtime-acquisition/rollups/acquire.sh",
         "integrations/multichain/runtime-acquisition/rollups/verify-image.py",
         "integrations/multichain/native-evm/arbitrum-dev-transfer.mjs",
-        "integrations/multichain/native-evm/ARBITRUM-DEV.md"
+        "integrations/multichain/native-evm/ARBITRUM-DEV.md",
+        "integrations/multichain/native-evm/ARBITRUM-PAIRED.md",
+        "integrations/multichain/native-evm/prepare-arbitrum-paired.sh",
+        "integrations/multichain/native-evm/extract-arbitrum-machines.py",
+        "integrations/multichain/native-evm/run-arbitrum-paired.sh",
+        "integrations/multichain/native-evm/arbitrum-paired-transfer.mjs"
       ],
-      "nativeRuntime": "Native Nitro v3.13.0 built-in arb-dev-test sequencer, chain ID 412346, ArbSys precompile reports ArbOS version 114; parent-chain disabled for isolated development only",
+      "nativeRuntime": "Native Nitro v3.13.0 built-in arb-dev-test sequencer, chain ID 412346, ArbSys precompile reports ArbOS version 114; parent-chain disabled for isolated development only; additional exact-source parent contract deployment on Anvil chain ID 19885 and native Nitro sequencer/follower on child ID 412346; initial native calldata batch independently read, full transfer incomplete.",
       "evidence": [
         {
           "path": "integrations/multichain/runtime-acquisition/rollups/acquisition-evidence-20261219.log",
@@ -420,20 +472,26 @@
           "negative": "Wrong chain ID, unfunded signer and nonce replay rejected",
           "transactionHash": "0x9900a9e66e9a9f5d4968e7b3bf66ca51afa97a3b334b200f3f212d6640265967",
           "blockHash": "0xc343c40c2df5255d8d5c71941b2625281100660acf4d4d9d291108f578dd8117"
+        },
+        {
+          "path": "integrations/multichain/native-evm/arbitrum-paired-acquisition-20261220.log",
+          "scope": "Exact native parent contracts built and deployed; initial paired batch only",
+          "positive": "209 Solidity files and one Yul file compiled; real L1 RollupCreator deployed; Nitro native initial batch sequence 1 read by independent follower; verified machine extraction",
+          "negative": "First pairing stalled after delayed deposit enqueue, exited 130 when interrupted; no ordinary paired transfer or negative cases established; revised runner pending"
         }
       ],
-      "evidenceCommit": "4405844130b4e5b4029927c78638249b4b945694",
+      "evidenceCommit": "SELF",
       "blockers": [
-        "Paired native L1/L2 rollup and L1-settled confirmation not verified; BUSL-1.1 nonproduction acquisition only."
+        "Ordinary paired native transfer and negative cases not yet verified; initial L1 batch/read observed. BUSL-1.1 nonproduction acquisition only."
       ],
-      "nextMissingOperation": "Acquire official local Nitro L1 deployment tooling, exercise L1 batch/confirmation while retaining verified native dev receipt"
+      "nextMissingOperation": "Run paired fixture with verified native WASM machine root and bounded direct RPC; diagnose any deposit/transfer or confirmation failure."
     },
     {
       "network": "Optimism",
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -568,7 +626,7 @@
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -694,7 +752,7 @@
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -743,7 +801,7 @@
       "family": "bitcoin-utxo",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -811,7 +869,7 @@
       "family": "bitcoin-utxo",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -846,7 +904,7 @@
       "family": "bitcoin-utxo",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -881,7 +939,7 @@
       "family": "bitcoin-utxo",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -916,7 +974,7 @@
       "family": "xrpl",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -970,7 +1028,7 @@
       "family": "solana",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1039,7 +1097,7 @@
       "family": "stellar",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1130,7 +1188,7 @@
       "family": "cardano",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "INCOMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1196,7 +1254,7 @@
       "family": "tron",
       "targetSource": "December 19 execution specification mandatory inventory",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1258,7 +1316,7 @@
       "family": "ton",
       "targetSource": "December 19 execution specification mandatory inventory",
       "phaseA": "INCOMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1378,7 +1436,7 @@
           "senderTransactionHash": "9b36ca48eba654d9776a1433f8a83a48ed3a684fdce5dab936670377f4f28a74"
         }
       ],
-      "evidenceCommit": "SELF",
+      "evidenceCommit": "a2290e0cbbea47cf5200c5348c3bb34b847969a8",
       "blockers": [
         "Shared Phase A @ton/ton/zod dependency removed and changed ordinary native path verified. Separate historical integrations/ton Phase B sandbox retains vulnerable @ton/ton zod path (preserved per phase gate); no release claim.",
         "Unchanged official tontester native test lock includes x25519 0.0.2 with UNKNOWN license metadata and no explicit license in upstream wheel/source archive; no source redistribution or guessed license. Native test-tool licensing gap remains."
@@ -1390,7 +1448,7 @@
       "family": "aptos",
       "targetSource": "December 19 execution specification mandatory inventory (Aptos source a88a77331cd7405eab9f83da6bacc851a0e2314c)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1438,7 +1496,7 @@
       "family": "cosmos-sdk",
       "targetSource": "December 19 execution specification mandatory inventory (Cosmos source b5b4400d42339b3914ec76d5a2d536a298a56133)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1528,7 +1586,7 @@
       "family": "polkadot",
       "targetSource": "December 19 execution specification mandatory inventory",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
