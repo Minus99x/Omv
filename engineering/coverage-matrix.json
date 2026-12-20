@@ -2,7 +2,7 @@
   "schema": "omegavault.coverage-matrix.v1",
   "asOf": "2026-12-20",
   "controllingDirective": "a657a092e448e7ef80485025c5c304888e2647e3",
-  "cumulativeParent": "89a6e60a788311511468b445837d70c1dc37afc5",
+  "cumulativeParent": "6f3547eb3ad30fc22a42db9f500e7a82f7acfd2a",
   "phase": "A",
   "gate": "No Phase B or C until every non-frozen row is Phase A COMPLETE; COMPLETE refers only to verified native infrastructure boundaries on stated disposable environment. No claim of production readiness or novel recovery completion.",
   "inventorySources": [
@@ -17,7 +17,7 @@
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -63,7 +63,7 @@
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -139,7 +139,7 @@
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -277,7 +277,7 @@
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -363,7 +363,7 @@
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -498,7 +498,7 @@
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -633,7 +633,7 @@
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -759,7 +759,7 @@
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -808,7 +808,7 @@
       "family": "bitcoin-utxo",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -876,7 +876,7 @@
       "family": "bitcoin-utxo",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -911,7 +911,7 @@
       "family": "bitcoin-utxo",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -946,7 +946,7 @@
       "family": "bitcoin-utxo",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -981,7 +981,7 @@
       "family": "xrpl",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1035,7 +1035,7 @@
       "family": "solana",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1104,7 +1104,7 @@
       "family": "stellar",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1195,7 +1195,7 @@
       "family": "cardano",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "INCOMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1261,7 +1261,7 @@
       "family": "tron",
       "targetSource": "December 19 execution specification mandatory inventory",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1322,8 +1322,8 @@
       "network": "TON",
       "family": "ton",
       "targetSource": "December 19 execution specification mandatory inventory",
-      "phaseA": "INCOMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseA": "COMPLETE",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1331,14 +1331,14 @@
           "version": "0.63.1",
           "license": "MIT",
           "integrity": "sha512-hDWMjlKzc18W2E4OeV3hUP8ohRJNHPD4Wd1+AQJj8zshZyCRT0usrvnExgbNUTo/vntDqCGMzgYWbXxyaA+L4g==",
-          "lock": "integrations/multichain/package-lock.json (unchanged); historical integrations/ton/package-lock.json preserved"
+          "lock": "integrations/multichain/package-lock.json (unchanged); historical integrations/ton/package-lock.json (direct pins unchanged)"
         },
         {
           "name": "@ton/crypto",
           "version": "3.3.0",
           "license": "MIT",
           "integrity": "sha512-/A6CYGgA/H36OZ9BbTaGerKtzWp50rg67ZCH2oIjV1NcrBaCK9Z343M+CxedvM7Haf3f/Ee9EhxyeTp0GKMUpA==",
-          "lock": "integrations/multichain/package-lock.json (unchanged); historical integrations/ton/package-lock.json preserved"
+          "lock": "integrations/multichain/package-lock.json (unchanged); historical integrations/ton/package-lock.json (direct pins unchanged)"
         },
         {
           "name": "@ton/ton",
@@ -1396,6 +1396,16 @@
           "source": "https://pypi.org/project/tonsdk/1.0.15/",
           "lock": "integrations/multichain/native-ton/wallet-requirements.lock",
           "lockSha256": "80244cb2a143ae9ee8b5a96b5323986846980232d1132d0b987a47631d5af94a"
+        },
+        {
+          "name": "zod",
+          "version": "4.6.6",
+          "license": "MIT",
+          "integrity": "sha512-4UmzQUF5fxvfcYHlbjBmejU+w+hbDnWFx4aS8kBx7nPBHcO2SqPbpAG8snbdg+Xse4pRefR98hgjFgIMCI/UhA==",
+          "lock": "integrations/ton/package-lock.json",
+          "scope": "Scoped exact @ton/ton override in private JavaScript-only legacy sandbox; upstream runtime compatibility verified; no TypeScript compatibility claim",
+          "notice": "integrations/ton/LICENSE-zod-4.6.6.txt",
+          "advisory": "https://github.com/advisories/GHSA-mrhx-c7xc-m3w5"
         }
       ],
       "integrationPaths": [
@@ -1409,7 +1419,8 @@
         "integrations/multichain/native-ton/prepare-wallet.sh",
         "integrations/multichain/native-ton/wallet-requirements.lock",
         "integrations/multichain/native-ton/patch-pytoniq-x25519.py",
-        "integrations/multichain/native-ton/native-helper-check.py"
+        "integrations/multichain/native-ton/native-helper-check.py",
+        "integrations/ton/sdk-validation.test.mjs"
       ],
       "nativeRuntime": "TON v2026.11 two native validators + DHT / independent liteserver; active full tonsdk 1.0.15 V4R2 wallet helper with official TON Core/Crypto unchanged for ownership verification; revised exact native helper environment excludes x25519 and uses hash-guarded pytoniq-core-to-PyNaCl integration patch.",
       "evidence": [
@@ -1453,20 +1464,25 @@
           "positive": "Fresh locked sync excluding x25519, 39 compatible packages, official generator exit 0; shared key agreement; actual native TON transfer 100000000 nanotons and independent liteserver receipt",
           "negative": "Low-order zero and truncated key rejected by PyNaCl; actual duplicate, stale seqno (VM33), wrong signature (VM35) rejected unchanged receipt/balance",
           "transactionHash": "994047b6f1983001547b3470baac5d051bd1fc0551a2bf9adca43f210a0edf9c"
+        },
+        {
+          "path": "integrations/ton/sdk-validation-evidence-20261220.log",
+          "scope": "Security dependency-only legacy JS sandbox regression; no consensus/novel evidence claimed",
+          "positive": "Exact Zod 4.6.6 install, audit 0 vulnerabilities; both upstream HTTP clients accepted valid response; ordinary TVM Wallet V4 seqno advanced 0 to 1",
+          "negative": "Wrong record value type, wrong balance type and null block rejected over loopback; ordinary Wallet V4 replay and wrong signature rejected",
+          "unchangedNativeEvidenceCommit": "6f3547eb3ad30fc22a42db9f500e7a82f7acfd2a"
         }
       ],
       "evidenceCommit": "SELF",
-      "blockers": [
-        "Separate historical integrations/ton Phase B sandbox retains @ton/ton 16.3.0 and vulnerable zod 3.25.76 (active Phase A shared path and test helper verified). Official npm latest and upstream main 311dc3313dd31e44781551b398b92256518b2c61 still depend on zod ^3.21.4; npm next tag E404. Preserve novel code and tests per phase gate."
-      ],
-      "nextMissingOperation": "Resolve separate legacy SDK dependency with an official compatible version or bounded critical integration fix without changing novel semantics; do not force an incompatible Zod override."
+      "blockers": [],
+      "nextMissingOperation": "None for Phase A. Preserve native and SDK boundary evidence; Phase B gated by all active targets."
     },
     {
       "network": "Aptos",
       "family": "aptos",
       "targetSource": "December 19 execution specification mandatory inventory (Aptos source a88a77331cd7405eab9f83da6bacc851a0e2314c)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1514,7 +1530,7 @@
       "family": "cosmos-sdk",
       "targetSource": "December 19 execution specification mandatory inventory (Cosmos source b5b4400d42339b3914ec76d5a2d536a298a56133)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1604,7 +1620,7 @@
       "family": "polkadot",
       "targetSource": "December 19 execution specification mandatory inventory",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {

@@ -208,3 +208,7 @@ was delivered (net recipient increase after fees recorded in
 vault-ows-v5r1-evidence-20261218.json); owner cancel also returned the
 principal. Default V4 regression also passed both tests. No new native
 validator/TON Connect/production network verification is implied.
+
+### Scoped SDK security dependency (2026-12-20)
+
+The private JavaScript-only legacy sandbox keeps the full official `@ton/ton` 16.3.0 archive (MIT, npm gitHead `af9a10ceef90cc6c76d62a332fbf072509468aed`). Its declared Zod 3 range resolves to a release affected by [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5). The lock now selects the exact patched `zod` 4.6.6 (MIT) only below `@ton/ton`. The installed release implements the one-argument record compatibility path in its original code; no SDK patch or modified novel logic is needed. `npm ci --ignore-scripts --no-audit`, `npm run test:sdk-validation` (loopback-only HTTP response fixture) and `npm run test:native` (ordinary TVM Wallet V4 boundary) are scoped dependency checks; the actual two-validator Phase A receipt remains in `../multichain/native-ton/native-helper-evidence-20261220.log`. Licenses from both exact installed packages are retained next to this README. This is not a general TypeScript compatibility statement: the historical package is private JavaScript, and the legacy SDK's v3-specific declaration files are not qualified against Zod 4. No novel tests were rerun. See `sdk-validation-evidence-20261220.log` for actual outputs.

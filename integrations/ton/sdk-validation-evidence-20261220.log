@@ -1,0 +1,22 @@
+2026-12-20 — dependency-only integration boundary on Node v24.24.0 / npm 11.21.3.
+Prior exact baseline: @ton/ton 16.3.0, zod 3.25.76. Advisory GHSA-mrhx-c7xc-m3w5 high 8.2, affected <4.6.6, fixed 4.6.6 (https://github.com/advisories/GHSA-mrhx-c7xc-m3w5).
+Changed exact scoped runtime override only; lockfile diff changes zod version, URL and integrity only. No upstream SDK source modified. Installed zod/v4/classic/schemas.cjs lines 1148–1157 explicitly implement v3 one-argument record compatibility. Older general v4 migration guide does not describe this release-specific behavior. Verified exact SDK TonClient4.js unchanged SHA256 142c7d894e68798a6df9acb479b21527178e044c014e21a2add0be725e5eb26e.
+$ npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+up to date in 632ms
+$ npm ci --ignore-scripts --no-audit --no-fund
+added 63 packages in 7s
+$ npm ls zod --all
+omegavault-ton-infrastructure@
+└─┬ @ton/ton@16.3.0
+  └── zod@4.6.6 overridden
+$ npm audit --omit=dev --json
+{"auditReportVersion":2,"vulnerabilities":{},"metadata":{"vulnerabilities":{"info":0,"low":0,"moderate":0,"high":0,"critical":0,"total":0},"dependencies":{"prod":60,"dev":1,"optional":0,"peer":3,"peerOptional":0,"total":63}}}
+$ NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost node --test sdk-validation.test.mjs
+{"zod":"4.6.6","ton":"16.3.0","loopbackRequests":7,"positive":["rpc balance","last block","parsed options","optional absent"],"negative":["wrong record value type","wrong balance type","null block"]}
+✔ pinned patched Zod works through both upstream TON HTTP clients (83.771866ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+$ npm run test:native
+{"emulator":true,"wallet":"EQCMTE6XDhdtVArCukosotTnbIvGHpx4i5jGas9bdGolFHcF","recipient":"EQC5GL8ry9uQZsWMijvFCIIoKa0vBtndQN8LaO7ZOufc-SJJ","seqno":1,"recipientDelta":"99979399","transactionHashes":["19f32ca04d67520f93487b6215e99df2735bd6ae6d0edf18b715098a1023d1db","76f96a4ce996afef98fbb903860604d785bb9ee0c5e2e55be1193dcca1d26138"],"negativeCases":["replay","wrong signature"]}
+Scope: localhost HTTP response fixture, existing ordinary Wallet V4 TVM emulator regression, not new consensus or novel recovery proof. Existing independent native v2026.11 two-validator receipt 994047b6f1983001547b3470baac5d051bd1fc0551a2bf9adca43f210a0edf9c remains matching evidence because active Phase A path was unchanged. No novel source/tests run or changed. No TypeScript compatibility claim: separate legacy package is private and JavaScript-only; upstream v3-specific declarations are not qualified against v4 and should not be exported as a TypeScript SDK.
