@@ -1,10 +1,14 @@
 // Phase A only: native Nitro + exact-tag L1 deployment, no recovery logic.
 import assert from 'node:assert/strict';
 import {readFileSync,openSync,closeSync} from 'node:fs';
-import {spawn} from 'node:child_process';
+import {spawn,execFile,execFileSync} from 'node:child_process';
 import {once} from 'node:events';
+import {promisify} from 'node:util';
+import {createHash} from 'node:crypto';
+import {fileURLToPath} from 'node:url';
 import {Wallet,JsonRpcProvider,Contract,Interface,Transaction,verifyMessage,parseEther} from 'ethers';
-const [nitro,work,source,machines]=process.argv.slice(2);
+const [nitro,work,source,machines,mode]=process.argv.slice(2);
+assert(!mode||mode==='phase-b');
 assert.ok(nitro && work && source && machines,'usage: node arbitrum-paired-transfer.mjs VERIFIED_NITRO NEW_DEPLOYMENT_DIR VERIFIED_CONTRACT_SOURCE VERIFIED_MACHINES');
 assert.deepEqual(readFileSync('/proc/net/dev','utf8').trim().split('\n').slice(2).map(l=>l.split(':')[0].trim()),['lo']);
 assert.ok(readFileSync('/proc/net/route','utf8').trim().split('\n').slice(1).every(l=>l.split(/\s+/)[0]==='lo'));
@@ -39,15 +43,35 @@ try{
  assert.equal((await parent.getNetwork()).chainId,19885n);
  assert.notEqual(await parent.getCode(inbox),'0x');
  assert.notEqual(await parent.getCode(sequencerInbox),'0x');
- start('sequencer',28561,['--node.sequencer','--execution.sequencer.enable','--node.delayed-sequencer.enable','--node.batch-poster.enable','--node.batch-poster.parent-chain-wallet.private-key='+key.slice(2),'--node.batch-poster.max-delay=2s','--node.batch-poster.poll-interval=1s','--node.batch-poster.post-4844-blobs=false','--node.batch-poster.l1-block-bound=ignore','--node.batch-poster.data-poster.wait-for-l1-finality=false']);
+ // Mine funding before starting the batch poster, so its cached L1 nonce cannot conflict.
+ const deposit=await new Contract(inbox,abi('Inbox'),owner).getFunction('depositEth()')({value:parseEther(mode==='phase-b'?'50':'5')});
+ const depositReceipt=await poll(()=>rpc(28560,'eth_getTransactionReceipt',[deposit.hash]),r=>r?.status==='0x1');
+ console.log('OMEGAVAULT_ARBITRUM_DEPOSIT '+JSON.stringify({transaction:deposit.hash,block:depositReceipt.blockNumber,blockHash:depositReceipt.blockHash}));
+ start('sequencer',28561,['--node.sequencer','--execution.sequencer.enable','--node.delayed-sequencer.enable','--node.batch-poster.enable','--node.batch-poster.parent-chain-wallet.private-key='+key.slice(2),'--node.batch-poster.max-delay=2s','--node.batch-poster.poll-interval=1s','--node.batch-poster.post-4844-blobs=false','--node.batch-poster.l1-block-bound=ignore','--node.batch-poster.data-poster.wait-for-l1-finality=false',...(mode==='phase-b'?['--execution.sequencer.max-revert-gas-reject=0']:[])]);
  await poll(()=>rpc(28561,'eth_chainId'),v=>BigInt(v)===chainId);
  start('follower',28562,['--execution.forwarding-target=null','--node.sequencer=false','--execution.sequencer.enable=false','--node.batch-poster.enable=false']);
  await poll(()=>rpc(28562,'eth_chainId'),v=>BigInt(v)===chainId);
- const deposit=await new Contract(inbox,abi('Inbox'),owner).getFunction('depositEth()')({value:parseEther('5')});
- const depositReceipt=await poll(()=>rpc(28560,'eth_getTransactionReceipt',[deposit.hash]),r=>r?.status==='0x1');
- console.log('OMEGAVAULT_ARBITRUM_DEPOSIT '+JSON.stringify({transaction:deposit.hash,block:depositReceipt.blockNumber,blockHash:depositReceipt.blockHash}));
- await poll(()=>rpc(28561,'eth_getBalance',[owner.address,'latest']),b=>BigInt(b)>=parseEther('5'),180000);
+ await poll(()=>rpc(28561,'eth_getBalance',[owner.address,'latest']),b=>BigInt(b)>=parseEther(mode==='phase-b'?'50':'5'),180000);
  console.log('OMEGAVAULT_ARBITRUM_DEPOSIT_CREDITED '+await rpc(28561,'eth_getBalance',[owner.address,'latest']));
+ if(mode==='phase-b'){
+   assert.equal(createHash('sha256').update(readFileSync(nitro)).digest('hex'),'44b2f58269d77182ee247e54506bdd76299de7a961b6d95d829a8198f967d239');
+   const runtime=execFileSync(nitro,['--version'],{encoding:'utf8'}).trim();assert.match(runtime,/^v3\.13\.0\+b72783f/);
+   const path=fileURLToPath(new URL('../evm-policy/native-ledger.mjs',import.meta.url));
+   const running=promisify(execFile)(process.execPath,[path,'arbitrum','public-anvil-development-key',work+'/chain-info.json'],{timeout:600000,maxBuffer:2**20,env:{...env,OMEGA_NITRO_VERSION:runtime}});
+   running.child.stderr.pipe(process.stderr);
+   const evidence=JSON.parse((await running).stdout);
+   const receipts=Object.values({...evidence.receipts,...evidence.denials});
+   await poll(()=>rpc(28562,'eth_getTransactionReceipt',[receipts.at(-1).hash]),r=>r?.blockHash===receipts.at(-1).block,180000);
+   for(const r of receipts){
+     const independent=await rpc(28562,'eth_getTransactionReceipt',[r.hash]);assert.equal(independent.blockHash,r.block);assert.equal(Number(BigInt(independent.status)),r.status);
+   }
+   assert.equal(await follower.getBalance(evidence.recovered.rescueAddress),BigInt(evidence.recovered.receivedWei));
+   const logs=await parent.getLogs({address:sequencerInbox,topics:[event.topicHash],fromBlock:deployedAt,toBlock:'latest'});
+   const batches=[];
+   for(const log of logs){const receipt=await parent.getTransactionReceipt(log.transactionHash);const t=await parent.getTransaction(log.transactionHash);if(receipt?.status===1&&t?.from.toLowerCase()===owner.address.toLowerCase()&&t.to?.toLowerCase()===sequencerInbox.toLowerCase())batches.push({tx:receipt.hash,block:receipt.blockNumber,blockHash:receipt.blockHash,sequence:iface.parseLog(log).args[0].toString()});}
+   assert(batches.length);Object.assign(evidence,{parentChainId:19885,deposit:deposit.hash,independentFollower:true,allReceiptStatusesVerified:true,batches});
+   console.log('OMEGAVAULT_ARBITRUM_PHASE_B '+JSON.stringify(evidence));
+ }else{
  const challenge='OmegaVault local Arbitrum Phase A '+recipient.address;
  assert.equal(verifyMessage(challenge,await owner.signMessage(challenge)),owner.address);
  const nonce=await sequencer.getTransactionCount(owner.address);
@@ -70,6 +94,7 @@ try{
  for(const log of logs){const r=await parent.getTransactionReceipt(log.transactionHash);const t=await parent.getTransaction(log.transactionHash);if(r?.status===1 && t?.from.toLowerCase()===owner.address.toLowerCase() && t.to?.toLowerCase()===sequencerInbox.toLowerCase())batches.push({tx:r.hash,block:r.blockNumber,blockHash:r.blockHash,sequence:iface.parseLog(log).args[0].toString()});}
  assert.ok(batches.length,'no authorized L1 batch');
  console.log('OMEGAVAULT_ARBITRUM_PAIRED '+JSON.stringify({chainId:String(chainId),parentChainId:19885,deposit:deposit.hash,transaction:submitted.hash,block:receipt.blockNumber,blockHash:receipt.blockHash,recipient:recipient.address,receivedWei:String(amount),independentFollower:true,batches,wrongChain,unfunded,replay,scope:'local native rollup calldata batch derivation; no challenge/withdrawal or Ethereum PoS finality'}));
+ }
 }finally{
  await Promise.all(children.map(async({proc,log})=>{if(proc.exitCode===null){const exit=once(proc,'exit');proc.kill('SIGTERM');const t=setTimeout(()=>proc.kill('SIGKILL'),5000);await exit;clearTimeout(t);}closeSync(log);}));
  for(const p of [parent,sequencer,follower])p.destroy();

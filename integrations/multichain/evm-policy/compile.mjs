@@ -12,10 +12,12 @@ const oz = path.dirname(require.resolve("@openzeppelin/contracts/package.json"))
 assert.equal(JSON.parse(fs.readFileSync(path.join(oz,"package.json"))).version,"5.6.1");
 assert.ok(solc.version().startsWith("0.8.26+commit.8a97fa7a"));
 const source = "OmegaEthVault.sol";
+export function compileVault(evmVersion="paris"){
+assert(["paris","byzantium"].includes(evmVersion));
 const input = {
   language:"Solidity",
   sources:{[source]:{content:fs.readFileSync(path.join(root,source),"utf8")}},
-  settings:{evmVersion:"paris",optimizer:{enabled:true,runs:200},
+  settings:{evmVersion,optimizer:{enabled:true,runs:200},
     outputSelection:{"*":{"*":["abi","evm.bytecode.object","evm.deployedBytecode.object"]}}}
 };
 const response = JSON.parse(solc.compile(JSON.stringify(input),{import:(name)=>{
@@ -27,5 +29,7 @@ const response = JSON.parse(solc.compile(JSON.stringify(input),{import:(name)=>{
 const errors = (response.errors??[]).filter(e=>e.severity==="error");
 assert.equal(errors.length,0,errors.map(e=>e.formattedMessage).join("\n"));
 const result=response.contracts[source].OmegaEthVault;
-export const artifact = {abi:result.abi,bytecode:"0x"+result.evm.bytecode.object,
+return {abi:result.abi,bytecode:"0x"+result.evm.bytecode.object,
   compiler:solc.version(),creationHash:keccak256("0x"+result.evm.bytecode.object)};
+}
+export const artifact=compileVault();

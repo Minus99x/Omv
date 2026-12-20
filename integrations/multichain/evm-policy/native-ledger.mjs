@@ -3,10 +3,12 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {JsonRpcProvider,Wallet,Interface,parseEther,keccak256,Transaction,getCreateAddress,decodeBase58,toBeHex,dataSlice,sha256} from "ethers";
-import {artifact} from "./compile.mjs";
+import {artifact as parisArtifact,compileVault} from "./compile.mjs";
 
 const [network,fixture,genesisFixture]=process.argv.slice(2);
+const artifact=network==="xdc"?compileVault("byzantium"):parisArtifact;
 const profiles={
+  xdc:{name:"XDC",endpoint:"http://127.0.0.1:18547",chainId:19880,version:/2\.7\.1/,delay:30n},
   bsc:{name:"BNB Smart Chain",endpoint:"http://127.0.0.1:18546",chainId:714,version:/v1\.8\.3/,genesis:"0x24ee72b4b5ace8183dbd3979312a395f8f06a611582d0926ad6971a92f4c33f4",delay:24n},
   polygon:{name:"Polygon",endpoint:"http://127.0.0.1:28550",chainId:19884,version:/2\.13\.0/,delay:30n},
   arbitrum:{name:"Arbitrum One",endpoint:"http://127.0.0.1:28561",chainId:412346,version:/Nitro|Geth|arbitrum/i,delay:24n},
@@ -46,7 +48,9 @@ if(network==="avalanche"){
   assert.match(runtime,/^v3\.13\.0\+b72783f/);
 }else{runtime=await rpc("web3_clientVersion");assert.match(runtime,profile.version);}
 const genesis=(await rpc("eth_getBlockByNumber",["0x0",false])).hash;
-if(network==="polygon"){
+if(network==="xdc"){
+  const conf=JSON.parse(readFileSync(genesisFixture,"utf8"));assert.equal(conf.config.chainId,chainId);assert.equal(conf.config.XDPoS.v2.switchBlock,0);
+}else if(network==="polygon"){
   const conf=JSON.parse(readFileSync(genesisFixture,"utf8"));
   assert.equal(BigInt(conf.config.chainId),BigInt(chainId));assert(conf.config.bor);
   for(const a of [conf.config.bor.validatorContract,conf.config.bor.stateReceiverContract]){
@@ -87,14 +91,17 @@ const waitEligible=async eligible=>{
   }
   throw Error("clock timeout");
 };
-const evidence={runtime,network:profile.name,chainId,genesis,compiler:artifact.compiler,creationHash:artifact.creationHash,receipts:{},denials:{}};
-const txPrice=async()=>(["avalanche","polygon"].includes(network)||rollup)?2n*BigInt(await rpc("eth_gasPrice")):price;
+const evidence={runtime,network:profile.name,chainId,genesis,compiler:artifact.compiler,evmVersion:network==="xdc"?"byzantium":"paris",creationHash:artifact.creationHash,receipts:{},denials:{}};
+const txPrice=async()=>(["avalanche","polygon","xdc"].includes(network)||rollup)?2n*BigInt(await rpc("eth_gasPrice")):price;
 let dev;
 if(network==="avalanche"){
   const encoded=readFileSync(fixture,"utf8").match(/EWOQKeyStr\s*=\s*"([1-9A-HJ-NP-Za-km-z]+)"/)?.[1];assert(encoded);
   const bytes=toBeHex(decodeBase58(encoded),36),key=dataSlice(bytes,0,32);
   assert.equal(dataSlice(sha256(key),28),dataSlice(bytes,32));
   dev=new Wallet(key);assert.equal(dev.address,"0x8db97C7cEcE249c2b98bDC0226Cc4C2A57BF52FC");
+}else if(network==="xdc"){
+  dev=new Wallet("0x"+readFileSync(fixture,"utf8").trim());
+  const conf=JSON.parse(readFileSync(genesisFixture,"utf8"));assert.equal(conf.extraData.slice(66,106).toLowerCase(),dev.address.slice(2).toLowerCase());
 }else if(network==="polygon"){
   dev=new Wallet(readFileSync(fixture,"utf8").trim());
   const conf=JSON.parse(readFileSync(genesisFixture,"utf8"));
@@ -126,6 +133,7 @@ async function tx(label,actor,{to,data,value=0n},ok=true){
   assert.equal(Transaction.from(raw).from,actor.address);
   assert.equal(await rpc("eth_sendRawTransaction",[raw]),hash);
   const rec=await receipt(hash);
+  if(rec.status!==(ok?"0x1":"0x0"))console.error("UNEXPECTED_NATIVE_RECEIPT",label,JSON.stringify(rec));
   assert.equal(rec.status,ok?"0x1":"0x0",label);
   const block=await rpc("eth_getBlockByHash",[rec.blockHash,false]);
   assert.ok(block.transactions.includes(hash),label+" inclusion");
@@ -220,6 +228,13 @@ assert.equal(await bal(canceled),0n);
 await act("canceledRecover",g1,canceled,"recover",1n,false);
 await act("canceledHeartbeat",owner,canceled,"heartbeat",1n,false);
 evidence.canceled={...(await state(canceled)),returnedWei:amount.toString(),cancelFeeWei:fee.toString()};
+if(network==="xdc"){
+ const all=Object.values({...evidence.receipts,...evidence.denials});const h=Math.max(...all.map(r=>r.height));
+ for(let i=0;i<90&&Number(BigInt(await rpc("eth_blockNumber")))<h+2;i++)await wait(1000);
+ assert(Number(BigInt(await rpc("eth_blockNumber")))>=h+2);
+ for(const r of all){assert.equal((await rpc("eth_getBlockByNumber",[hex(r.height),false])).hash,r.block);}
+ evidence.successorBlocks=2; evidence.maxVerifiedReceiptBlock=h;
+}
 await isolated();
 evidence.verified=true;
 console.log(JSON.stringify(evidence,null,2));

@@ -2,10 +2,10 @@
 # Official XDC puppeth XDPoS v2 genesis and native node, disposable chain only.
 set -euo pipefail
 umask 077
-[[ $# == 2 ]] || { echo "usage: $0 XDC_BIN PUPPETH_BIN"; exit 2; }
+[[ $# == 2 || ($# == 3 && "$3" == phase-b) ]] || { echo "usage: $0 XDC_BIN PUPPETH_BIN"; exit 2; }
 bin="$(realpath "$1")"; puppeth="$(realpath "$2")"; dir="$(cd "$(dirname "$0")" && pwd)"
-[[ "$(sha256sum "$bin" | cut -d' ' -f1)" == f5d0af3b23bac565a7cde255764f22a970ae24622986f0e300fcd3f2431d9161 ]]
-[[ "$(sha256sum "$puppeth" | cut -d' ' -f1)" == 9e5a497a9240f9ff05e6cb72b9d313655761f2253aa4f589623e46ba491e03ec ]]
+[[ "$(sha256sum "$bin" | cut -d' ' -f1)" =~ ^(f5d0af3b23bac565a7cde255764f22a970ae24622986f0e300fcd3f2431d9161|8fd468da3de62a2e8e2c5ed2b2e35be739a5dc1282daf33f865f2c770c80b883)$ ]]
+[[ "$(sha256sum "$puppeth" | cut -d' ' -f1)" =~ ^(9e5a497a9240f9ff05e6cb72b9d313655761f2253aa4f589623e46ba491e03ec|129c9ff834122ee65e5554628cf76f6cbb9af3ed05500724a6239d324a71657f)$ ]]
 [[ "$(awk -F: 'NR>2 {gsub(/ /,"",$1);print $1}' /proc/net/dev)" == lo ]]
 [[ "$(wc -l </proc/net/route)" == 1 ]]
 awk '$NF!="lo"{exit 1}' /proc/net/ipv6_route
@@ -38,5 +38,9 @@ for _ in $(seq 1 30); do
  sleep 1
 done
 [[ "$ready" == 1 ]] || { echo "XDC native block production not ready" >&2; tail -n 12 "$tmp/node.log" >&2; exit 1; }
-if ! env -i PATH="$PATH" HOME="$tmp/home" node "$dir/xdc-transfer.mjs" "$tmp/key" "$genesis"; then tail -n 12 "$tmp/node.log" >&2; exit 1; fi
+if [[ "${3:-}" == phase-b ]]; then
+ if ! env -i PATH="$PATH" HOME="$tmp/home" node "$dir/../evm-policy/native-ledger.mjs" xdc "$tmp/key" "$genesis"; then tail -n 12 "$tmp/node.log" >&2; exit 1; fi
+else
+ if ! env -i PATH="$PATH" HOME="$tmp/home" node "$dir/xdc-transfer.mjs" "$tmp/key" "$genesis"; then tail -n 12 "$tmp/node.log" >&2; exit 1; fi
+fi
 grep 'Successfully commit and confirm block from continuous 3 blocks' "$tmp/node.log" | tail -3

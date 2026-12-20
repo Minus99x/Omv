@@ -63,3 +63,26 @@ Scope: actual XDC v2 local execution with a single masternode and reduced
 local network configuration, not full validator-network security or
 mainnet proof; ordinary native XDC only. No novel patent logic or recovery
 claim.
+
+## Phase B — native vault lifecycle, 2026-12-20
+Rebuilt the already pinned complete official XDPoSChain v2.7.1 source
+using the pinned Go 1.23.12 distribution and original go.mod/go.sum.
+Source archive lacks Git metadata; `go build -mod=readonly -buildvcs=false`
+produced XDC SHA256 8fd468da3de62a2e8e2c5ed2b2e35be739a5dc1282daf33f865f2c770c80b883
+and puppeth SHA256 129c9ff834122ee65e5554628cf76f6cbb9af3ed05500724a6239d324a71657f.
+Original license notices and Phase A evidence remain unchanged.
+
+`bash integrations/multichain/native-evm/run-xdc-local.sh /verified/XDC /verified/puppeth phase-b`
+
+The first attempt compiled for Paris; genuine native enrollment reverted
+because official puppeth's generated genesis activates Byzantium rather than
+the later EVM fork set. The same pinned solc 0.8.26 and OpenZeppelin 5.6.1
+compile the unchanged vault source for Byzantium in the XDC profile only.
+No native validation or fork settings were weakened. The corrected ledger
+confirmed 8 successes and 17 mined reverts; fixed 1 XDC rescue and owner
+cancellation, owner heartbeat resetting the inactivity/approval round,
+distinct guardian quorum and terminal/replay protection. Every receipt block
+was read back canonically and the native XDPoS QC committed through the
+last receipt block 57. Full receipts: ../evm-policy/evidence-xdc-20261220.json.
+Only disposable native XDC escrow, no public-network or multi-validator
+consensus qualification.

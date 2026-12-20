@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Disposable Phase A fixtures only. Requires exact-tag built source and verified binaries.
 set -euo pipefail
-[[ $# == 5 ]] || { echo 'usage: run-arbitrum-paired.sh BUILT_CONTRACT_SOURCE VERIFIED_NITRO VERIFIED_ANVIL VERIFIED_MACHINES NEW_WORK_DIR' >&2; exit 2; }
+[[ $# == 5 || ($# == 6 && "$6" == phase-b) ]] || { echo 'usage: run-arbitrum-paired.sh BUILT_CONTRACT_SOURCE VERIFIED_NITRO VERIFIED_ANVIL VERIFIED_MACHINES NEW_WORK_DIR' >&2; exit 2; }
 source=$(realpath "$1"); nitro=$(realpath "$2"); anvil=$(realpath "$3"); machines=$(realpath "$4"); w=$(realpath -m "$5")
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 test "$(awk -F: 'NR>2{gsub(/ /,"",$1);print $1}' /proc/net/dev)" = lo
@@ -31,4 +31,4 @@ sleep 2
 kill -0 "$l1"
 cd "$source"
 ./node_modules/.bin/hardhat run --no-compile scripts/local-deployment/deployCreatorAndCreateRollup.ts > "$w/deploy.log" 2>&1
-node "$here/arbitrum-paired-transfer.mjs" "$nitro" "$w" "$source" "$machines"
+node "$here/arbitrum-paired-transfer.mjs" "$nitro" "$w" "$source" "$machines" "${6:-}"
