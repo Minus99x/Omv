@@ -5,9 +5,10 @@ import {readFileSync} from "node:fs";
 import {JsonRpcProvider,Wallet,Interface,parseEther,keccak256,Transaction,getCreateAddress,decodeBase58,toBeHex,dataSlice,sha256} from "ethers";
 import {artifact} from "./compile.mjs";
 
-const [network,fixture]=process.argv.slice(2);
+const [network,fixture,genesisFixture]=process.argv.slice(2);
 const profiles={
   bsc:{name:"BNB Smart Chain",endpoint:"http://127.0.0.1:18546",chainId:714,version:/v1\.8\.3/,genesis:"0x24ee72b4b5ace8183dbd3979312a395f8f06a611582d0926ad6971a92f4c33f4",delay:24n},
+  polygon:{name:"Polygon",endpoint:"http://127.0.0.1:28550",chainId:19884,version:/2\.13\.0/,delay:30n},
   avalanche:{name:"Avalanche C-Chain",endpoint:"http://127.0.0.1:19650/ext/bc/C/rpc",chainId:43112,genesis:"0xa8ba8fe99b2affb0ed27d0d8c825f6292c3c6f5eb9d53707504bea02ac9c1a9b",delay:12n}
 };
 const profile=profiles[network];assert(profile&&fixture,"unknown isolated ledger profile");
@@ -34,7 +35,13 @@ if(network==="avalanche"){
   runtime=await info("info.getNodeVersion");assert.equal(runtime.version,"avalanchego/1.15.4");assert.equal(runtime.vmVersions.evm,"avalanchego/1.15.4");
 }else{runtime=await rpc("web3_clientVersion");assert.match(runtime,profile.version);}
 const genesis=(await rpc("eth_getBlockByNumber",["0x0",false])).hash;
-assert.equal(genesis,profile.genesis);
+if(network==="polygon"){
+  const conf=JSON.parse(readFileSync(genesisFixture,"utf8"));
+  assert.equal(BigInt(conf.config.chainId),BigInt(chainId));assert(conf.config.bor);
+  for(const a of [conf.config.bor.validatorContract,conf.config.bor.stateReceiverContract]){
+    assert.notEqual(await rpc("eth_getCode",[a,"latest"]),"0x");
+  }
+}else assert.equal(genesis,profile.genesis);
 const iface=new Interface(artifact.abi);
 const owner=Wallet.createRandom(), gs=Array.from({length:3},()=>Wallet.createRandom()), outsider=Wallet.createRandom(), rescue=Wallet.createRandom();
 const [g1,g2,g3]=gs;
@@ -61,13 +68,21 @@ const waitEligible=async eligible=>{
   throw Error("clock timeout");
 };
 const evidence={runtime,network:profile.name,chainId,genesis,compiler:artifact.compiler,creationHash:artifact.creationHash,receipts:{},denials:{}};
-const txPrice=async()=>network==="avalanche"?2n*BigInt(await rpc("eth_gasPrice")):price;
+const txPrice=async()=>["avalanche","polygon"].includes(network)?2n*BigInt(await rpc("eth_gasPrice")):price;
 let dev;
 if(network==="avalanche"){
   const encoded=readFileSync(fixture,"utf8").match(/EWOQKeyStr\s*=\s*"([1-9A-HJ-NP-Za-km-z]+)"/)?.[1];assert(encoded);
   const bytes=toBeHex(decodeBase58(encoded),36),key=dataSlice(bytes,0,32);
   assert.equal(dataSlice(sha256(key),28),dataSlice(bytes,32));
   dev=new Wallet(key);assert.equal(dev.address,"0x8db97C7cEcE249c2b98bDC0226Cc4C2A57BF52FC");
+}else if(network==="polygon"){
+  dev=new Wallet(readFileSync(fixture,"utf8").trim());
+  const conf=JSON.parse(readFileSync(genesisFixture,"utf8"));
+  assert(Object.keys(conf.alloc).some(a=>a.toLowerCase().replace(/^0x/,"")===dev.address.toLowerCase().slice(2)));
+  const r=await fetch("http://127.0.0.1:1317/bor/spans/0");assert(r.ok);
+  const span=(await r.json()).span;assert.equal(String(span.bor_chain_id),String(chainId));
+  assert(span.validator_set.validators.some(v=>v.signer.toLowerCase().replace(/^0x/,"")===dev.address.toLowerCase().slice(2)));
+  evidence.heimdallSpanId=span.id;
 }else{
   dev=await Wallet.fromEncryptedJson(readFileSync(fixture,"utf8"),"");assert.equal(dev.address,"0x59b02D4d2F94ea5c55230715a58EBb0b703bCD4B");
 }
@@ -75,6 +90,7 @@ for(const actor of [owner,...gs,outsider]){
   const raw=await dev.signTransaction({chainId,type:0,nonce:await nonce(dev.address),to:actor.address,value:parseEther("5"),gasLimit:21000n,gasPrice:await txPrice()});
   const hash=await rpc("eth_sendRawTransaction",[raw]);
   assert.equal((await receipt(hash)).status,"0x1");
+  console.error("FUNDED",actor.address,hash);
 }
 async function tx(label,actor,{to,data,value=0n},ok=true){
   const n=await nonce(actor.address);
@@ -91,6 +107,7 @@ async function tx(label,actor,{to,data,value=0n},ok=true){
     from:rec.from,to:rec.to,gasUsed:BigInt(rec.gasUsed).toString(),effectiveGasPrice:BigInt(rec.effectiveGasPrice).toString(),status:Number(BigInt(rec.status))};
   if(rec.contractAddress)result.contractAddress=rec.contractAddress;
   (ok?evidence.receipts:evidence.denials)[label]=result;
+  console.error("NATIVE_EVM",label,hash,result.status,result.height);
   if(!ok){
     // Exact reverted transaction included; derive revert reason from an
     // independent eth_call against its parent state when possible (not a receipt).

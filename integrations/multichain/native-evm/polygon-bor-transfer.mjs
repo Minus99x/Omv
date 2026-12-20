@@ -3,11 +3,14 @@
 import assert from 'node:assert/strict';
 import {readFileSync,mkdirSync,writeFileSync,openSync,closeSync} from 'node:fs';
 import {randomBytes} from 'node:crypto';
-import {spawn} from 'node:child_process';
+import {spawn,execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import {fileURLToPath} from 'node:url';
 import {once} from 'node:events';
 import {Wallet,Transaction,verifyMessage,parseEther} from 'ethers';
 const [binary,genesisPath,disposableValidatorKey,work,mode]=process.argv.slice(2);
-assert.ok(!mode||mode==='paired');
+assert.ok(!mode||['paired','paired-policy'].includes(mode));
+const paired=mode==='paired'||mode==='paired-policy';
 assert.ok(binary&&genesisPath&&disposableValidatorKey&&work);
 assert.deepEqual(readFileSync('/proc/net/dev','utf8').trim().split('\n').slice(2).map(l=>l.split(':')[0].trim()),['lo']);
 assert.ok(readFileSync('/proc/net/route','utf8').trim().split('\n').slice(1).every(l=>l.split(/\s+/)[0]==='lo'));
@@ -24,7 +27,7 @@ writeFileSync(work+'/keystore/validator',await validator.encrypt(password),{mode
 const log=openSync(work+'/node.log','wx',0o600),port=28550,url='http://127.0.0.1:'+port;
 const args=['server','--chain',genesisPath,'--datadir',work,'--keystore',work+'/keystore','--mine','--miner.etherbase',validator.address,'--unlock',validator.address,'--password',work+'/password','--allow-insecure-unlock','--maxpeers','0','--nodiscover','--nat','none','--bind','127.0.0.1','--port','0','--ipcdisable','--http','--http.addr','127.0.0.1','--http.port',String(port),'--http.api','eth,net,web3,bor','--authrpc.addr','127.0.0.1','--authrpc.port',String(port+100),'--cache','128','--syncmode','full'];
 let heimdallSpan=null;
-if(mode==='paired'){
+if(paired){
  args.push('--bor.heimdall','http://127.0.0.1:1317','--bor.heimdallgRPC','127.0.0.1:9090');
  const response=await fetch('http://127.0.0.1:1317/bor/spans/0',{signal:AbortSignal.timeout(5000)});
  assert.ok(response.ok);
@@ -48,6 +51,27 @@ try {
  assert.equal(BigInt(await rpc('net_peerCount')),0n);
  const genesisHash=(await rpc('eth_getBlockByNumber',['0x0',false])).hash;
  for(const a of [genesis.config.bor.validatorContract,genesis.config.bor.stateReceiverContract]) assert.notEqual(await rpc('eth_getCode',[a,'latest']),'0x');
+ if(mode==='paired-policy'){
+  const policyPath=fileURLToPath(new URL('../evm-policy/native-ledger.mjs',import.meta.url));
+  const {stdout}=await promisify(execFile)(process.execPath,[policyPath,'polygon',disposableValidatorKey,genesisPath],{timeout:600000,maxBuffer:2**20});
+  const e=JSON.parse(stdout);assert.equal(e.genesis,genesisHash);assert.equal(e.chainId,Number(chainId));assert.equal(e.verified,true);
+  const receipts=Object.values({...e.receipts,...e.denials});
+  const last=Math.max(...receipts.map(x=>x.height));
+  const m=await poll(async()=>{
+   const response=await fetch('http://127.0.0.1:1317/milestones/latest',{signal:AbortSignal.timeout(5000)});
+   if(!response.ok)return null;
+   const body=await response.json();return body.milestone??body;
+  },m=>m&&m.end_block!==undefined&&BigInt(m.end_block)>=BigInt(last),90000);
+  const end=await rpc('eth_getBlockByNumber',['0x'+BigInt(m.end_block).toString(16),false]);
+  const digest=/^(0x)?[0-9a-fA-F]{64}$/.test(m.hash)?'0x'+m.hash.replace(/^0x/,'').toLowerCase():'0x'+Buffer.from(m.hash,'base64').toString('hex');
+  assert.equal(digest,end.hash.toLowerCase());
+  for(const r of receipts){
+   const b=await rpc('eth_getBlockByNumber',['0x'+BigInt(r.height).toString(16),false]);
+   assert.equal(b.hash,r.block);assert(b.transactions.includes(r.hash));
+  }
+  e.pairedHeimdall=true;e.milestone={startBlock:String(m.start_block),endBlock:String(m.end_block),endHash:digest,allReceiptBlocksCanonical:true};e.l1CheckpointVerified=false;
+  console.log('OMEGAVAULT_POLYGON_PHASE_B '+JSON.stringify(e));
+ }else{
  const owner=Wallet.createRandom(),recipient=Wallet.createRandom(),other=Wallet.createRandom();
  const gasPrice=BigInt(await rpc('eth_gasPrice'))*2n;
  const fund=await validator.signTransaction({type:0,chainId,nonce:Number(BigInt(await rpc('eth_getTransactionCount',[validator.address,'latest']))),to:owner.address,value:parseEther('1'),gasPrice,gasLimit:21000n});
@@ -64,7 +88,7 @@ try {
  const confirmed=await receipt(hash);assert.equal(confirmed.status,'0x1');assert.equal(await balance(recipient.address)-before,spec.value);
  const replay=await deny(raw,/nonce too low|already known|already imported/i,'replay');assert.equal(await balance(recipient.address)-before,spec.value);
  let milestone=null;
- if(mode==='paired'){
+ if(paired){
   const m=await poll(async()=>{
    const response=await fetch('http://127.0.0.1:1317/milestones/latest',{signal:AbortSignal.timeout(5000)});
    if(!response.ok)return null;
@@ -79,4 +103,5 @@ try {
   milestone={startBlock:String(m.start_block),endBlock:String(m.end_block),endHash:digest,receiptBlockCanonical:true};
  }
  console.log('OMEGAVAULT_BOR '+JSON.stringify({chainId:String(chainId),genesisHash,transactionHash:hash,blockHash:confirmed.blockHash,blockNumber:confirmed.blockNumber,recipientWei:String(spec.value),nativeValidatorAndStateReceiver:true,genesisValidatorAuthorization:true,ownerProof:true,wrongChainRejected:wrongChain,wrongSignerRejected:wrongSigner,replayRejected:replay,peerCount:0,pairedHeimdall:mode==='paired',heimdallSpanId:heimdallSpan?.id??null,milestone,l1CheckpointVerified:false}));
+ }
 } finally {proc.kill('SIGTERM');await Promise.race([exited.catch(()=>{}),pause(10000)]);if(proc.exitCode===null&&proc.signalCode===null)proc.kill('SIGKILL');closeSync(log);}

@@ -67,3 +67,34 @@ bridge was disabled and no Ethereum L1 checkpoint submission, external
 state-sync event delivery or cross-chain settlement is claimed. Those
 are outside this ordinary native transfer proof. This is not a
 recovery-policy test or production security qualification.
+
+### Native OmegaVault lifecycle (Phase B, 2026-12-20)
+
+Run the same exact verified Bor 2.13.0 and Heimdall-v2 0.14.4 paired
+native fixture with an explicit `phase-b` argument:
+    
+    bash integrations/multichain/native-evm/run-polygon-paired.sh PINNED_ACQUISITION_DIR VERIFIED_BOR VERIFIED_HEIMDALL NEW_WORK_DIR phase-b
+
+The unchanged native EVM policy bytecode compiled with solc 0.8.26
+(MIT wrapper / GPL-3.0 compiler), OpenZeppelin 5.6.1 (MIT) and ethers
+6.17.0 (MIT) was executed independently on actual Bor blocks. Native
+validator authorization and the official genesis contracts were
+verified before funding. Eight successful and 17 reverted on-chain
+transactions cover owner enrollment, immutable rescue, 2-of-3 distinct
+trusted guardians, inactivity, heartbeat reset and invalidation,
+unauthorized roles, cancellation and terminal replay. A signed
+identical recovery replay was rejected; 1 POL was delivered exactly to
+the fixed rescue; 1 POL was returned on cancellation (transaction gas
+reconciled separately). All 25 receipt blocks were independently
+checked against Bor's canonical chain; the native Heimdall milestone
+covered the last receipt at block 65 and matched Bor's block hash.
+Actual receipt hashes and native milestone are retained in
+`../evm-policy/evidence-polygon-20261220.json`.
+
+This is the isolated local native POL contract escrow scope only,
+not public Polygon consensus or an Ethereum L1 checkpoint, bridge,
+all tokens or every EVM network. The policy is unchanged; no repeated
+upstream suite was run. The initial 240-second subprocess deadline
+was insufficient for the native Bor block cadence; the changed
+bounded deadline is 600 seconds and the full affected integration
+passed.

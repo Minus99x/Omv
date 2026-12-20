@@ -2,7 +2,7 @@
 # Actual Bor/Heimdall local-only paired native ledger, with the same validator.
 set -euo pipefail
 umask 077
-[[ $# == 4 ]] || { echo "usage: $0 VERIFIED_GENESIS_ACQUISITION_DIR VERIFIED_BOR VERIFIED_HEIMDALLD NEW_PRIVATE_DIR" >&2; exit 2; }
+[[ $# == 4 || ($# == 5 && "$5" == phase-b) ]] || { echo "usage: $0 VERIFIED_GENESIS_ACQUISITION_DIR VERIFIED_BOR VERIFIED_HEIMDALLD NEW_PRIVATE_DIR [phase-b]" >&2; exit 2; }
 acq="$(realpath "$1")"; bor="$(realpath "$2")"; heimdall="$(realpath "$3")"; script="$(realpath "$(dirname "$0")")"
 [[ "$(sha256sum "$bor" | cut -d' ' -f1)" == f9fa1e039c9af48b1183ef6a4dda06fb0078be9ab7ef79e5e6d55631f99b905a ]]
 [[ "$(sha256sum "$heimdall" | cut -d' ' -f1)" == 293462878daa91b1f47e79c684427e99109a29e397abac2ac881ce81d761441b ]]
@@ -50,4 +50,5 @@ PY
  fi
  kill -0 "$pid" || exit 1;sleep 1
 done
-"${clean[@]}" node "$script/polygon-bor-transfer.mjs" "$bor" "$root/bor-genesis.json" "$root/bor-disposable-key" "$root/bor" paired
+mode=paired; [[ "${5:-}" != phase-b ]] || mode=paired-policy
+"${clean[@]}" node "$script/polygon-bor-transfer.mjs" "$bor" "$root/bor-genesis.json" "$root/bor-disposable-key" "$root/bor" "$mode"

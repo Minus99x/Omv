@@ -3,8 +3,8 @@
   "asOf": "2026-12-20",
   "controllingDirective": "a657a092e448e7ef80485025c5c304888e2647e3",
   "cumulativeParent": {
-    "github": "299761628087b8d7177ee2912d82e204b0b67c00",
-    "gitlab": "b856ac8c772085104f841ee416a0a7107507a2b4"
+    "github": "20a2cf5c01590e6982713b79705a50597de5b3f8",
+    "gitlab": "2aa6b69af3f7ce59e9a002f9c04f897de8bc90c6"
   },
   "phase": "B IN PROGRESS \u2014 Phase A complete for all non-frozen targets; Phase C gated",
   "gate": "Phase A COMPLETE for all 21 active targets; Phase B requires native positive and negative canonical recovery execution on each active target. Phase C requires every non-frozen Phase B row COMPLETE. Sui FROZEN. No production readiness or legal novelty claim.",
@@ -174,7 +174,7 @@
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "INCOMPLETE",
+      "phaseB": "COMPLETE",
       "phaseC": "GATED",
       "packages": [
         {
@@ -301,10 +301,43 @@
       ],
       "evidenceCommit": "87da9a30c6b1f5cec98a0084c1b819139168a74e",
       "blockers": [],
-      "nextMissingOperation": "Implement or reconcile native Phase B recovery semantics and retain target-specific positive and negative execution evidence; no unchanged Phase A retest.",
+      "nextMissingOperation": "Phase C gated by all active Phase B rows; retain target-specific native Polygon evidence.",
       "limitations": [
         "Legacy upstream genesis generator dependencies emit deprecation warnings; root MIT declaration has no standalone LICENSE; generator not redistributed; nested test-only submodules not acquired. No production qualification.",
         "No bridge, external state-sync event delivery, or L1 checkpoint settlement proof; ordinary native confirmation verified through Heimdall milestone."
+      ],
+      "phaseBEvidenceCommit": "SELF",
+      "phaseBPaths": [
+        "integrations/multichain/evm-policy/OmegaEthVault.sol",
+        "integrations/multichain/evm-policy/native-ledger.mjs",
+        "integrations/multichain/native-evm/polygon-bor-transfer.mjs",
+        "integrations/multichain/native-evm/run-polygon-paired.sh"
+      ],
+      "phaseBPackages": [
+        {
+          "name": "solc",
+          "version": "0.8.26",
+          "license": "MIT wrapper / GPL-3.0 compiler",
+          "lock": "integrations/multichain/evm-policy/package-lock.json",
+          "integrity": "sha512-yiPQNVf5rBFHwN6SIf3TUUvVAFKcQqmSUFeq+fb6pNRCo0ZCgpYOZDi3BVoezCPIAcKrVYd/qXlBLUP9wVrZ9g=="
+        },
+        {
+          "name": "@openzeppelin/contracts",
+          "version": "5.6.1",
+          "license": "MIT",
+          "lock": "integrations/multichain/package-lock.json",
+          "integrity": "sha512-Ly6SlsVJ3mj+b18W3R8gNufB7dTICT105fJhodGAGgyC2oqnBAhqSiNDJ8V8DLY05cCz81GLI0CU5vNYA1EC/w=="
+        }
+      ],
+      "phaseBEvidence": [
+        {
+          "path": "integrations/multichain/evm-policy/evidence-polygon-20261220.json",
+          "sha256": "c1bf866bb20ca5e6b951f3a1483f1b62fa7a9dfbbd3dab34cb5949a1216512a4",
+          "scope": "Native Bor 2.13.0 / Heimdall-v2 0.14.4 chain 19884, official generated genesis, exact unchanged EVM vault independently executed, verified native milestone after all receipt blocks",
+          "positive": "8 mined successes incl owner enrollment, heartbeat reset, distinct 2-of-3 quorum, fixed 1 POL payout and exact owner cancellation",
+          "negative": "17 mined reverts incl duplicate guardian/owner guardian enrollment, wrong roles, early/insufficient quorum, duplicated/stale approvals, reset, alternate destination and unauthorized cancellation, terminal replay; exact signed replay rejected",
+          "limitations": "Native contract-held POL only; explicit heartbeat; rejecting rescue atomic revert; forced funds after closure stranded; reduced local consensus and no Ethereum L1 checkpoint or public finality."
+        }
       ]
     },
     {
@@ -1358,7 +1391,7 @@
       "evidenceCommit": "eb423bec9fe3f82fb9a4285a4565e9751e8df275",
       "blockers": [],
       "nextMissingOperation": "Phase C gated by all active Phase B rows; retain target-specific native Stellar evidence. Long-term archival/restoration and non-classic actors are outside verified scope.",
-      "phaseBEvidenceCommit": "SELF",
+      "phaseBEvidenceCommit": "20a2cf5c01590e6982713b79705a50597de5b3f8",
       "phaseBPaths": [
         "integrations/multichain/stellar-policy/src/lib.rs",
         "integrations/multichain/stellar-policy/client.mjs",
