@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomBytes,createHash} from 'node:crypto';
-import {WalletContractV4} from '@ton/ton';
-import {beginCell,storeStateInit} from '@ton/core';
+import {tonWalletRequest} from './native-ton/wallet.mjs';
+import {Address,Cell,beginCell,storeStateInit} from '@ton/core';
 import {keyPairFromSeed,sign} from '@ton/crypto';
 import {Secp256k1HdWallet} from '@cosmjs/amino';
 import {prepareEnrollment} from './policy-session.mjs';
@@ -11,7 +11,8 @@ import {cosmosProofSignDoc,tonProofDigest} from './ton-cosmos-proof.mjs';
 
 const origin='https://omega.example.invalid',domain=new URL(origin).host;
 const tonAccount=(key=keyPairFromSeed(randomBytes(32)),walletId)=>{
-  const w=WalletContractV4.create({workchain:0,publicKey:key.publicKey,...(walletId===undefined?{}:{walletId})});
+  const init=tonWalletRequest({op:'init',publicKey:key.publicKey.toString('hex'),...(walletId===undefined?{}:{walletId})});
+  const w={address:Address.parseRaw(init.address),init:{code:Cell.fromBoc(Buffer.from(init.code,'base64'))[0],data:Cell.fromBoc(Buffer.from(init.data,'base64'))[0]}};
   return {key,w,address:w.address.toRawString(),stateInit:beginCell().store(storeStateInit(w.init)).endCell().toBoc().toString('base64')};
 };
 const sha=b=>createHash('sha256').update(b).digest();

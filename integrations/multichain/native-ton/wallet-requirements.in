@@ -1,0 +1,3 @@
+tonsdk==1.0.15
+pynacl==1.6.2
+bitarray==3.13.0

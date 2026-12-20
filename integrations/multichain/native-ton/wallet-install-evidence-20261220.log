@@ -1,0 +1,12 @@
+Using Python 3.14.2 environment at: .phase-a-ton-sdk.TADx25/tonsdk-venv
+Resolved 5 packages in 10ms
+Prepared 1 package in 2.81s
+warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+         If the cache and target directories are on different filesystems, hardlinking may not be supported.
+         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+Installed 5 packages in 94ms
+ + bitarray==3.13.0
+ + cffi==2.1.1
+ + pycparser==3.12
+ + pynacl==1.6.2
+ + tonsdk==1.0.15

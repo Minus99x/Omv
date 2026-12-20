@@ -2,7 +2,7 @@
   "schema": "omegavault.coverage-matrix.v1",
   "asOf": "2026-12-20",
   "controllingDirective": "a657a092e448e7ef80485025c5c304888e2647e3",
-  "cumulativeParent": "17cc32fee0932ecf223909f14baf1a158b97c80a",
+  "cumulativeParent": "3afefa57e167962b50b5f23ca8c9e6f845ff1dad",
   "phase": "A",
   "gate": "No Phase B or C until every non-frozen row is Phase A COMPLETE; COMPLETE refers only to verified native infrastructure boundaries on stated disposable environment. No claim of production readiness or novel recovery completion.",
   "inventorySources": [
@@ -681,7 +681,7 @@
           "negative": "Wrong chain / unfunded signer / nonce replay rejected"
         }
       ],
-      "evidenceCommit": "SELF",
+      "evidenceCommit": "3afefa57e167962b50b5f23ca8c9e6f845ff1dad",
       "blockers": [],
       "nextMissingOperation": "None for verified ordinary Base native infrastructure via compatible OP Node alternative; Rust Base CL beacon genesis startup remains unverified. Phase B gated.",
       "limitations": [
@@ -1266,21 +1266,22 @@
           "version": "0.63.1",
           "license": "MIT",
           "integrity": "sha512-hDWMjlKzc18W2E4OeV3hUP8ohRJNHPD4Wd1+AQJj8zshZyCRT0usrvnExgbNUTo/vntDqCGMzgYWbXxyaA+L4g==",
-          "lock": "integrations/ton/package-lock.json"
+          "lock": "integrations/multichain/package-lock.json (unchanged); historical integrations/ton/package-lock.json preserved"
         },
         {
           "name": "@ton/crypto",
           "version": "3.3.0",
           "license": "MIT",
           "integrity": "sha512-/A6CYGgA/H36OZ9BbTaGerKtzWp50rg67ZCH2oIjV1NcrBaCK9Z343M+CxedvM7Haf3f/Ee9EhxyeTp0GKMUpA==",
-          "lock": "integrations/ton/package-lock.json"
+          "lock": "integrations/multichain/package-lock.json (unchanged); historical integrations/ton/package-lock.json preserved"
         },
         {
           "name": "@ton/ton",
           "version": "16.3.0",
           "license": "MIT",
           "integrity": "sha512-iafYCLYVD2+ZrqbnJA7CvuZ13hUVQSmmOAxx8Ozo2pgl0HHjj004hdoHzrdE0XCHdj7AOZB3zcZaHBVJxQOh9Q==",
-          "lock": "integrations/ton/package-lock.json"
+          "lock": "integrations/ton/package-lock.json",
+          "scope": "Historical separate integrations/ton Phase B sandbox, not the active shared Phase A wallet SDK"
         },
         {
           "name": "@ton/sandbox",
@@ -1318,6 +1319,15 @@
           "license": "Apache-2.0; libsodium notice retained",
           "integrity": "upstream exact uv.lock, SHA256 above",
           "source": "https://github.com/pyca/pynacl"
+        },
+        {
+          "name": "tonsdk complete wheel",
+          "version": "1.0.15",
+          "license": "Apache-2.0",
+          "sha256": "1897241bee8977486bf83279873c20ff67143366e0768ef85ab4df989edcae80",
+          "source": "https://pypi.org/project/tonsdk/1.0.15/",
+          "lock": "integrations/multichain/native-ton/wallet-requirements.lock",
+          "lockSha256": "80244cb2a143ae9ee8b5a96b5323986846980232d1132d0b987a47631d5af94a"
         }
       ],
       "integrationPaths": [
@@ -1326,9 +1336,12 @@
         "integrations/ton/local-smoke.mjs",
         "integrations/multichain/native-ton/prepare.sh",
         "integrations/multichain/native-ton/ledger.py",
-        "integrations/multichain/native-ton/wallet.mjs"
+        "integrations/multichain/native-ton/wallet.mjs",
+        "integrations/multichain/native-ton/wallet.py",
+        "integrations/multichain/native-ton/prepare-wallet.sh",
+        "integrations/multichain/native-ton/wallet-requirements.lock"
       ],
-      "nativeRuntime": "TON v2026.11 two real validator-engine nodes, private DHT and independent second liteserver; upstream locked Python 3.14.2 local setup; Wallet V4 R2 SDK transaction.",
+      "nativeRuntime": "TON v2026.11 two native validators + DHT / independent liteserver; active full tonsdk 1.0.15 V4R2 wallet helper with official TON Core/Crypto unchanged for ownership verification",
       "evidence": [
         {
           "path": "integrations/ton/native-evidence-20261217.json",
@@ -1349,14 +1362,28 @@
           "negative": "Duplicate rejected; fresh stale-seqno VM exit 33, wrong-signature VM exit 35; unchanged wallet/recipient tx IDs and balance",
           "transactionHash": "72fe6a2b1d5124032b6d50927425f7dbd5dd38d5a0910d78bdb09922073b67e2",
           "senderTransactionHash": "e470aa26ef46b304e8c5dd52cccb5b98d39b025878ae32e509a5158362068c94"
+        },
+        {
+          "path": "integrations/multichain/native-ton/ownership-sdk-evidence-20261220.log",
+          "scope": "Changed V4R2 state-init fixture only, original scoped proof verifier unchanged",
+          "positive": "TON-only scoped proof test passed (1/1)",
+          "negative": "Existing wrong signer, wrong challenge, network, host, stale timestamp, alias and replay cases rejected within unchanged proof test"
+        },
+        {
+          "path": "integrations/multichain/native-ton/ledger-evidence-20261220.log",
+          "scope": "Actual changed complete upstream TON SDK V4R2 native two-validator ordinary transfer, not novel recovery",
+          "positive": "100000000 nanotons, seqno 0 -> 1, independently observed recipient transaction and exact inbound amount",
+          "negative": "Duplicate message, stale sequence VM exit 33 and wrong signature VM exit 35 rejected; transaction IDs and balance unchanged",
+          "transactionHash": "001693972efdf95ba968ea132c952bfacdb1790b283e23e0b35b8a180446a72f",
+          "senderTransactionHash": "9b36ca48eba654d9776a1433f8a83a48ed3a684fdce5dab936670377f4f28a74"
         }
       ],
-      "evidenceCommit": "9c29e542390bc90d3a9d8f52ede5d121cebf93a7",
+      "evidenceCommit": "SELF",
       "blockers": [
-        "Native infrastructure verified; pre-existing incompatible vulnerable zod dependency range in TON SDK remains unresolved release dependency blocker.",
-        "Fresh npm view @ton/ton@latest version dependencies.zod confirms 16.3.0 and ^3.21.4; latest 3.x zod is 3.25.76. No compatible fixed official release identified; no unsafe override."
+        "Shared Phase A @ton/ton/zod dependency removed and changed ordinary native path verified. Separate historical integrations/ton Phase B sandbox retains vulnerable @ton/ton zod path (preserved per phase gate); no release claim.",
+        "Unchanged official tontester native test lock includes x25519 0.0.2 with UNKNOWN license metadata and no explicit license in upstream wheel/source archive; no source redistribution or guessed license. Native test-tool licensing gap remains."
       ],
-      "nextMissingOperation": "Resolve exact TON SDK zod dependency compatibility without rewriting upstream or weakening verification; native ledger evidence retained."
+      "nextMissingOperation": "Resolve x25519 native test-tool license provenance or use legally documented equivalent native runtime tooling; reconcile legacy TON SDK dependency separately without changing novel semantics."
     },
     {
       "network": "Aptos",

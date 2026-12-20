@@ -46,3 +46,52 @@ No external deployment, upstream requalification or OmegaVault recovery
 policy test was performed. The pre-existing TON SDK transitive zod advisory
 remains unresolved; this evidence establishes the native infrastructure
 boundary, not safe production use or Phase B.
+
+## Replacement wallet integration (2026-12-20)
+
+The shared multichain JavaScript dependency no longer installs
+@ton/ton 16.3.0 or its incompatible zod 3.25.76; the exact lock change
+removed only that SDK, its nested zod, and dataloader. No forced major
+override or crypto reimplementation. The shared active path uses the
+full upstream tonsdk 1.0.15 (Apache-2.0), with exact wheel SHA256
+1897241bee8977486bf83279873c20ff67143366e0768ef85ab4df989edcae80.
+Its complete locked dependency distributions and exact license notices
+are in wallet-requirements.lock and NOTICE-wallet-sdk-dependencies.txt
+(license metadata and hashes in wallet-upstream-notices.json).
+The existing official @ton/core and @ton/crypto packages are unchanged.
+Wallet V4R2 initialization, address, transfer serialization/signing and
+native external-message BOC all use upstream SDK methods; no custom
+cryptography or wallet code. The code hash is checked against the
+official Wallet V4R2 code hash. The SDK's unindexed BOC serialization
+option avoids the observed native indexed BOC rejection and the SDK
+uses its own standard expiry (60s for seqno > 0).
+
+    bash integrations/multichain/native-ton/prepare-wallet.sh /new/private/wallet-venv
+
+Use OMEGA_TON_PYTHON=/new/private/wallet-venv/bin/python for the
+existing ledger.py command and for the changed TON-only ownership check:
+
+    OMEGA_TON_PYTHON=/new/private/wallet-venv/bin/python node --test --test-name-pattern='TON Connect v2 scoped' integrations/multichain/ton-cosmos-proof.test.mjs
+
+Actual changed boundary: one scoped ownership test passed; unchanged
+Cosmos/Sui/recovery tests were not executed. Two genuine native TON
+v2026.11 validators independently confirmed an ordinary 100000000
+nanoton transfer, seqno 0 -> 1, and explicit duplicate / stale seqno
+(exit 33) / wrong signature (exit 35) rejections with unchanged
+transaction IDs and balances. Exact actual output:
+ledger-evidence-20261220.log and ownership-sdk-evidence-20261220.log.
+
+A verified alternative using pytoniq 0.1.43 (wheel SHA256
+922c1721124bf7214e0b7044fba2a439e006367778611c0ce813cbe5b00079d3,
+MIT) also passed the native transfer test (retained output
+pytoniq-alternative-evidence-20261220.log), but was not adopted because
+its pytoniq-core dependency pulls x25519 0.0.2 whose package metadata
+says UNKNOWN license and whose exact wheel/source archive has no
+license notice. The original upstream tontester lock already contains
+this dependency for local testing; no source redistribution or license
+claim is made for it. Native test helper licensing remains an explicit
+gap. The independent integrations/ton historical native-policy sandbox
+still contains @ton/ton 16.3.0; its original novel code and tests remain
+unchanged and release remains blocked on that historical package.
+This change remediates the shared active Phase A SDK path, not the
+separate Phase B sandbox or all TON release dependencies.
