@@ -92,3 +92,32 @@ Base v1.2.0 panicked fetching the L1 beacon genesis endpoint despite
 its documented slot-duration override. See base-paired-blocker-20261220.log.
 No simulated beacon endpoint is used; Base native consensus and payment
 are not verified by this attempt.
+
+### Actual independent Base ledger via compatible OP Node
+
+The alternative uses Base's own official v1.2.0 native Base Reth
+execution binary, the separate Base-pinned 0.6.0-rc.3 generated
+genesis/config and the compatible upstream OP Node v1.22.0 consensus/
+derivation client. It does not simulate a beacon endpoint or substitute
+Optimism's genesis. Set OMEGA_BASE_CL=op-node and use the separate Base
+genesis/rollup, verified base-reth-node, op-node, Anvil and batcher.
+The Base execution binary does not require the OP Reth loader arguments.
+
+    bash integrations/multichain/native-evm/prepare-op-paired-genesis.sh base /verified/op-deployer-0.6.0-rc.3 /verified/op-node /new/private/base-genesis
+
+    OMEGA_BASE_CL=op-node \
+    OMEGA_BATCHER_KEY_FILE=/new/private/base-genesis/batcher-key \
+    OMEGA_BATCHER_BIN=/verified/op-batcher \
+    OMEGA_SEQUENCER_KEY_FILE=/new/private/base-genesis/sequencer-key \
+    node integrations/multichain/native-evm/op-stack-paired-transfer.mjs base /verified/anvil /verified/base-reth-node /verified/op-node /new/private/base-genesis/l1-genesis.json /new/private/base-genesis/l2-genesis.json /new/private/base-genesis/rollup.json /new/private/base-ledger
+
+Actual separate Base ledger (19883, parent 19882) delivered 0.1 ETH,
+confirmed at L2 block 130. A real authorized calldata batch landed on L1
+block 11; L1-derived safe L2 head 165 and canonical receipt hash matched.
+Wrong chain, unfunded signer, nonce replay rejected. Evidence in
+base-paired-evidence-20261220.log. Base ordinary native Phase A path is
+verified via this specific compatible combination; native Base Rust
+consensus v1.2.0 startup remains blocked as recorded above. No claim of
+Base Rust consensus verification, L1 beacon/PoS finality, blob DA,
+withdrawals, fault proofs, or recovery policy. The verified local
+fixture uses Anvil funding and actual native signed transactions.

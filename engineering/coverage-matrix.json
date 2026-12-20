@@ -2,7 +2,7 @@
   "schema": "omegavault.coverage-matrix.v1",
   "asOf": "2026-12-20",
   "controllingDirective": "a657a092e448e7ef80485025c5c304888e2647e3",
-  "cumulativeParent": "87da9a30c6b1f5cec98a0084c1b819139168a74e",
+  "cumulativeParent": "17cc32fee0932ecf223909f14baf1a158b97c80a",
   "phase": "A",
   "gate": "No Phase B or C until every non-frozen row is Phase A COMPLETE; COMPLETE refers only to verified native infrastructure boundaries on stated disposable environment. No claim of production readiness or novel recovery completion.",
   "inventorySources": [
@@ -556,7 +556,7 @@
           "negative": "Wrong chain, unfunded signer and nonce replay rejected"
         }
       ],
-      "evidenceCommit": "SELF",
+      "evidenceCommit": "17cc32fee0932ecf223909f14baf1a158b97c80a",
       "blockers": [],
       "nextMissingOperation": "None for ordinary native Phase A infrastructure; Phase B gated. No external L1 PoS finality, blob data availability, withdrawal or fault proof claim.",
       "limitations": [
@@ -567,7 +567,7 @@
       "network": "Base",
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
-      "phaseA": "INCOMPLETE",
+      "phaseA": "COMPLETE",
       "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
@@ -628,6 +628,20 @@
           "license": "MIT",
           "sha256": "94f717892f8c92d8434b6505237d4a7307b8c3b8284a269de92530d4f9f4ab1f",
           "source": "https://github.com/ethereum-optimism/optimism/releases/tag/op-deployer%2Fv0.6.0-rc.3"
+        },
+        {
+          "name": "OP Node full OCI linux/amd64 (Base compatible consensus alternative)",
+          "version": "1.22.0",
+          "license": "MIT",
+          "integrity": "sha256:1b7c79aee34f3226a02b965629aaf9726c5236f7f131c3187664c8504cc81e80",
+          "source": "https://github.com/ethereum-optimism/optimism/releases/tag/op-node%2Fv1.22.0"
+        },
+        {
+          "name": "OP Batcher full OCI linux/amd64",
+          "version": "1.19.1",
+          "license": "MIT",
+          "integrity": "sha256:c06e6574d5ebff687142538c25c6a3fc4742658bc1bdf0430b66aa55a81f2026",
+          "source": "https://github.com/ethereum-optimism/optimism/releases/tag/op-batcher%2Fv1.19.1"
         }
       ],
       "integrationPaths": [
@@ -640,7 +654,7 @@
         "integrations/multichain/native-evm/prepare-op-paired-genesis.sh",
         "integrations/multichain/native-evm/op-stack-paired-transfer.mjs"
       ],
-      "nativeRuntime": "Base native 1.2.0 execution client starts from separate official generated local genesis; no block/receipt in dev mode",
+      "nativeRuntime": "Separate Base Reth 1.2.0 native EL, Base exact op-deployer 0.6.0-rc.3 genesis, compatible official OP Node 1.22.0 and OP Batcher 1.19.1 on isolated exact Anvil 1.11.0 L1; actual L1-derived safe L2 confirmation",
       "evidence": [
         {
           "path": "integrations/multichain/runtime-acquisition/rollups/acquisition-evidence-20261219.log",
@@ -659,13 +673,21 @@
           "scope": "Native Base exact genesis and consensus startup attempt",
           "positive": "Exact native L1 and L2 genesis hashes accepted; disposable genesis sequencer key provided",
           "negative": "Base consensus exited 101: Failed to load genesis time from beacon client; no native Base transfer"
+        },
+        {
+          "path": "integrations/multichain/native-evm/base-paired-evidence-20261220.log",
+          "scope": "Actual native Base Reth + compatible OP Node, specific Base genesis/config, local ordinary L2 transfer and L1-derived safe confirmation; not native Base Rust CL",
+          "positive": "100000000000000000 wei; receipt 0x828105d63b9a0a0be7c8f08e66b96c29b25ae18ba21a820c3ece30e89d916f26, canonical block 130, safe head 165; authorized native L1 calldata inbox receipt 0x647e8f8eac3acc63038dad17f0d61777d063f1723224b312e644e2ea60247e9f; ownership proof",
+          "negative": "Wrong chain / unfunded signer / nonce replay rejected"
         }
       ],
       "evidenceCommit": "SELF",
-      "blockers": [
-        "Exact native L1/L2 genesis and matching disposable sequencer key fixed. Base consensus 1.2.0 panics requesting /eth/v1/beacon/genesis despite slot duration override. No native Base transfer or L1-derived confirmation."
-      ],
-      "nextMissingOperation": "Acquire and integrate real local L1 beacon prerequisite or independently verify supported compatible native Base sequencing/derivation path; no mocked beacon."
+      "blockers": [],
+      "nextMissingOperation": "None for verified ordinary Base native infrastructure via compatible OP Node alternative; Rust Base CL beacon genesis startup remains unverified. Phase B gated.",
+      "limitations": [
+        "Base Rust consensus 1.2.0 exits 101 when genuine L1 beacon genesis endpoint unavailable; native Base Reth plus exact Base genesis and compatible OP Node tested instead.",
+        "Local Anvil L1 fixture, calldata, no live Ethereum beacon/PoS finality, blobs, withdrawals or fault proofs."
+      ]
     },
     {
       "network": "Avalanche C-Chain",

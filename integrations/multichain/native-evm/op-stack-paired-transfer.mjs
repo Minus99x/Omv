@@ -8,7 +8,8 @@ import {once} from 'node:events';
 import {Wallet,Transaction,verifyMessage,parseEther} from 'ethers';
 const [kind,anvil,el,cl,l1Genesis,l2Genesis,rollupPath,work,loader,lib]=process.argv.slice(2);
 const sequencerKey=process.env.OMEGA_SEQUENCER_KEY_FILE,batcherKey=process.env.OMEGA_BATCHER_KEY_FILE,batcherBin=process.env.OMEGA_BATCHER_BIN;
-assert.ok(kind!=='base'||sequencerKey,'Base requires the disposable genesis sequencer key');
+const baseOpNode=kind==='base'&&process.env.OMEGA_BASE_CL==='op-node';
+assert.ok(kind!=='base'||baseOpNode||sequencerKey,'Base Rust consensus requires the disposable genesis sequencer key');
 assert.ok(Boolean(batcherKey)===Boolean(batcherBin));
 assert.ok(['optimism','base'].includes(kind)&&anvil&&el&&cl&&l1Genesis&&l2Genesis&&rollupPath&&work);
 assert.ok(kind==='optimism'?loader&&lib:!loader&&!lib);
@@ -41,7 +42,7 @@ try {
  start('el',loader||el,loader?['--library-path',lib,el,...elargs]:elargs);
  await poll(()=>l2('eth_chainId'),v=>BigInt(v)===chainId);
  assert.equal((await l2('eth_getBlockByNumber',['0x0',false])).hash,rollup.genesis.l2.hash);
- if(kind==='optimism'){
+ if(kind==='optimism'||baseOpNode){
   start('cl',cl,['--l1',l1url,'--l1.beacon',beacon,'--l1.beacon.ignore','--l1.beacon.slot-duration-override','2','--l1.http-poll-interval','1s','--l2',auth,'--l2.jwt-secret',jwt,'--rollup.config',rollupPath,'--rollup.l1-chain-config',l1Genesis,'--sequencer.enabled','--sequencer.l1-confs','0','--p2p.disable','--rpc.addr','127.0.0.1','--rpc.port',String(clPort)]);
  }else{
   const config=work+'/l1-config.json';writeFileSync(config,JSON.stringify(l1g.config),{mode:0o600});
@@ -101,5 +102,5 @@ try {
   assert.ok(batches.length>0,'no accepted native batch inbox transaction');
   settlement={batcher:batcher.address,batchInbox:rollup.batch_inbox_address,batches,receiptBlockCanonical:true};
  }
- console.log('OMEGAVAULT_PAIRED_ROLLUP '+JSON.stringify({kind,l1chain,chainId:String(chainId),l1GenesisHash:l1hash,l2GenesisHash:rollup.genesis.l2.hash,transactionHash:hash,blockHash:conf.blockHash,blockNumber:conf.blockNumber,recipientWei:String(spec.value),ownerProof:true,wrongChainRejected:wrongChain,wrongSignerRejected:wrongSigner,replayRejected:replay,unsafeL2:state.unsafe_l2,safeL2:state.safe_l2,l1Head:state.head_l1,pairedNativeConsensus:true,batchSettlementVerified:!!settlement,settlement}));
+ console.log('OMEGAVAULT_PAIRED_ROLLUP '+JSON.stringify({kind,l1chain,chainId:String(chainId),l1GenesisHash:l1hash,l2GenesisHash:rollup.genesis.l2.hash,transactionHash:hash,blockHash:conf.blockHash,blockNumber:conf.blockNumber,recipientWei:String(spec.value),ownerProof:true,wrongChainRejected:wrongChain,wrongSignerRejected:wrongSigner,replayRejected:replay,unsafeL2:state.unsafe_l2,safeL2:state.safe_l2,l1Head:state.head_l1,pairedNativeConsensus:true,consensusImplementation:kind==='base'&&!baseOpNode?'base-consensus':'op-node',batchSettlementVerified:!!settlement,settlement}));
 }finally{for(const item of processes.reverse()){item.p.kill('SIGTERM');await Promise.race([item.exited.catch(()=>{}),pause(5000)]);if(item.p.exitCode===null&&item.p.signalCode===null)item.p.kill('SIGKILL');closeSync(item.log);}}
