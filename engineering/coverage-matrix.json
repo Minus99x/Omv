@@ -2,7 +2,7 @@
   "schema": "omegavault.coverage-matrix.v1",
   "asOf": "2026-12-19",
   "controllingDirective": "a657a092e448e7ef80485025c5c304888e2647e3",
-  "cumulativeParent": "44c6f87b687dfbc0f6107818fc3b9933b329047d",
+  "cumulativeParent": "96e9f2700a5338e70c99e64a74f4bbc99e49c42b",
   "phase": "A",
   "gate": "No Phase B or C until every non-frozen row is Phase A COMPLETE; COMPLETE refers only to verified native infrastructure boundaries on stated disposable environment. No claim of production readiness or novel recovery completion.",
   "inventorySources": [
@@ -344,7 +344,7 @@
           "negative": "Native local ArbOS initialization and paired L1+L2 execution not verified; BUSL-1.1 local nonproduction only"
         }
       ],
-      "evidenceCommit": "SELF",
+      "evidenceCommit": "96e9f2700a5338e70c99e64a74f4bbc99e49c42b",
       "blockers": [
         "Native local ArbOS initialization and paired L1+L2 execution not verified; BUSL-1.1 local nonproduction only",
         "No native transaction confirmation or authorization rejection on this network; EVM family is not proof."
@@ -414,7 +414,7 @@
           "negative": "op-reth --version exits 1: GLIBC_2.44 not found; no paired L1/L2 execution"
         }
       ],
-      "evidenceCommit": "SELF",
+      "evidenceCommit": "96e9f2700a5338e70c99e64a74f4bbc99e49c42b",
       "blockers": [
         "op-reth --version exits 1: GLIBC_2.44 not found; no paired L1/L2 execution",
         "No native transaction confirmation or authorization rejection on this network; EVM family is not proof."
@@ -475,7 +475,7 @@
           "negative": "No Base-specific local ledger receipt or paired L1+L2 execution; basectl has no --version option"
         }
       ],
-      "evidenceCommit": "SELF",
+      "evidenceCommit": "96e9f2700a5338e70c99e64a74f4bbc99e49c42b",
       "blockers": [
         "No Base-specific local ledger receipt or paired L1+L2 execution; basectl has no --version option",
         "No native transaction confirmation or authorization rejection on this network; EVM family is not proof."
@@ -1088,14 +1088,40 @@
           "license": "Validator GPL-2.0-or-later with OpenSSL exception; libraries LGPL v2 notices",
           "sha256": "fe521e96f230132564032773f6aa6d07ad4cb333e527a186892c70cc931253b0",
           "source": "https://github.com/ton-blockchain/ton/releases/tag/v2026.11"
+        },
+        {
+          "name": "TON complete v2026.11 tag source + official tontester helpers",
+          "version": "v2026.11 / tontester 0.1.0",
+          "integrity": "sha256:df442c26f256cffb1d07382483b72757145749d2bbf31c7f94a6defe7e4784a2",
+          "license": "TON source GPL-2.0-or-later with OpenSSL exception and LGPL v2; unmodified acquisition, no source redistribution",
+          "source": "https://github.com/ton-blockchain/ton/tree/v2026.11",
+          "lock": "https://github.com/ton-blockchain/ton/blob/v2026.11/uv.lock",
+          "lockSha256": "0f569f30dd6c477b94c55d4a6ca19652a1a957cf7362ed9980d576a9c88d9e8b"
+        },
+        {
+          "name": "pytoniq-core",
+          "version": "0.1.46",
+          "license": "MIT",
+          "integrity": "upstream exact uv.lock, SHA256 above",
+          "source": "https://github.com/yungwine/pytoniq-core"
+        },
+        {
+          "name": "PyNaCl",
+          "version": "1.6.2",
+          "license": "Apache-2.0; libsodium notice retained",
+          "integrity": "upstream exact uv.lock, SHA256 above",
+          "source": "https://github.com/pyca/pynacl"
         }
       ],
       "integrationPaths": [
         "integrations/multichain/ton-cosmos-proof.mjs",
         "integrations/ton/README.md",
-        "integrations/ton/local-smoke.mjs"
+        "integrations/ton/local-smoke.mjs",
+        "integrations/multichain/native-ton/prepare.sh",
+        "integrations/multichain/native-ton/ledger.py",
+        "integrations/multichain/native-ton/wallet.mjs"
       ],
-      "nativeRuntime": "Native validator-engine/lite-client AppImage extracted and version verified; existing actual TVM emulator; native local validator not started",
+      "nativeRuntime": "TON v2026.11 two real validator-engine nodes, private DHT and independent second liteserver; upstream locked Python 3.14.2 local setup; Wallet V4 R2 SDK transaction.",
       "evidence": [
         {
           "path": "integrations/ton/native-evidence-20261217.json",
@@ -1108,14 +1134,21 @@
           "scope": "Full release package SHA256 and native version output, not consensus",
           "positive": "AppImage extracted; validator-engine and lite-client versions confirmed",
           "negative": "No ledger execution; missing native net setup tooling"
+        },
+        {
+          "path": "integrations/multichain/native-ton/ledger-evidence-20261219.log",
+          "scope": "Actual native isolated consensus and Wallet V4 ordinary value transfer",
+          "positive": "100000000 nanotons; second validator returned matching native inbound message/transaction and exact balance; wallet seqno 0 to 1",
+          "negative": "Duplicate rejected; fresh stale-seqno VM exit 33, wrong-signature VM exit 35; unchanged wallet/recipient tx IDs and balance",
+          "transactionHash": "72fe6a2b1d5124032b6d50927425f7dbd5dd38d5a0910d78bdb09922073b67e2",
+          "senderTransactionHash": "e470aa26ef46b304e8c5dd52cccb5b98d39b025878ae32e509a5158362068c94"
         }
       ],
-      "evidenceCommit": "eb423bec9fe3f82fb9a4285a4565e9751e8df275",
+      "evidenceCommit": "SELF",
       "blockers": [
-        "FUSE absent; official --appimage-extract resolved version execution. Exact v2026.11 local-net benchmark harness requires Python >=3.14 (installed 3.12/3.13) and non-release bench-state-gen/bench-spam tools; current full node path unverified.",
-        "Existing incompatible zod range remains release blocker for pinned TON wallet SDK."
+        "Native infrastructure verified; pre-existing incompatible vulnerable zod dependency range in TON SDK remains unresolved release dependency blocker."
       ],
-      "nextMissingOperation": "Acquire compatible official local TON network setup tools, execute native wallet transfer and confirmation"
+      "nextMissingOperation": "Resolve exact TON SDK zod dependency compatibility without rewriting upstream or weakening verification; native ledger evidence retained."
     },
     {
       "network": "Aptos",
