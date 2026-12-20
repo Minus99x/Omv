@@ -2,8 +2,8 @@
   "schema": "omegavault.coverage-matrix.v1",
   "asOf": "2026-12-20",
   "controllingDirective": "a657a092e448e7ef80485025c5c304888e2647e3",
-  "cumulativeParent": "6f3547eb3ad30fc22a42db9f500e7a82f7acfd2a",
-  "phase": "A",
+  "cumulativeParent": "905ebf77f35525c60450cb977c2060d548caccdd",
+  "phase": "A COMPLETE — all non-frozen targets satisfy Phase A; Phase B gate open, Phase C remains gated",
   "gate": "No Phase B or C until every non-frozen row is Phase A COMPLETE; COMPLETE refers only to verified native infrastructure boundaries on stated disposable environment. No claim of production readiness or novel recovery completion.",
   "inventorySources": [
     "December 19 execution specification mandatory inventory",
@@ -1194,7 +1194,7 @@
       "network": "Cardano",
       "family": "cardano",
       "targetSource": "engineering/network-families.json (target inventory)",
-      "phaseA": "INCOMPLETE",
+      "phaseA": "COMPLETE",
       "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
@@ -1232,29 +1232,60 @@
           "license": "Apache-2.0 (exact source tag LICENSE SHA256 0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594)",
           "sha256": "fb69ec27ecf7ccaa9b44cdc0d4b3cc1e1a97898947b649a451faa9cd48ed5540",
           "source": "https://github.com/IntersectMBO/cardano-node/releases/tag/11.2.4"
+        },
+        {
+          "name": "github.com/blinklabs-io/gouroboros",
+          "version": "v0.216.1",
+          "license": "Apache-2.0",
+          "integrity": "h1:3MaIN+wnp4+wncENpfZtcnA9hIzk6SgMBerRZDZfjYA=",
+          "goModIntegrity": "h1:QeShbrBfFhu3hTjXJ7f8VawHDM03znQRWZXPfoNa1qU=",
+          "sourceCommit": "29dde81fd16362068a7d9e17f50c1c33b3a759d7",
+          "lock": "integrations/multichain/native-cardano/peer/go.sum",
+          "notices": "integrations/multichain/native-cardano/peer/module-licenses.json"
+        },
+        {
+          "name": "Go toolchain (linux-amd64)",
+          "version": "1.26.12",
+          "license": "BSD-3-Clause",
+          "sha256": "625e6b3f7170876645a980a9c5813c1bba8b3182ba2d06f002b8dcbb599b9f1f",
+          "source": "https://go.dev/dl/"
         }
       ],
       "integrationPaths": [
         "integrations/multichain/utxo-proof.mjs",
         "integrations/multichain/cardano-policy/README.md",
-        "integrations/multichain/cardano-policy/client.mjs"
+        "integrations/multichain/cardano-policy/client.mjs",
+        "integrations/multichain/native-cardano/build-transfer.mjs",
+        "integrations/multichain/native-cardano/peer/main.go",
+        "integrations/multichain/native-cardano/run-disposable.sh",
+        "integrations/multichain/native-cardano/verify-receipt.py",
+        "integrations/multichain/native-cardano/README.md"
       ],
-      "nativeRuntime": "Actual UPLC and UTxO emulator; official Cardano node attempted",
+      "nativeRuntime": "Official Cardano node 11.2.4 Conway; one disposable producer and independent follower on loopback only; native N2N TxSubmission2 and ChainSync/BlockFetch",
       "evidence": [
         {
           "path": "integrations/multichain/cardano-policy/verified-client-ada-evidence-20261218.json",
           "scope": "Emulator, not native node",
           "positive": "Signed CBOR, native Plutus VM execution",
           "negative": "Native script evaluation negatives, emulator spent input replay"
+        },
+        {
+          "path": "integrations/multichain/native-cardano/evidence-20261220.json",
+          "scope": "Actual isolated two-node Conway native ledger, not emulator or policy recovery",
+          "positive": "CSL created and signed ordinary UTxO transaction f223728722c750c0ed880fd03c04b984545143cb03f7dfaffeb42f1b8f095099; native mempool accepted, block a5ad0a663810daf7c035d1db01c38f09e56c9b4641790583ff8b26f93817c3e0 at slot 19; independent follower read exact 2,000,000 lovelace recipient output; 28 blocks fetched",
+          "negative": "Distinct wrong-witness transaction a08eccb443f9b311b2923d74c92b6abba5a365a3690f6f860a7e33cbf9af86a5 rejected by native ledger before valid submission; absent from follower range; node trace reports generic ledger rejection",
+          "upstreamReleaseEvidence": "https://tests.cardano.intersectmbo.org/test_results/node/tag_11_2_4.html",
+          "command": "bash integrations/multichain/native-cardano/run-disposable.sh /tmp/ov-cardano/bin /tmp/ov-cardano-wrapper-evidence.json; exit 0"
         }
       ],
-      "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
-      "blockers": [
-        "cardano-testnet and manual loopback start previously failed Network.Socket.socket: permission denied; no native full node receipt",
-        "Dec 19 exact SHA256-verified official archive re-acquired, explicit CARDANO_CLI/CARDANO_NODE resolved missing plan.json; cardano-testnet start still failed Network.Socket.socket: permission denied (Operation not permitted) at Testnet/Ping.hs:70:26. Same previously recorded native socket restriction; no new ledger evidence.",
-        "Current environment socket.socket(AF_UNIX, SOCK_STREAM) returns [Errno 1] Operation not permitted; AF_INET and AF_INET6 succeed. No unchanged node startup rerun."
-      ],
-      "nextMissingOperation": "Retry pinned Cardano runtime in environment supporting local AF_UNIX sockets; submit ordinary ADA transaction"
+      "evidenceCommit": "SELF",
+      "blockers": [],
+      "nextMissingOperation": "Phase A closed; Phase B requires native patent-derived recovery guarantees and positive/negative lifecycle execution evidence; no new Phase B work in this delivery.",
+      "priorEvidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
+      "resolvedBlockers": [
+        "AF_UNIX remains unavailable; native N2N loopback uses optional local socket omission and standard upstream protocol, not gRPC (gRPC requires local node socket).",
+        "Initial N2N attempts timed out before official 60s TxSubmissionInitDelay; documented isolated node configuration set delay to 0. Actual final runner exit 0."
+      ]
     },
     {
       "network": "TRON",
@@ -1473,7 +1504,7 @@
           "unchangedNativeEvidenceCommit": "6f3547eb3ad30fc22a42db9f500e7a82f7acfd2a"
         }
       ],
-      "evidenceCommit": "SELF",
+      "evidenceCommit": "905ebf77f35525c60450cb977c2060d548caccdd",
       "blockers": [],
       "nextMissingOperation": "None for Phase A. Preserve native and SDK boundary evidence; Phase B gated by all active targets."
     },

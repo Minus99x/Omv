@@ -1,0 +1,165 @@
+[
+  {
+    "module": "filippo.io/edwards25519",
+    "version": "v1.2.0",
+    "license": "BSD-3-Clause",
+    "noticeFiles": {
+      "LICENSE": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067"
+    }
+  },
+  {
+    "module": "github.com/bits-and-blooms/bitset",
+    "version": "v1.25.0",
+    "license": "BSD-3-Clause",
+    "noticeFiles": {
+      "LICENSE": "409ae7da5df143584d1ae1e94bd0f1d5b3b2d134d1e354cf3160cdbf263849d1"
+    }
+  },
+  {
+    "module": "github.com/blinklabs-io/gouroboros",
+    "version": "v0.216.1",
+    "license": "Apache-2.0",
+    "noticeFiles": {
+      "LICENSE": "3054693cfff21b5ec4a96925d4c79594ad6d8ae65e3c570da98c4bcd429b68bf"
+    }
+  },
+  {
+    "module": "github.com/blinklabs-io/plutigo",
+    "version": "v0.10.0",
+    "license": "Apache-2.0",
+    "noticeFiles": {
+      "LICENSE": "a9cbe089c635430b641e62a9b5b8ade4d6abcb4b4477dedd903afb9bf6e8c895"
+    }
+  },
+  {
+    "module": "github.com/btcsuite/btcd/btcec/v2",
+    "version": "v2.5.1",
+    "license": "ISC",
+    "noticeFiles": {
+      "LICENSE": "10db068dbe11e2b3d652a3d4ae3cdd7998b84b12cdefe3d8083a2b63c295c13f"
+    }
+  },
+  {
+    "module": "github.com/btcsuite/btcd/btcutil",
+    "version": "v1.2.0",
+    "license": "ISC",
+    "noticeFiles": {
+      "LICENSE": "e1c5f3cd7e6fc7534021fe569150f46b2f63f172ff658aef4b9d81e438e38f47"
+    }
+  },
+  {
+    "module": "github.com/btcsuite/btcd/chaincfg/chainhash",
+    "version": "v1.2.0",
+    "license": "ISC",
+    "noticeFiles": {
+      "LICENSE": "10db068dbe11e2b3d652a3d4ae3cdd7998b84b12cdefe3d8083a2b63c295c13f"
+    }
+  },
+  {
+    "module": "github.com/btcsuite/btcd/chainhash/v2",
+    "version": "v2.0.0",
+    "license": "ISC",
+    "noticeFiles": {
+      "LICENSE": "10db068dbe11e2b3d652a3d4ae3cdd7998b84b12cdefe3d8083a2b63c295c13f"
+    }
+  },
+  {
+    "module": "github.com/consensys/gnark-crypto",
+    "version": "v0.22.0",
+    "license": "Apache-2.0",
+    "noticeFiles": {
+      "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    }
+  },
+  {
+    "module": "github.com/decred/dcrd/crypto/blake256",
+    "version": "v1.1.0",
+    "license": "ISC",
+    "noticeFiles": {
+      "LICENSE": "480be5fb1be03ff19fd71d863f453f16262e98d4e568f5bccfcb7aa3ccf8cf0d"
+    }
+  },
+  {
+    "module": "github.com/decred/dcrd/dcrec/secp256k1/v4",
+    "version": "v4.4.1",
+    "license": "ISC",
+    "noticeFiles": {
+      "LICENSE": "480be5fb1be03ff19fd71d863f453f16262e98d4e568f5bccfcb7aa3ccf8cf0d"
+    }
+  },
+  {
+    "module": "github.com/fxamacker/cbor/v2",
+    "version": "v2.9.6",
+    "license": "MIT",
+    "noticeFiles": {
+      "LICENSE": "78cad457d5ea7318230f3d969d4cdf29cef45524a1fc8ca3a97646da1ad7a841"
+    }
+  },
+  {
+    "module": "github.com/jinzhu/copier",
+    "version": "v0.4.0",
+    "license": "MIT",
+    "noticeFiles": {
+      "License": "04a07632499685c7614e52e822b0ac0ec0767b4e9b2a3e8ae7cb52ed0d4df3c7"
+    }
+  },
+  {
+    "module": "github.com/klauspost/cpuid/v2",
+    "version": "v2.2.3",
+    "license": "MIT",
+    "noticeFiles": {
+      "LICENSE": "5d966570d7a442d4e969892860a914e542c97f262c873baee8f0aa48e1f40212"
+    }
+  },
+  {
+    "module": "github.com/minio/sha256-simd",
+    "version": "v1.0.1",
+    "license": "Apache-2.0",
+    "noticeFiles": {
+      "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    }
+  },
+  {
+    "module": "github.com/utxorpc/go-codegen",
+    "version": "v0.19.2",
+    "license": "Apache-2.0",
+    "noticeFiles": {
+      "LICENSE": "995a0c52dc120e4b886991e9fc7b636f31277071addaabc6439409c610f3a5c1"
+    }
+  },
+  {
+    "module": "github.com/x448/float16",
+    "version": "v0.8.4",
+    "license": "MIT",
+    "noticeFiles": {
+      "LICENSE": "a555f1194fdac34da70fb416968f7e2217b02352c26c1eac2fa45fcb4290ae8d"
+    }
+  },
+  {
+    "module": "golang.org/x/crypto",
+    "version": "v0.58.0",
+    "license": "BSD-3-Clause",
+    "noticeFiles": {
+      "LICENSE": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+      "PATENTS": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc"
+    }
+  },
+  {
+    "module": "golang.org/x/sys",
+    "version": "v0.49.0",
+    "license": "BSD-3-Clause",
+    "noticeFiles": {
+      "LICENSE": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+      "PATENTS": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc"
+    }
+  },
+  {
+    "module": "google.golang.org/protobuf",
+    "version": "v1.36.12",
+    "license": "BSD-3-Clause",
+    "noticeFiles": {
+      "LICENSE": "4835612df0098ca95f8e7d9e3bffcb02358d435dbb38057c844c99d7f725eb20",
+      "PATENTS": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc"
+    }
+  }
+]

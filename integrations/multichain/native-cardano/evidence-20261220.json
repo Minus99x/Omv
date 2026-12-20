@@ -1,0 +1,123 @@
+{
+  "build": {
+    "source": "addr_test1vzt94w0cenax0e2gmkn9gyxgttktxepv0kulr38p5n8h2cgz62q6w",
+    "destination": "addr_test1vz7alxl8ag9d6nuj8nkkqza0rnm647w2xehqfn7ctxv847qzswag3",
+    "genesisInput": "8a5fc379154e14c22cbd0066efea6bdd089eaab659260508825c0c1f3e1522b7#0",
+    "sourceLovelace": "15000003000000",
+    "fee": "200000",
+    "good": "f223728722c750c0ed880fd03c04b984545143cb03f7dfaffeb42f1b8f095099",
+    "bad": "a08eccb443f9b311b2923d74c92b6abba5a365a3690f6f860a7e33cbf9af86a5",
+    "expectedLovelace": "2000000",
+    "wrongWitnessDistinct": true
+  },
+  "submission": [
+    {
+      "accepted": null,
+      "bodyRequested": true,
+      "offeredTx": "a08eccb443f9b311b2923d74c92b6abba5a365a3690f6f860a7e33cbf9af86a5"
+    },
+    {
+      "accepted": null,
+      "bodyRequested": true,
+      "offeredTx": "f223728722c750c0ed880fd03c04b984545143cb03f7dfaffeb42f1b8f095099"
+    }
+  ],
+  "producerRejected": {
+    "at": "2026-12-20T15:28:35.748574738Z",
+    "ns": "Mempool.RejectedTx",
+    "data": {
+      "errdetails": "MempoolRejectedByLedger",
+      "kind": "TraceMempoolRejectedTx",
+      "mempoolSize": {
+        "bytes": 0,
+        "numTxs": 0
+      },
+      "tx": {
+        "txid": "a08eccb4"
+      }
+    },
+    "sev": "Info",
+    "thread": "88",
+    "host": "49454804f701"
+  },
+  "producerAccepted": {
+    "at": "2026-12-20T15:28:37.784824931Z",
+    "ns": "Mempool.AddedTx",
+    "data": {
+      "kind": "TraceMempoolAddedTx",
+      "mempoolSize": {
+        "bytes": 241,
+        "numTxs": 1
+      },
+      "tx": {
+        "txid": "f2237287"
+      }
+    },
+    "sev": "Info",
+    "thread": "99",
+    "host": "49454804f701"
+  },
+  "producerForged": {
+    "at": "2026-12-20T15:28:37.80173604Z",
+    "ns": "Forge.Loop.ForgedBlock",
+    "data": {
+      "block": "a5ad0a663810daf7c035d1db01c38f09e56c9b4641790583ff8b26f93817c3e0",
+      "blockNo": 11,
+      "blockPrev": "d50c809249e20ef2d24c1d481e6964d05033a2d42ff38e03b18947c4e354d178",
+      "kind": "TraceForgedBlock",
+      "slot": 19
+    },
+    "sev": "Info",
+    "thread": "44",
+    "host": "49454804f701"
+  },
+  "followerLaterAdopted": {
+    "at": "2026-12-20T15:28:38.816044194Z",
+    "ns": "ChainDB.AddBlockEvent.AddedToCurrentChain",
+    "data": {
+      "kind": "AddedToCurrentChain",
+      "newSuffixSelectView": {
+        "blockNo": 12,
+        "issueNo": 0,
+        "issuerHash": "3d308f94a9777c47ad4623d1019f6df417f65c4d84307f7bb1976007",
+        "kind": "PraosTiebreakerView",
+        "slotNo": 24,
+        "tieBreakVRF": "97477b4a05aecb9f601914254cde53e35a6e67c71429f5f9c6f32c9dcf6c7af0ae9fc379991823afb893c06b4fefcddddf497e44ca19dfb9e51c5d4af9e4efad",
+        "weightBoost": 0
+      },
+      "newtip": "a59247ab3ec09af6986c855744822ab66d334a9bd1e37de257b12ba0cd1987f3@24"
+    },
+    "sev": "Notice",
+    "thread": "21",
+    "host": "49454804f701"
+  },
+  "receipt": {
+    "block": "a5ad0a663810daf7c035d1db01c38f09e56c9b4641790583ff8b26f93817c3e0",
+    "blockNumber": 11,
+    "outputs": [
+      {
+        "address": "addr_test1vz7alxl8ag9d6nuj8nkkqza0rnm647w2xehqfn7ctxv847qzswag3",
+        "lovelace": "2000000"
+      },
+      {
+        "address": "addr_test1vzt94w0cenax0e2gmkn9gyxgttktxepv0kulr38p5n8h2cgz62q6w",
+        "lovelace": "15000000800000"
+      }
+    ],
+    "slot": 19,
+    "transaction": "f223728722c750c0ed880fd03c04b984545143cb03f7dfaffeb42f1b8f095099",
+    "valid": true
+  },
+  "scan": {
+    "badFound": false,
+    "blocks": 28,
+    "goodFound": true,
+    "tip": "0b522a2dc5be5df8601d4078fbdfe66f5697866b7e14b64b30d5dd240e3ec3c0",
+    "tipSlot": 59
+  },
+  "signedTransactionsCborHex": {
+    "bad": "84a300d90102818258208a5fc379154e14c22cbd0066efea6bdd089eaab659260508825c0c1f3e1522b700018282581d60bddf9be7ea0add4f923ced600baf1cf7aaf9ca366e04cfd859987af81a002dc6c082581d60965ab9f8ccfa67e548dda65410c85aecb3642c7db9f1c4e1a4cf75611b00000da475a8e2c0021a00030d40a100d901028182582042a090f01728a1e69d27a2f1fac6e9c4c5fd8325ba9ab8c74eb91eb3b0fd47b258400fd6cc6b4f925793cacb1277cc3a428c30fcf3da8e3652c9ee3ede3eea0fdcd78ae03574753b703de0d6a94fa287130d6f969b2b50a85140462f9d4f31f9b308f5f6",
+    "good": "84a300d90102818258208a5fc379154e14c22cbd0066efea6bdd089eaab659260508825c0c1f3e1522b700018282581d60bddf9be7ea0add4f923ced600baf1cf7aaf9ca366e04cfd859987af81a001e848082581d60965ab9f8ccfa67e548dda65410c85aecb3642c7db9f1c4e1a4cf75611b00000da475b82500021a00030d40a100d9010281825820d30edfa81f8d2bd8eab093a90a7d46e629ff3630ba6fcf8cb27bf29898aea8f15840c9933480c5e8359204939552112dd6290706af23878706c12c4b99a6ef40bc784523e90510065937a187c9818d7767105774018dc9cc9987c4424a1da5d57a02f5f6"
+  },
+  "verified": true
+}
