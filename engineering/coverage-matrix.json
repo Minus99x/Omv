@@ -2,7 +2,7 @@
   "schema": "omegavault.coverage-matrix.v1",
   "asOf": "2026-12-20",
   "controllingDirective": "a657a092e448e7ef80485025c5c304888e2647e3",
-  "cumulativeParent": "3c32c63011583097af4128e6f0de3c56e436e6dc",
+  "cumulativeParent": "89a6e60a788311511468b445837d70c1dc37afc5",
   "phase": "A",
   "gate": "No Phase B or C until every non-frozen row is Phase A COMPLETE; COMPLETE refers only to verified native infrastructure boundaries on stated disposable environment. No claim of production readiness or novel recovery completion.",
   "inventorySources": [
@@ -489,7 +489,7 @@
           "l1Batch": "0x740d48e6e532dc19320c5f7861e777479a21bf2ec00a21bfc982980a5f27cb8c"
         }
       ],
-      "evidenceCommit": "SELF",
+      "evidenceCommit": "89a6e60a788311511468b445837d70c1dc37afc5",
       "blockers": [],
       "nextMissingOperation": "Phase A complete for ordinary local path. Phase B gated by all other non-frozen targets; BUSL-1.1 production permission and independent security qualification not inferred."
     },
@@ -1375,15 +1375,18 @@
           "name": "pytoniq-core",
           "version": "0.1.46",
           "license": "MIT",
-          "integrity": "upstream exact uv.lock, SHA256 above",
-          "source": "https://github.com/yungwine/pytoniq-core"
+          "integrity": "sha256:0a284c8b68f9fed9d54e4dad871238d844339183bf985a614796360e36e1b95e",
+          "source": "https://github.com/yungwine/pytoniq-core",
+          "scope": "Exact complete MIT wheel + explicit hash-guarded local infrastructure dependency patch; callable uses already-pinned PyNaCl/libsodium, no x25519 package",
+          "patch": "integrations/multichain/native-ton/patch-pytoniq-x25519.py"
         },
         {
           "name": "PyNaCl",
           "version": "1.6.2",
           "license": "Apache-2.0; libsodium notice retained",
-          "integrity": "upstream exact uv.lock, SHA256 above",
-          "source": "https://github.com/pyca/pynacl"
+          "integrity": "sha256:c8a231e36ec2cab018c4ad4358c386e36eede0319a0c41fed24f840b1dac59f6",
+          "source": "https://github.com/pyca/pynacl",
+          "scope": "exact locked Linux x86_64 manylinux_2_34 wheel with libsodium ISC notice"
         },
         {
           "name": "tonsdk complete wheel",
@@ -1404,9 +1407,11 @@
         "integrations/multichain/native-ton/wallet.mjs",
         "integrations/multichain/native-ton/wallet.py",
         "integrations/multichain/native-ton/prepare-wallet.sh",
-        "integrations/multichain/native-ton/wallet-requirements.lock"
+        "integrations/multichain/native-ton/wallet-requirements.lock",
+        "integrations/multichain/native-ton/patch-pytoniq-x25519.py",
+        "integrations/multichain/native-ton/native-helper-check.py"
       ],
-      "nativeRuntime": "TON v2026.11 two native validators + DHT / independent liteserver; active full tonsdk 1.0.15 V4R2 wallet helper with official TON Core/Crypto unchanged for ownership verification",
+      "nativeRuntime": "TON v2026.11 two native validators + DHT / independent liteserver; active full tonsdk 1.0.15 V4R2 wallet helper with official TON Core/Crypto unchanged for ownership verification; revised exact native helper environment excludes x25519 and uses hash-guarded pytoniq-core-to-PyNaCl integration patch.",
       "evidence": [
         {
           "path": "integrations/ton/native-evidence-20261217.json",
@@ -1441,14 +1446,20 @@
           "negative": "Duplicate message, stale sequence VM exit 33 and wrong signature VM exit 35 rejected; transaction IDs and balance unchanged",
           "transactionHash": "001693972efdf95ba968ea132c952bfacdb1790b283e23e0b35b8a180446a72f",
           "senderTransactionHash": "9b36ca48eba654d9776a1433f8a83a48ed3a684fdce5dab936670377f4f28a74"
+        },
+        {
+          "path": "integrations/multichain/native-ton/native-helper-evidence-20261220.log",
+          "scope": "Changed native test helper licensing/integration only; actual ordinary native transfer",
+          "positive": "Fresh locked sync excluding x25519, 39 compatible packages, official generator exit 0; shared key agreement; actual native TON transfer 100000000 nanotons and independent liteserver receipt",
+          "negative": "Low-order zero and truncated key rejected by PyNaCl; actual duplicate, stale seqno (VM33), wrong signature (VM35) rejected unchanged receipt/balance",
+          "transactionHash": "994047b6f1983001547b3470baac5d051bd1fc0551a2bf9adca43f210a0edf9c"
         }
       ],
-      "evidenceCommit": "a2290e0cbbea47cf5200c5348c3bb34b847969a8",
+      "evidenceCommit": "SELF",
       "blockers": [
-        "Shared Phase A @ton/ton/zod dependency removed and changed ordinary native path verified. Separate historical integrations/ton Phase B sandbox retains vulnerable @ton/ton zod path (preserved per phase gate); no release claim.",
-        "Unchanged official tontester native test lock includes x25519 0.0.2 with UNKNOWN license metadata and no explicit license in upstream wheel/source archive; no source redistribution or guessed license. Native test-tool licensing gap remains."
+        "Separate historical integrations/ton Phase B sandbox retains @ton/ton 16.3.0 and vulnerable zod 3.25.76 (active Phase A shared path and test helper verified). Official npm latest and upstream main 311dc3313dd31e44781551b398b92256518b2c61 still depend on zod ^3.21.4; npm next tag E404. Preserve novel code and tests per phase gate."
       ],
-      "nextMissingOperation": "Resolve x25519 native test-tool license provenance or use legally documented equivalent native runtime tooling; reconcile legacy TON SDK dependency separately without changing novel semantics."
+      "nextMissingOperation": "Resolve separate legacy SDK dependency with an official compatible version or bounded critical integration fix without changing novel semantics; do not force an incompatible Zod override."
     },
     {
       "network": "Aptos",

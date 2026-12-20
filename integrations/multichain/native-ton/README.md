@@ -95,3 +95,40 @@ still contains @ton/ton 16.3.0; its original novel code and tests remain
 unchanged and release remains blocked on that historical package.
 This change remediates the shared active Phase A SDK path, not the
 separate Phase B sandbox or all TON release dependencies.
+
+## Native helper license-gap resolution (2026-12-20)
+
+The earlier note about x25519 0.0.2 is historical. The actual Phase A
+native test path now excludes it entirely. Its lack of a verified license
+notice is a provenance gap, not a legal declaration that it has no license.
+The upstream TON source and uv.lock remain exact, preserved and unmodified.
+The preparation command uses the supported uv --no-install-package flag to
+exclude only x25519, then makes a fail-closed version/hash-guarded local
+patch to the complete, MIT-licensed pytoniq-core 0.1.46 wheel
+(SHA256 0a284c8b68f9fed9d54e4dad871238d844339183bf985a614796360e36e1b95e).
+It replaces the single existing X25519 call with the official already
+locked PyNaCl 1.6.2 libsodium crypto_scalarmult primitive; no cryptography
+is implemented by OmegaVault. The native helper distribution's metadata
+and RECORD are updated to reflect the actual dependency removal. Files
+are replaced atomically so the original upstream cached distribution is
+not modified. Existing exact pytoniq MIT, PyNaCl Apache-2.0 and libsodium
+ISC notices are retained. No unknown-license source is redistributed.
+
+Verified from already acquired packages:
+- Fresh private environment with uv offline locked sync excluding x25519,
+  exact patch, all 39 installed packages compatible, and upstream TL
+  generator exit 0. No upstream suite rerun.
+- Changed helper boundary: disposable shared agreement passed, low-order
+  zero and truncated public key rejected by the upstream primitive.
+- Native TON v2026.11 validators confirmed the actual ordinary transfer
+  using pinned tonsdk 1.0.15 and the revised native helper environment.
+  The independent liteserver observed 100000000 nanotons and exact
+  transaction; duplicate, stale seqno and incorrect signature rejected.
+
+Actual output is native-helper-evidence-20261220.log. The separate historical
+integrations/ton Phase B sandbox still depends on @ton/ton 16.3.0 and
+vulnerable zod 3.25.76. The official npm latest release and upstream main
+at commit 311dc3313dd31e44781551b398b92256518b2c61 still require zod ^3.21.4;
+no next npm version exists. No forced incompatible override or modification
+of historical novel policy/tests. This remains the distinct release/
+dependency blocker in the coverage matrix; no Phase B work is authorized.
