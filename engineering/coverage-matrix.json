@@ -1,8 +1,8 @@
 {
   "schema": "omegavault.coverage-matrix.v1",
-  "asOf": "2026-12-19",
+  "asOf": "2026-12-20",
   "controllingDirective": "a657a092e448e7ef80485025c5c304888e2647e3",
-  "cumulativeParent": "b40c0822bbef679dfd6f16ec5017498e33bb0c3b",
+  "cumulativeParent": "514411c5db2a32774f6299d14ac612faaf615125",
   "phase": "A",
   "gate": "No Phase B or C until every non-frozen row is Phase A COMPLETE; COMPLETE refers only to verified native infrastructure boundaries on stated disposable environment. No claim of production readiness or novel recovery completion.",
   "inventorySources": [
@@ -17,7 +17,7 @@
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -63,7 +63,7 @@
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -138,8 +138,8 @@
       "network": "Polygon",
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
-      "phaseA": "INCOMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseA": "COMPLETE",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -234,9 +234,10 @@
         "integrations/multichain/native-evm/acquire-polygon-genesis.sh",
         "integrations/multichain/native-evm/polygon-solc-select.lock",
         "integrations/multichain/native-evm/prepare-polygon-genesis.sh",
-        "integrations/multichain/native-evm/polygon-bor-transfer.mjs"
+        "integrations/multichain/native-evm/polygon-bor-transfer.mjs",
+        "integrations/multichain/native-evm/run-polygon-paired.sh"
       ],
-      "nativeRuntime": "Official Bor 2.13.0 native local ledger with upstream generated validator/state receiver genesis, real validator block sealing; separate Heimdall-v2 0.14.4 actual standalone block already verified; not paired",
+      "nativeRuntime": "Official Bor 2.13.0 + Heimdall-v2 0.14.4 actual paired isolated native validator, official genesis contracts and verified Heimdall milestone for ordinary native POL receipt",
       "evidence": [
         {
           "path": "integrations/multichain/runtime-acquisition/README.md",
@@ -255,20 +256,28 @@
           "scope": "Native Bor with official standalone --bor.withoutheimdall testing mode, no fake author, not paired",
           "positive": "100000000000000000 wei delivered in native Bor receipt 0x08f67023d03e241cca7c5aa3b7631fd81af073dc7cd724f513f2d531407dba29; genuine chain-specific validator/state receiver contracts and owner proof",
           "negative": "Wrong chain, unfunded signer and nonce replay rejected; Heimdall not paired"
+        },
+        {
+          "path": "integrations/multichain/native-evm/polygon-paired-evidence-20261220.log",
+          "scope": "Actual paired native Bor/Heimdall ordinary POL transfer; canonical native Heimdall milestone at receipt block 5; no external bridge or L1 checkpoint",
+          "positive": "100000000000000000 wei delivered; receipt 0xc51a198009e4fc710cf0781ab413f6145b12077827711f1a8f4e210439c3973d; milestone end hash 0x4859b9a2b70babaf9979db66d8ff2d7b50698425eb0e36cb8d584d7d35bf0750 equals canonical Bor receipt block; native span, validator and ownership proof",
+          "negative": "Wrong chain, unfunded signer, replay rejected; no peers; bridge disabled"
         }
       ],
       "evidenceCommit": "SELF",
-      "blockers": [
-        "Bor standalone actual transfer and separate Heimdall native consensus proven; native paired validator/spans/state sync/checkpoint behavior still unverified. Legacy generator locked dependencies have deprecation warnings; no new audit run. Nested test-only submodules not acquired; root generator package declares MIT but lacks separate license file."
-      ],
-      "nextMissingOperation": "Pair actual local Heimdall and Bor with same validator/genesis and verify native submission, receipt and consensus checkpoint/state sync"
+      "blockers": [],
+      "nextMissingOperation": "None for ordinary native Phase A infrastructure; external L1 checkpoint, bridge state-sync event delivery and settlement not verified or claimed. Phase B gated.",
+      "limitations": [
+        "Legacy upstream genesis generator dependencies emit deprecation warnings; root MIT declaration has no standalone LICENSE; generator not redistributed; nested test-only submodules not acquired. No production qualification.",
+        "No bridge, external state-sync event delivery, or L1 checkpoint settlement proof; ordinary native confirmation verified through Heimdall milestone."
+      ]
     },
     {
       "network": "BNB Smart Chain",
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -354,7 +363,7 @@
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "INCOMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -424,7 +433,7 @@
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "INCOMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -536,7 +545,7 @@
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "INCOMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -618,7 +627,7 @@
       "family": "evm",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -667,7 +676,7 @@
       "family": "bitcoin-utxo",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -735,7 +744,7 @@
       "family": "bitcoin-utxo",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -770,7 +779,7 @@
       "family": "bitcoin-utxo",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -805,7 +814,7 @@
       "family": "bitcoin-utxo",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -840,7 +849,7 @@
       "family": "xrpl",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -894,7 +903,7 @@
       "family": "solana",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -963,7 +972,7 @@
       "family": "stellar",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1054,7 +1063,7 @@
       "family": "cardano",
       "targetSource": "engineering/network-families.json (target inventory)",
       "phaseA": "INCOMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1120,7 +1129,7 @@
       "family": "tron",
       "targetSource": "December 19 execution specification mandatory inventory",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1182,7 +1191,7 @@
       "family": "ton",
       "targetSource": "December 19 execution specification mandatory inventory",
       "phaseA": "INCOMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1287,7 +1296,7 @@
       "family": "aptos",
       "targetSource": "December 19 execution specification mandatory inventory (Aptos source a88a77331cd7405eab9f83da6bacc851a0e2314c)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1335,7 +1344,7 @@
       "family": "cosmos-sdk",
       "targetSource": "December 19 execution specification mandatory inventory (Cosmos source b5b4400d42339b3914ec76d5a2d536a298a56133)",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {
@@ -1425,7 +1434,7 @@
       "family": "polkadot",
       "targetSource": "December 19 execution specification mandatory inventory",
       "phaseA": "COMPLETE",
-      "phaseB": "GATED \u2014 prior evidence preserved, no new Phase B work",
+      "phaseB": "GATED — prior evidence preserved, no new Phase B work",
       "phaseC": "GATED",
       "packages": [
         {

@@ -44,3 +44,26 @@ sync or checkpoint/settlement behavior. Actual paired native Bor +
 Heimdall with matching validator set remains INCOMPLETE. The generated
 genesis and ledger are disposable; their hashes identify the executed
 instance, not a deterministic fixture.
+
+## Paired native confirmation (2026-12-20)
+
+After the earlier standalone evidence, run the actual paired validator
+and SDK integration in a loopback-only environment (no external routes):
+
+    bash integrations/multichain/native-evm/run-polygon-paired.sh /new/private/acquisition /verified/bor /verified/heimdalld /new/private/paired-ledger
+
+The native Heimdall testnet generator enrolls the disposable validator;
+the matching upstream Bor genesis generator uses its signer, and both
+Heimdall chain-manager and initial span refer to Bor chain 19884. Bor
+runs with actual Heimdall REST/gRPC, not the standalone testing flag.
+The integration verifies native span authorization, signed raw transfer,
+recipient balance, and canonical Bor receipt against the native
+Heimdall milestone at block 5. The actual retained output is
+polygon-paired-evidence-20261220.log. Wrong-chain, unfunded signer and
+replayed raw transaction all failed; no live funds or peers were used.
+
+Phase A ordinary local native POL infrastructure is verified; the
+bridge was disabled and no Ethereum L1 checkpoint submission, external
+state-sync event delivery or cross-chain settlement is claimed. Those
+are outside this ordinary native transfer proof. This is not a
+recovery-policy test or production security qualification.

@@ -1,12 +1,13 @@
 // Native Bor with upstream generated genesis and actual genesis validator.
-// Standalone Bor test mode deliberately excludes Heimdall, not a Polygon settlement proof.
+// Paired mode requires actual Heimdall span and milestone confirmation; standalone is weaker.
 import assert from 'node:assert/strict';
 import {readFileSync,mkdirSync,writeFileSync,openSync,closeSync} from 'node:fs';
 import {randomBytes} from 'node:crypto';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {Wallet,Transaction,verifyMessage,parseEther} from 'ethers';
-const [binary,genesisPath,disposableValidatorKey,work]=process.argv.slice(2);
+const [binary,genesisPath,disposableValidatorKey,work,mode]=process.argv.slice(2);
+assert.ok(!mode||mode==='paired');
 assert.ok(binary&&genesisPath&&disposableValidatorKey&&work);
 assert.deepEqual(readFileSync('/proc/net/dev','utf8').trim().split('\n').slice(2).map(l=>l.split(':')[0].trim()),['lo']);
 assert.ok(readFileSync('/proc/net/route','utf8').trim().split('\n').slice(1).every(l=>l.split(/\s+/)[0]==='lo'));
@@ -21,7 +22,17 @@ const password=randomBytes(32).toString('hex');
 writeFileSync(work+'/password',password+'\n',{mode:0o600});
 writeFileSync(work+'/keystore/validator',await validator.encrypt(password),{mode:0o600});
 const log=openSync(work+'/node.log','wx',0o600),port=28550,url='http://127.0.0.1:'+port;
-const args=['server','--chain',genesisPath,'--datadir',work,'--keystore',work+'/keystore','--mine','--miner.etherbase',validator.address,'--unlock',validator.address,'--password',work+'/password','--allow-insecure-unlock','--bor.withoutheimdall','--maxpeers','0','--nodiscover','--nat','none','--bind','127.0.0.1','--port','0','--ipcdisable','--http','--http.addr','127.0.0.1','--http.port',String(port),'--http.api','eth,net,web3,bor','--authrpc.addr','127.0.0.1','--authrpc.port',String(port+100),'--cache','128','--syncmode','full'];
+const args=['server','--chain',genesisPath,'--datadir',work,'--keystore',work+'/keystore','--mine','--miner.etherbase',validator.address,'--unlock',validator.address,'--password',work+'/password','--allow-insecure-unlock','--maxpeers','0','--nodiscover','--nat','none','--bind','127.0.0.1','--port','0','--ipcdisable','--http','--http.addr','127.0.0.1','--http.port',String(port),'--http.api','eth,net,web3,bor','--authrpc.addr','127.0.0.1','--authrpc.port',String(port+100),'--cache','128','--syncmode','full'];
+let heimdallSpan=null;
+if(mode==='paired'){
+ args.push('--bor.heimdall','http://127.0.0.1:1317','--bor.heimdallgRPC','127.0.0.1:9090');
+ const response=await fetch('http://127.0.0.1:1317/bor/spans/0',{signal:AbortSignal.timeout(5000)});
+ assert.ok(response.ok);
+ heimdallSpan=(await response.json()).span;
+ assert.ok(heimdallSpan);
+ assert.equal(String(heimdallSpan.bor_chain_id),String(chainId));
+ assert.ok(heimdallSpan.validator_set.validators.some(v=>v.signer.toLowerCase().replace(/^0x/,'')===validator.address.toLowerCase().slice(2)));
+}else args.push('--bor.withoutheimdall');
 const proc=spawn(binary,args,{env:{PATH:process.env.PATH,HOME:work},stdio:['ignore',log,log]});
 let error;proc.on('error',e=>{error=e});const exited=once(proc,'exit');exited.catch(()=>{});
 let id=0;
@@ -52,5 +63,20 @@ try {
  const hash=await rpc('eth_sendRawTransaction',[raw]);assert.equal(hash,tx.hash);
  const confirmed=await receipt(hash);assert.equal(confirmed.status,'0x1');assert.equal(await balance(recipient.address)-before,spec.value);
  const replay=await deny(raw,/nonce too low|already known|already imported/i,'replay');assert.equal(await balance(recipient.address)-before,spec.value);
- console.log('OMEGAVAULT_BOR '+JSON.stringify({chainId:String(chainId),genesisHash,transactionHash:hash,blockHash:confirmed.blockHash,blockNumber:confirmed.blockNumber,recipientWei:String(spec.value),nativeValidatorAndStateReceiver:true,genesisValidatorAuthorization:true,ownerProof:true,wrongChainRejected:wrongChain,wrongSignerRejected:wrongSigner,replayRejected:replay,peerCount:0,pairedHeimdall:false}));
+ let milestone=null;
+ if(mode==='paired'){
+  const m=await poll(async()=>{
+   const response=await fetch('http://127.0.0.1:1317/milestones/latest',{signal:AbortSignal.timeout(5000)});
+   if(!response.ok)return null;
+   const body=await response.json();return body.milestone??body;
+  },m=>m&&m.end_block!==undefined&&BigInt(m.end_block)>=BigInt(confirmed.blockNumber),60000);
+  const nativeEnd=await rpc('eth_getBlockByNumber',['0x'+BigInt(m.end_block).toString(16),false]);
+  const canonical=await rpc('eth_getBlockByNumber',[confirmed.blockNumber,false]);
+  assert.equal(canonical.hash,confirmed.blockHash);
+  // Heimdall's protobuf JSON can represent a hash as hex or base64 bytes.
+  const digest=/^(0x)?[0-9a-fA-F]{64}$/.test(m.hash)?'0x'+m.hash.replace(/^0x/,'').toLowerCase():'0x'+Buffer.from(m.hash,'base64').toString('hex');
+  assert.equal(digest,nativeEnd.hash.toLowerCase());
+  milestone={startBlock:String(m.start_block),endBlock:String(m.end_block),endHash:digest,receiptBlockCanonical:true};
+ }
+ console.log('OMEGAVAULT_BOR '+JSON.stringify({chainId:String(chainId),genesisHash,transactionHash:hash,blockHash:confirmed.blockHash,blockNumber:confirmed.blockNumber,recipientWei:String(spec.value),nativeValidatorAndStateReceiver:true,genesisValidatorAuthorization:true,ownerProof:true,wrongChainRejected:wrongChain,wrongSignerRejected:wrongSigner,replayRejected:replay,peerCount:0,pairedHeimdall:mode==='paired',heimdallSpanId:heimdallSpan?.id??null,milestone,l1CheckpointVerified:false}));
 } finally {proc.kill('SIGTERM');await Promise.race([exited.catch(()=>{}),pause(10000)]);if(proc.exitCode===null&&proc.signalCode===null)proc.kill('SIGKILL');closeSync(log);}
