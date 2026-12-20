@@ -1,0 +1,11 @@
+/tmp/omega-phase-a/op-reth-oci-layout/blobs/sha256/2326e596460727013baf4739b600a915047a90381849a31072602b124e9887fc: OK
+ld-linux-x86-64.so.2: OK
+libc.so.6: OK
+libm.so.6: OK
+libgcc_s.so.1: OK
+libstdc++.so.6.0.36: OK
+op-reth Version: 2.12.0
+Commit SHA: 1f6ece6047a088756618670394508505591cfcc6
+Build Timestamp: 1796678324
+Build Features: unknown
+Build Profile: maxperf

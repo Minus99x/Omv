@@ -2,7 +2,7 @@
   "schema": "omegavault.coverage-matrix.v1",
   "asOf": "2026-12-19",
   "controllingDirective": "a657a092e448e7ef80485025c5c304888e2647e3",
-  "cumulativeParent": "96e9f2700a5338e70c99e64a74f4bbc99e49c42b",
+  "cumulativeParent": "9c29e542390bc90d3a9d8f52ede5d121cebf93a7",
   "phase": "A",
   "gate": "No Phase B or C until every non-frozen row is Phase A COMPLETE; COMPLETE refers only to verified native infrastructure boundaries on stated disposable environment. No claim of production readiness or novel recovery completion.",
   "inventorySources": [
@@ -333,23 +333,32 @@
         "integrations/multichain/enrollment.mjs",
         "integrations/multichain/safe.mjs",
         "integrations/multichain/runtime-acquisition/rollups/acquire.sh",
-        "integrations/multichain/runtime-acquisition/rollups/verify-image.py"
+        "integrations/multichain/runtime-acquisition/rollups/verify-image.py",
+        "integrations/multichain/native-evm/arbitrum-dev-transfer.mjs",
+        "integrations/multichain/native-evm/ARBITRUM-DEV.md"
       ],
-      "nativeRuntime": "Official full Nitro OCI image acquired, digest-verified; native version v3.13.0+b72783f verified",
+      "nativeRuntime": "Native Nitro v3.13.0 built-in arb-dev-test sequencer, chain ID 412346, ArbSys precompile reports ArbOS version 114; parent-chain disabled for isolated development only",
       "evidence": [
         {
           "path": "integrations/multichain/runtime-acquisition/rollups/acquisition-evidence-20261219.log",
           "scope": "All OCI layers and manifest/config descriptor validation; native version probes only",
           "positive": "Official full Nitro OCI image acquired, digest-verified; native version v3.13.0+b72783f verified",
           "negative": "Native local ArbOS initialization and paired L1+L2 execution not verified; BUSL-1.1 local nonproduction only"
+        },
+        {
+          "path": "integrations/multichain/native-evm/arbitrum-dev-evidence-20261219.log",
+          "scope": "Actual native ArbOS dev execution without L1 settlement",
+          "positive": "100000000000000000 wei transfer confirmed, signed owner challenge, native ArbSys chain ID",
+          "negative": "Wrong chain ID, unfunded signer and nonce replay rejected",
+          "transactionHash": "0x9900a9e66e9a9f5d4968e7b3bf66ca51afa97a3b334b200f3f212d6640265967",
+          "blockHash": "0xc343c40c2df5255d8d5c71941b2625281100660acf4d4d9d291108f578dd8117"
         }
       ],
-      "evidenceCommit": "96e9f2700a5338e70c99e64a74f4bbc99e49c42b",
+      "evidenceCommit": "SELF",
       "blockers": [
-        "Native local ArbOS initialization and paired L1+L2 execution not verified; BUSL-1.1 local nonproduction only",
-        "No native transaction confirmation or authorization rejection on this network; EVM family is not proof."
+        "Paired native L1/L2 rollup and L1-settled confirmation not verified; BUSL-1.1 nonproduction acquisition only."
       ],
-      "nextMissingOperation": "Initialize isolated official native Nitro local chain, submit ordinary transfer, then verify paired L1/L2 path"
+      "nextMissingOperation": "Acquire official local Nitro L1 deployment tooling, exercise L1 batch/confirmation while retaining verified native dev receipt"
     },
     {
       "network": "Optimism",
@@ -397,29 +406,49 @@
           "source": "https://github.com/ethereum-optimism/optimism/releases/tag/op-reth%2Fv2.12.0",
           "repository": "us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth",
           "pin": "integrations/multichain/runtime-acquisition/rollups/pins.json"
+        },
+        {
+          "name": "official OCI Wolfi glibc and loader",
+          "version": "2.44-r32",
+          "integrity": "sha256:2326e596460727013baf4739b600a915047a90381849a31072602b124e9887fc",
+          "license": "LGPL-2.1-or-later",
+          "source": "integrations/multichain/runtime-acquisition/rollups/README.md"
+        },
+        {
+          "name": "official OCI Wolfi libgcc and libstdc++",
+          "version": "16.2.0-r5",
+          "integrity": "sha256:2326e596460727013baf4739b600a915047a90381849a31072602b124e9887fc",
+          "license": "GPL-3.0-or-later WITH GCC-exception-3.1",
+          "source": "integrations/multichain/runtime-acquisition/rollups/README.md"
         }
       ],
       "integrationPaths": [
         "integrations/multichain/enrollment.mjs",
         "integrations/multichain/safe.mjs",
         "integrations/multichain/runtime-acquisition/rollups/acquire.sh",
-        "integrations/multichain/runtime-acquisition/rollups/verify-image.py"
+        "integrations/multichain/runtime-acquisition/rollups/verify-image.py",
+        "integrations/multichain/runtime-acquisition/rollups/prepare-op-reth-runtime.sh"
       ],
-      "nativeRuntime": "Official full op-node and op-reth OCI images acquired and digest-verified; op-node version verified",
+      "nativeRuntime": "Official OP node and OP Reth complete image acquired; OP Reth native version executes using exact image loader/library isolation",
       "evidence": [
         {
           "path": "integrations/multichain/runtime-acquisition/rollups/acquisition-evidence-20261219.log",
           "scope": "All OCI layers and manifest/config descriptor validation; native version probes only",
           "positive": "Official full op-node and op-reth OCI images acquired and digest-verified; op-node version verified",
           "negative": "op-reth --version exits 1: GLIBC_2.44 not found; no paired L1/L2 execution"
+        },
+        {
+          "path": "integrations/multichain/runtime-acquisition/rollups/op-reth-runtime-evidence-20261219.log",
+          "scope": "Exact image matching userspace loader and libraries",
+          "positive": "All five extracted regular files checksum-verified; OP Reth 2.12.0 version executed successfully",
+          "negative": "Prior host GLIBC blocker resolved; no ledger result yet"
         }
       ],
-      "evidenceCommit": "96e9f2700a5338e70c99e64a74f4bbc99e49c42b",
+      "evidenceCommit": "SELF",
       "blockers": [
-        "op-reth --version exits 1: GLIBC_2.44 not found; no paired L1/L2 execution",
-        "No native transaction confirmation or authorization rejection on this network; EVM family is not proof."
+        "Paired native L1/L2 rollup not initialized; no native transaction or settlement confirmation."
       ],
-      "nextMissingOperation": "Use matching official image runtime libraries or compatible official runtime, initialize local paired L1/L2 and verify native transfer"
+      "nextMissingOperation": "Initialize official OP Stack local genesis and paired L1/L2 execution, submit ordinary transfer"
     },
     {
       "network": "Base",
@@ -1144,9 +1173,10 @@
           "senderTransactionHash": "e470aa26ef46b304e8c5dd52cccb5b98d39b025878ae32e509a5158362068c94"
         }
       ],
-      "evidenceCommit": "SELF",
+      "evidenceCommit": "9c29e542390bc90d3a9d8f52ede5d121cebf93a7",
       "blockers": [
-        "Native infrastructure verified; pre-existing incompatible vulnerable zod dependency range in TON SDK remains unresolved release dependency blocker."
+        "Native infrastructure verified; pre-existing incompatible vulnerable zod dependency range in TON SDK remains unresolved release dependency blocker.",
+        "Fresh npm view @ton/ton@latest version dependencies.zod confirms 16.3.0 and ^3.21.4; latest 3.x zod is 3.25.76. No compatible fixed official release identified; no unsafe override."
       ],
       "nextMissingOperation": "Resolve exact TON SDK zod dependency compatibility without rewriting upstream or weakening verification; native ledger evidence retained."
     },
