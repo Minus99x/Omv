@@ -1,0 +1,121 @@
+{
+  "schema": "omegavault.utxo-fork-reduced-regtest.v1",
+  "chain": "litecoin",
+  "genesis": "530827f38f93b43ed12af0b3ad25a288dc02ed74d6d7857862df51fc56c416f9",
+  "archiveSha256": "857fc41091f2bae65c3bf0fd4d388fca915fc93a03f16dd2578ac3cc92898390",
+  "coreVersion": 210400,
+  "subversion": "/LitecoinCore:0.21.4/",
+  "delayBlocks": 6,
+  "lockMechanism": "BIP68/112 CSV",
+  "csvActive": true,
+  "cltvActive": null,
+  "regtestMockTime": 1590000000,
+  "activationHeight": 432,
+  "receipts": {
+    "ownerEnrollment": {
+      "txid": "6a437d50fc304ed039666f3cba1769249d77437b5e57aee0088f5d29b1598458",
+      "vout": 0,
+      "blockHash": "f49fafaf8bfc19eea1fc0b02d62a278ff58344848d4a3bf16229323ba2130bc8",
+      "height": 434,
+      "spent": {
+        "txid": "8a5e04d4bd9dd8877359b4130d742147729d0351107f0386143a535dc92dbdf6",
+        "vout": 0
+      },
+      "recipientScript": "a9145dce41443113f26947f749231fbe5814e11bccf887",
+      "receivedBaseUnits": "999900000"
+    },
+    "guardianQuorumRecovery": {
+      "txid": "6bd89dbec2c75a61f52e410d075d711e944016f9e3463fe15c0959ec7f9a3299",
+      "vout": 0,
+      "blockHash": "8738e579bbb411982656b8de382ed698b23d1fa5ee6ca86044d91047b88d1a7a",
+      "height": 440,
+      "spent": {
+        "txid": "6a437d50fc304ed039666f3cba1769249d77437b5e57aee0088f5d29b1598458",
+        "vout": 0
+      },
+      "recipientScript": "76a91469d99091674262d93962f6391f4b455777d78b8c88ac",
+      "receivedBaseUnits": "999800000"
+    },
+    "renewalEnrollment": {
+      "txid": "911880d498bd7aecd78a02329aa89cb4e2a6fb1132f7cf4294c0e3b639c5b22e",
+      "vout": 0,
+      "blockHash": "53ba7ccfdc07e462015de6244dfd31a20efe7ba94177e68eca76eb4a55bba212",
+      "height": 442,
+      "spent": {
+        "txid": "9ae2126751998a52a2716314002ea8f307f8a6b4ce48ca77edaa54ea0b830305",
+        "vout": 1
+      },
+      "recipientScript": "a9145dce41443113f26947f749231fbe5814e11bccf887",
+      "receivedBaseUnits": "999900000"
+    },
+    "ownerHeartbeatRenewal": {
+      "txid": "e9a638cb9494003d8b4cb413014123fd0349950b0c7dc42afc6fed681cb692bc",
+      "vout": 0,
+      "blockHash": "a6eaa967de60f3b89e1fd13498fcc6af3dd97858de4ae178e11e0491228ae63c",
+      "height": 448,
+      "spent": {
+        "txid": "911880d498bd7aecd78a02329aa89cb4e2a6fb1132f7cf4294c0e3b639c5b22e",
+        "vout": 0
+      },
+      "recipientScript": "a9145dce41443113f26947f749231fbe5814e11bccf887",
+      "receivedBaseUnits": "999800000"
+    },
+    "nativeArbitraryRecipientCounterexample": {
+      "txid": "0efd6677b99eb1bde85a1ce3a4b775f7b776e173557ea2e54615f97001179081",
+      "vout": 0,
+      "blockHash": "79e02f975d8e0dc1da9d73d032327797f69879f811b9dc8e13137342fdaf66d8",
+      "height": 454,
+      "spent": {
+        "txid": "e9a638cb9494003d8b4cb413014123fd0349950b0c7dc42afc6fed681cb692bc",
+        "vout": 0
+      },
+      "recipientScript": "76a914f6e4c4bcd53cdb22e0385d764874b0b5404ba56c88ac",
+      "receivedBaseUnits": "999700000"
+    },
+    "cancelEnrollment": {
+      "txid": "d03192d38030992c1153c5fb657181e74840d7c8ea58a10c73353905ecbe6abe",
+      "vout": 0,
+      "blockHash": "8a9fbd0e2b34f74372030720d126eefd7be7d53294dc9d90c253642e542b4714",
+      "height": 456,
+      "spent": {
+        "txid": "af725d1b089083adf3521971721a6e877b48c183441c94e404c4a062f48f5522",
+        "vout": 1
+      },
+      "recipientScript": "a9145dce41443113f26947f749231fbe5814e11bccf887",
+      "receivedBaseUnits": "999900000"
+    },
+    "ownerCancel": {
+      "txid": "f3f485d37abb683e233fdbc0aedd5fecd61ea594e6c0c0c3762623b9a0321468",
+      "vout": 0,
+      "blockHash": "44313c4c2bb6ea3e4f42a7ef7b90eaf15439df7ba5690fc0c6a40474c081c324",
+      "height": 462,
+      "spent": {
+        "txid": "d03192d38030992c1153c5fb657181e74840d7c8ea58a10c73353905ecbe6abe",
+        "vout": 0
+      },
+      "recipientScript": "76a914de75cb2c5100a3e6ebd46cc11f23d68945658b8288ac",
+      "receivedBaseUnits": "999800000"
+    }
+  },
+  "denials": {
+    "unauthorizedEnrollment": "error code: -26\nerror message:\nmandatory-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)",
+    "immatureQuorum": "error code: -26\nerror message:\nnon-BIP68-final",
+    "singleGuardian": "error code: -26\nerror message:\nmandatory-script-verify-flag-failed (Operation not valid with the current stack size)",
+    "duplicateGuardian": "error code: -26\nerror message:\nmandatory-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)",
+    "outsider": "error code: -26\nerror message:\nmandatory-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)",
+    "disabledSequence": "error code: -26\nerror message:\nnon-mandatory-script-verify-flag (Locktime requirement not satisfied)",
+    "confirmedReplay": "error code: -27\nerror message:\nTransaction already in block chain",
+    "staleApproval": "error code: -25\nerror message:\nbad-txns-inputs-missingorspent",
+    "heartbeatResetsAge": "error code: -26\nerror message:\nnon-BIP68-final",
+    "canceledApproval": "error code: -25\nerror message:\nbad-txns-inputs-missingorspent"
+  },
+  "canonicalRecovery": false,
+  "unsupported": [
+    "Native immutable rescue recipient",
+    "Ordinary wallet activity does not reset enrolled outpoint age"
+  ],
+  "peerCount": 0,
+  "fixedDestinationEnforced": false,
+  "intendedRecipientScript": "76a91469d99091674262d93962f6391f4b455777d78b8c88ac",
+  "alternativeRecipientScript": "76a914f6e4c4bcd53cdb22e0385d764874b0b5404ba56c88ac"
+}

@@ -1,0 +1,122 @@
+{
+  "schema": "omegavault.utxo-fork-reduced-regtest.v1",
+  "chain": "dogecoin",
+  "genesis": "3d2160a3b5dc4a9d62e7e66a295f70313ac808440ef7400d6c0772171ce973a5",
+  "archiveSha256": "4f227117b411a7c98622c970986e27bcfc3f547a72bef65e7d9e82989175d4f8",
+  "coreVersion": 1140900,
+  "subversion": "/Shibetoshi:1.14.9/",
+  "delayBlocks": 6,
+  "lockMechanism": "BIP65 CLTV",
+  "csvActive": false,
+  "cltvActive": true,
+  "regtestMockTime": null,
+  "activationHeight": 1351,
+  "receipts": {
+    "ownerEnrollment": {
+      "txid": "8124b05263eef19541baf19e717e65345d18818075a0caf4e90db16fe6e05571",
+      "vout": 0,
+      "blockHash": "ef5a9366e5f8a100dc7484da9c17153ad36684c885bd55eb3f962724dcad61a3",
+      "height": 1353,
+      "spent": {
+        "txid": "570161238d85256b9686bbf8a53ce098f96a7e880435b27065847b0db5e72a44",
+        "vout": 0
+      },
+      "recipientScript": "a9149e3a7a956f187855261539781e1d00a3c3149d9087",
+      "receivedBaseUnits": "990000000"
+    },
+    "guardianQuorumRecovery": {
+      "txid": "6acf895b5206527af95e2ccba70dc30b7bff6bcbac12c65cb9994a7e7878f94f",
+      "vout": 0,
+      "blockHash": "3ae638f15030696308a70a9ab0d2a204b2eea1e2781a1483fe21d4a877dc0bb9",
+      "height": 1359,
+      "spent": {
+        "txid": "8124b05263eef19541baf19e717e65345d18818075a0caf4e90db16fe6e05571",
+        "vout": 0
+      },
+      "recipientScript": "76a9141e8563d6be43b1453aa45c2f0354c3bcb7819ab788ac",
+      "receivedBaseUnits": "980000000"
+    },
+    "renewalEnrollment": {
+      "txid": "3b3578605312090fab06a0d3cbc077c153e50902d011b6ef1c6b1606732cf348",
+      "vout": 0,
+      "blockHash": "34d61c427188181a85f1603399f0cd6882f8113f4be372b678371d775b641a16",
+      "height": 1361,
+      "spent": {
+        "txid": "1cfd273230ccd6d31db0e8fb9429132f3f4bad71eaef5ff46105204c1d7d7cd3",
+        "vout": 1
+      },
+      "recipientScript": "a91491f3f63b922c69f855e0fcd2d77b1a8f2c356b9287",
+      "receivedBaseUnits": "990000000"
+    },
+    "ownerHeartbeatRenewal": {
+      "txid": "2eaff821a2020a34013937cb4c38f4c0b77d2ca93223e9066bc9fdb11f181421",
+      "vout": 0,
+      "blockHash": "850fcc0f0fc8534265d4ad7c057ec2119c6e182f99961fc3af988a0b1701c0ea",
+      "height": 1367,
+      "spent": {
+        "txid": "3b3578605312090fab06a0d3cbc077c153e50902d011b6ef1c6b1606732cf348",
+        "vout": 0
+      },
+      "recipientScript": "a9145d7a3b99796500b04ff19a2a16e90f45af3645c087",
+      "receivedBaseUnits": "980000000"
+    },
+    "nativeArbitraryRecipientCounterexample": {
+      "txid": "08f4a8c6389b35d3dbe427922040e0dab9d1fb72b12b50a31ce1f937400714c1",
+      "vout": 0,
+      "blockHash": "eaa13e041f2e57a3be2771cbb71c3659ac93bcc620e4421a59a381077a6c8786",
+      "height": 1373,
+      "spent": {
+        "txid": "2eaff821a2020a34013937cb4c38f4c0b77d2ca93223e9066bc9fdb11f181421",
+        "vout": 0
+      },
+      "recipientScript": "76a9144f798fcc87646ec6e6434e052d0fdcac85b97c7788ac",
+      "receivedBaseUnits": "970000000"
+    },
+    "cancelEnrollment": {
+      "txid": "b7985c8da7f378b60962840658698bce40d2a006a562e471a95eba8b5a2f6aac",
+      "vout": 0,
+      "blockHash": "cb27fb306a40ac87f3992c07b69b935d84ce3d34a5c54478c8628f4c0ea98751",
+      "height": 1375,
+      "spent": {
+        "txid": "48641fe6647914877dc40fb4d470afec4a85c89ffe7b856312731e6402707de6",
+        "vout": 0
+      },
+      "recipientScript": "a914b192f5f732cf88615b12147b928364f283ad11be87",
+      "receivedBaseUnits": "990000000"
+    },
+    "ownerCancel": {
+      "txid": "500012e85604c631bdcb1f4e923a5263c8fe9886884c81ed5415443ac07c0eaf",
+      "vout": 0,
+      "blockHash": "f8c1cf15db2b448404d2d7fbbbe0aba407689949db2f00bc6932ed2bde947ef6",
+      "height": 1381,
+      "spent": {
+        "txid": "b7985c8da7f378b60962840658698bce40d2a006a562e471a95eba8b5a2f6aac",
+        "vout": 0
+      },
+      "recipientScript": "76a9142c764c3b744909d7a7c08923579e548ada2e26b888ac",
+      "receivedBaseUnits": "980000000"
+    }
+  },
+  "denials": {
+    "unauthorizedEnrollment": "error code: -26\nerror message:\n16: mandatory-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)",
+    "immatureQuorum": "error code: -26\nerror message:\n64: non-final",
+    "singleGuardian": "error code: -26\nerror message:\n16: mandatory-script-verify-flag-failed (Operation not valid with the current stack size)",
+    "duplicateGuardian": "error code: -26\nerror message:\n16: mandatory-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)",
+    "outsider": "error code: -26\nerror message:\n16: mandatory-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)",
+    "disabledSequence": "error code: -26\nerror message:\n64: non-mandatory-script-verify-flag (Locktime requirement not satisfied)",
+    "confirmedReplay": "error code: -27\nerror message:\ntransaction already in block chain",
+    "staleApproval": "error code: -25\nerror message:\nMissing inputs",
+    "heartbeatResetsAge": "error code: -26\nerror message:\n64: non-final",
+    "canceledApproval": "error code: -25\nerror message:\nMissing inputs"
+  },
+  "canonicalRecovery": false,
+  "unsupported": [
+    "Native immutable rescue recipient",
+    "Ordinary wallet activity does not reset enrolled outpoint age",
+    "Relative timelock not active in stock Dogecoin regtest; owner must renew into a new absolute-height script"
+  ],
+  "peerCount": 0,
+  "fixedDestinationEnforced": false,
+  "intendedRecipientScript": "76a9141e8563d6be43b1453aa45c2f0354c3bcb7819ab788ac",
+  "alternativeRecipientScript": "76a9144f798fcc87646ec6e6434e052d0fdcac85b97c7788ac"
+}
