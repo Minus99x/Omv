@@ -2,7 +2,7 @@
 # Official relay WASM preset; no Rococo substitution or live network.
 set -euo pipefail
 umask 077
-[[ $# == 3 ]] || { echo "usage: $0 VERIFIED_RELEASE_DIRECTORY CHAIN_SPEC_BUILDER POLKADOT_RUNTIME_WASM" >&2; exit 2; }
+[[ $# == 3 || ($# == 4 && "$4" == proxy-policy) ]] || { echo "usage: $0 VERIFIED_RELEASE_DIRECTORY CHAIN_SPEC_BUILDER POLKADOT_RUNTIME_WASM [proxy-policy]" >&2; exit 2; }
 release="$(realpath "$1")"; builder="$(realpath "$2")"; runtime="$(realpath "$3")"; here="$(cd "$(dirname "$0")" && pwd)"
 (cd "$release"; sha256sum -c <<'SUM'
 5a37c2fd8f5183a1ce450dd972622d1eefe0d2424c86e2cfc42a84f5c7751df8  polkadot
@@ -30,7 +30,9 @@ pid=$!
 for _ in $(seq 1 90); do
   kill -0 "$pid" || { tail -25 "$tmp/node.log" >&2; exit 1; }
   if curl --noproxy '*' -fsS -H 'content-type:application/json' -d '{"jsonrpc":"2.0","id":1,"method":"chain_getHeader","params":[]}' http://127.0.0.1:9945 | grep -Eq '"number":"0x[1-9a-f][0-9a-f]*"'; then
-    if ! "${clean[@]}" node "$here/transfer.mjs"; then tail -25 "$tmp/node.log" >&2; exit 1; fi
+    test_file=transfer.mjs
+    if [[ "${4:-}" == proxy-policy ]]; then test_file=proxy-policy.mjs; fi
+    if ! "${clean[@]}" node "$here/$test_file"; then tail -25 "$tmp/node.log" >&2; exit 1; fi
     exit 0
   fi
   sleep 1

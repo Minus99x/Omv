@@ -61,3 +61,52 @@ Scope: actual isolated Polkadot relay runtime transfer of 100 billion planck
 (10 disposable DOT), not Asset Hub, remote mainnet, parachain interoperability,
 or recovery. Existing recovery candidates are untouched. No novel policy
 or UI work.
+
+## Phase B: native relay multisig + delayed proxy boundary
+
+This separate experiment uses the same exact official release, runtime
+WASM, pinned Apache-2.0 SDK and GPL-3.0 upstream licenses listed above.
+No new dependencies or modified consensus/runtime; no Rococo substitution
+and no repeat of the Phase A transfer exercise.
+
+```bash
+bash integrations/multichain/native-polkadot/run-disposable.sh \
+  /path/to/polkadot-release-bin \
+  /path/to/chain-spec-builder \
+  /path/to/polkadot_runtime-v2007002.compact.compressed.wasm proxy-policy
+```
+
+An owner grants a delayed Any proxy to the native 2-of-3 multisig account.
+The guardian multisig authorizes specific announcement call hashes,
+not an unrestricted off-chain coordinator. The test checks the native
+threshold, announcement age, owner veto, replay and revoked proxy state
+using the actual relay. The native proxy delay measures the announcement's
+age, not the time since the owner was last active. The native Any proxy
+can announce arbitrary destination calls. Native proxy-announced
+execution itself is open to a signed caller after a valid announcement
+and delay (see [exact upstream pallet source](https://github.com/paritytech/polkadot-sdk/blob/polkadot-stable2611/substrate/frame/proxy/src/lib.rs));
+the experiment voluntarily uses the guardian multisig to submit those
+executions. No assertion that two additional signatures are enforced at
+execution. The positive intended payout and alternate-recipient
+counterexample are checked separately.
+
+**BLOCKED**: The mechanism does not enforce canonical owner inactivity
+reset or a fixed rescue destination. It is not a deployable policy.
+
+Actual December 20 Phoenix time: the new command exited 0 with finality
+through block 35 and zero peers. The 24-block announcement delay was
+registered at block 9; the payout was finalized at block 34. Nine
+successful included extrinsics, five dispatch-denial assertions (one
+canceled payout item in the successful payout batch), and an exact-byte
+replay rejection (native pool "Transaction Already Imported") were
+verified. Every included outcome was independently tied to its finalized
+canonical block. The ledger rejected outsider and single-guardian
+announcements, a duplicate first approval, early quorum execution and
+one owner-vetoed matured proposal. A signed owner remark plus selective
+veto does not change surviving announcement heights. Intended and
+alternate recipients each received exactly 100,000,000,000 planck
+(10 disposable DOT), owner debited exactly twice that amount, and both
+individual native transfer events were checked. Owner then removed the
+proxy. See [proxy-evidence-20261220.json](proxy-evidence-20261220.json).
+The prior Rococo evidence remains separate; the new evidence is the
+actual original Polkadot relay runtime development preset.

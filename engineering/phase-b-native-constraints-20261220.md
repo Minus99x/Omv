@@ -76,3 +76,33 @@ destination policy is required. Compiling a modified relay runtime or
 deploying on Asset Hub is not proof of execution on the pinned existing
 relay runtime. No runtime governance changes, unrelated parachain
 substitution or external deployment performed.
+
+## Subsequent exact Bitcoin upstream availability check — 2026-12-20
+
+The previous Core 28.0 isolated evidence is retained. Official Bitcoin Core
+[32.1 release notes](https://bitcoincore.org/en/releases/32.1/) identify
+29.x and older as end-of-life; the historical 28.0 local artifact is not
+a supported production pin. The exact
+[32.1 script interpreter](https://github.com/bitcoin/bitcoin/blob/v32.1/src/script/interpreter.cpp)
+(blob 98b16eca6bcdfb5c98b5f51f6afc42062efb5f01) still reserves OP_NOP4
+and lists OP_CAT among disabled legacy operations. The official
+[Bitcoin BIPs index](https://github.com/bitcoin/bips/blob/master/README.mediawiki)
+(blob 1f67d8f7d24c41508966b0c1b99defef76eb2e7e) lists 118 (ANYPREVOUT),
+119 (CTV), and 348 (CHECKSIGFROMSTACK) as Draft, 345 (OP_VAULT) as Closed,
+and 347 (OP_CAT) as Complete, not Deployed. These are source reads,
+not an execution claim for 32.1. Upgrading alone has not established a
+native recipient restriction; no upstream suites or unchanged local
+Bitcoin tests repeated. A version change for new production work would
+need supported release qualification on changed OmegaVault paths;
+nothing here authorizes production use.
+
+The official release API also identifies Litecoin v0.21.5.8 (2026-09-12),
+Dogecoin v1.14.9 (2024-12-01), and Polkadot Fellowship v2.7.2
+(2026-12-10) as latest on the observation date. Litecoin's
+[0.21.5.8 interpreter](https://github.com/litecoin-project/litecoin/blob/v0.21.5.8/src/script/interpreter.cpp)
+has the identical blob 5735e7df6669eb89e5af9d26633cd6ac5d93ec59 to the
+previous pinned 0.21.4 interpreter. No new native output restriction
+established by that release comparison; do not rerun unchanged checks.
+The official XRPL [amendment list](https://xrpl.org/resources/known-amendments#smartescrow)
+lists SmartEscrow as In Development with default stable vote No.
+No activation or executable canonical recovery is inferred from a draft.

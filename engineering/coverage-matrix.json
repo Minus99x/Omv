@@ -3,8 +3,8 @@
   "asOf": "2026-12-20",
   "controllingDirective": "a657a092e448e7ef80485025c5c304888e2647e3",
   "cumulativeParent": {
-    "github": "5710b6ddbebf57d6faf6a5fb95f28884ba505720",
-    "gitlab": "b2ced5c04059e60132c1a70cd8c50c42e721d79b"
+    "github": "d372394c1f385409b0cd4410e74c3fac09ec6ebd",
+    "gitlab": "09b7298d5c5dd91edd913db8d8b0a645f13b115a"
   },
   "phase": "B IN PROGRESS \u2014 Phase A complete for all non-frozen targets; Phase C gated",
   "gate": "Phase A COMPLETE for all 21 active targets; Phase B requires native positive and negative canonical recovery execution on each active target. Phase C requires every non-frozen Phase B row COMPLETE. Sui FROZEN. No production readiness or legal novelty claim.",
@@ -1155,7 +1155,12 @@
       "phaseBBlockers": [
         "Native existing relative timelock/multisig candidate does not constrain guardian destination; no generally available activated output covenant in reviewed native script. Cannot count reduced semantics. A new constrained native design or demonstrated equivalent required."
       ],
-      "phaseBConstraintRecord": "engineering/phase-b-native-constraints-20261220.md"
+      "phaseBConstraintRecord": "engineering/phase-b-native-constraints-20261220.md",
+      "upstreamAvailabilityObservation": {
+        "date": "2026-12-20",
+        "finding": "Official 32.1 release latest at observation; prior Core 28.0 EOL and historical isolated evidence only. Exact 32.1 interpreter still reserves NOP4 and disables legacy CAT; BIP index lists CTV/APO/CSFS Draft, OP_VAULT Closed, OP_CAT Complete not Deployed; see phase-b-native-constraints-20261220.md. No new execution claim.",
+        "record": "engineering/phase-b-native-constraints-20261220.md"
+      }
     },
     {
       "network": "Litecoin",
@@ -1229,7 +1234,12 @@
       "phaseBBlockers": [
         "Actual pinned Litecoin regtest BIP68/112 CSV and distinct guardian quorum confirmed owner-authorized enrollment, renewal, cancel and recovery; same valid mature quorum confirmed arbitrary destination (tx 0efd6677b99eb1bde85a1ce3a4b775f7b776e173557ea2e54615f97001179081). No immutable native recipient constraint. Ordinary account activity does not reset outpoint age."
       ],
-      "phaseBConstraintRecord": "integrations/multichain/utxo-fork-policy/README.md"
+      "phaseBConstraintRecord": "integrations/multichain/utxo-fork-policy/README.md",
+      "upstreamAvailabilityObservation": {
+        "date": "2026-12-20",
+        "finding": "Official v0.21.5.8 interpreter identical to pinned 0.21.4 blob 5735e7df6669eb89e5af9d26633cd6ac5d93ec59; no new native destination mechanism established.",
+        "record": "engineering/phase-b-native-constraints-20261220.md"
+      }
     },
     {
       "network": "Dogecoin",
@@ -1303,7 +1313,12 @@
       "phaseBBlockers": [
         "Actual pinned Dogecoin regtest BIP65 CLTV and distinct guardian quorum confirmed owner-authorized enrollment, renewal, cancel and recovery; same valid mature quorum confirmed arbitrary destination (tx 08f4a8c6389b35d3dbe427922040e0dab9d1fb72b12b50a31ce1f937400714c1). No immutable native recipient constraint. Ordinary account activity does not reset outpoint age. Stock regtest CSV inactive; CLTV requires owner-authorized new absolute-height script on renewal."
       ],
-      "phaseBConstraintRecord": "integrations/multichain/utxo-fork-policy/README.md"
+      "phaseBConstraintRecord": "integrations/multichain/utxo-fork-policy/README.md",
+      "upstreamAvailabilityObservation": {
+        "date": "2026-12-20",
+        "finding": "Official latest release remains v1.14.9; no changed native release identified.",
+        "record": "engineering/phase-b-native-constraints-20261220.md"
+      }
     },
     {
       "network": "Bitcoin Cash",
@@ -1440,10 +1455,10 @@
           "positive": "Nine validated successes: signed owner guardian enrollment, fixed native destination, valid fulfillment by outsider, exactly 1000000 drops and expiry refund of 1000000 drops confirmed. Native owner activity leaves escrow schedule unchanged.",
           "negative": "Early finish and owner early cancel tecNO_PERMISSION; wrong/missing fulfillment tecCRYPTOCONDITION_ERROR; same signed payload replay tefPAST_SEQ. Native quorum, inactivity reset and immediate veto NOT enforced.",
           "sha256": "01fd88ec7e5838db30603194bfefc8014b99fef52eabebb4d2eacac9815a7272",
-          "evidenceCommit": "SELF"
+          "evidenceCommit": "d372394c1f385409b0cd4410e74c3fac09ec6ebd"
         }
       ],
-      "evidenceCommit": "SELF",
+      "evidenceCommit": "d372394c1f385409b0cd4410e74c3fac09ec6ebd",
       "blockers": [
         "Pinned prior signer-list regular-key rotation permits arbitrary alternative key and immediate quorum. Actual native fixed-recipient conditional escrow counterexample: enrolled 2-of-3 guardians not required for outsider finish (tx 10AC18B6A15BD9096B98890E18DB4945C1523608B968EDA3C748FCAE2880560E); signed owner activity leaves deadline unchanged; owner early cancellation rejected and outsider expiry cancellation accepted. No native resettable quorum and veto in this mechanism."
       ],
@@ -1451,7 +1466,12 @@
       "phaseBBlockers": [
         "Pinned prior signer-list regular-key rotation permits arbitrary alternative key and immediate quorum. Actual native fixed-recipient conditional escrow counterexample: enrolled 2-of-3 guardians not required for outsider finish (tx 10AC18B6A15BD9096B98890E18DB4945C1523608B968EDA3C748FCAE2880560E); signed owner activity leaves deadline unchanged; owner early cancellation rejected and outsider expiry cancellation accepted. No native resettable quorum and veto in this mechanism."
       ],
-      "phaseBConstraintRecord": "engineering/phase-b-native-constraints-20261220.md"
+      "phaseBConstraintRecord": "engineering/phase-b-native-constraints-20261220.md",
+      "upstreamAvailabilityObservation": {
+        "date": "2026-12-20",
+        "finding": "Official SmartEscrow amendment status In Development, stable default vote No; not available native canonical enforcement evidence.",
+        "record": "engineering/phase-b-native-constraints-20261220.md"
+      }
     },
     {
       "network": "Solana",
@@ -2418,7 +2438,8 @@
         "integrations/multichain/polkadot-policy/run-disposable.sh",
         "integrations/multichain/native-polkadot/transfer.mjs",
         "integrations/multichain/native-polkadot/run-disposable.sh",
-        "integrations/multichain/native-polkadot/README.md"
+        "integrations/multichain/native-polkadot/README.md",
+        "integrations/multichain/native-polkadot/proxy-policy.mjs"
       ],
       "nativeRuntime": "Official Polkadot relay runtime spec 2007002, built from official WASM development preset with chain-spec-builder; BABE/GRANDPA finalized, one public disposable development validator, zero peers; not Rococo",
       "evidence": [
@@ -2426,25 +2447,40 @@
           "path": "integrations/multichain/polkadot-policy/evidence-20261218.json",
           "scope": "Rococo development runtime",
           "positive": "12 included successful extrinsics and finalized transfer",
-          "negative": "10 included dispatch denials, native replay rejection"
+          "negative": "10 included dispatch denials, native replay rejection",
+          "evidenceCommit": "44c6f87b687dfbc0f6107818fc3b9933b329047d"
         },
         {
           "path": "integrations/multichain/native-polkadot/evidence-20261219.log",
           "scope": "Actual isolated Polkadot relay-native ledger",
           "positive": "Owner proof plus funding, signed balances.transferKeepAlive, independent finalized block 5 and exact 100000000000 planck delta",
           "negative": "Wrong owner/changed challenge, bad signature from wrong genesis, unfunded signer, exact replay temporarily banned and alternate payload old nonce invalid/outdated",
-          "transactionHash": "0x1f011945ac3a61288f1e2c272366c78066cf86a5836aa0a3a1b4738774349232"
+          "transactionHash": "0x1f011945ac3a61288f1e2c272366c78066cf86a5836aa0a3a1b4738774349232",
+          "evidenceCommit": "44c6f87b687dfbc0f6107818fc3b9933b329047d"
+        },
+        {
+          "path": "integrations/multichain/native-polkadot/proxy-evidence-20261220.json",
+          "scope": "Actual official Polkadot relay spec 2007002 development preset; native delayed proxy + multisig counterexample",
+          "positive": "2-of-3 distinct guardian native announcements, owner-authorized proxy enrollment and selective veto, mature intended and alternate transfer (100000000000 planck each), proxy revocation; nine included successes and finalized canonical receipt hashes.",
+          "negative": "Five native dispatch-denial assertions (three announcement/approval denials, early quorum, canceled matured payout item), plus exact-byte replay denied. Surviving announcements retain age after signed owner activity. Fixed destination and resettable owner inactivity NOT enforced.",
+          "sha256": "fb503b0fde1ec7a88d20dc4c718b41f1a273ce0d6b9f5fe96f5a876b9c9551c9",
+          "evidenceCommit": "SELF"
         }
       ],
-      "evidenceCommit": "44c6f87b687dfbc0f6107818fc3b9933b329047d",
+      "evidenceCommit": "SELF",
       "blockers": [
-        "Exact Fellowship v2.7.2 relay runtime has no Recovery/Contracts/Revive pallet. Scheduler requires privileged governance origins, not user vaults. Prior Rococo Recovery test established attempt-relative delay and unconstrained call authority, not canonical relay policy."
+        "Actual pinned Polkadot relay v2.7.2 development runtime delayed Any proxy with native 2-of-3 multisig allowed identical quorum to announce and execute alternate payout (finalized 0x785bf06a1fe508679f8202990a0588fd68f39fc55326911b7fe2c9729a969cdc); signed owner activity left surviving announcement ages unchanged, only selective veto removed a specified announcement. No canonical owner-inactivity clock or immutable native recipient. No Recovery/Contracts/Revive pallet in pinned relay; prior Rococo remains distinct."
       ],
-      "nextMissingOperation": "A target-native constrained relay runtime mechanism (not Asset Hub substitute), with owner enrollment, heartbeat-reset inactivity, quorum, fixed rescue, owner cancellation and replay resistance.",
+      "nextMissingOperation": "Identify a supported native Polkadot relay mechanism with stateful inactivity reset, quorum and fixed recipient; do not replace with a parachain or modified runtime.",
       "phaseBBlockers": [
-        "Existing pallet-recovery proof does not enforce canonical resettable inactivity and fixed rescue destination."
+        "Actual pinned Polkadot relay v2.7.2 development runtime delayed Any proxy with native 2-of-3 multisig allowed identical quorum to announce and execute alternate payout (finalized 0x785bf06a1fe508679f8202990a0588fd68f39fc55326911b7fe2c9729a969cdc); signed owner activity left surviving announcement ages unchanged, only selective veto removed a specified announcement. No canonical owner-inactivity clock or immutable native recipient. No Recovery/Contracts/Revive pallet in pinned relay; prior Rococo remains distinct."
       ],
-      "phaseBConstraintRecord": "engineering/phase-b-native-constraints-20261220.md"
+      "phaseBConstraintRecord": "integrations/multichain/native-polkadot/README.md",
+      "upstreamAvailabilityObservation": {
+        "date": "2026-12-20",
+        "finding": "Official latest Fellowship runtime release remains v2.7.2; new evidence on this exact relay runtime, not a substitute.",
+        "record": "engineering/phase-b-native-constraints-20261220.md"
+      }
     },
     {
       "network": "Sui",

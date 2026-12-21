@@ -1,0 +1,314 @@
+{
+  "schema": "omegavault.polkadot-relay-proxy-counterexample.v1",
+  "chain": "OmegaPolkadotLocal",
+  "runtime": "polkadot",
+  "specVersion": 2007002,
+  "genesis": "0xf841c996b53f1966326cf483f6750c14547cdb5d2ecf7b347fa2eb5d3dd34c95",
+  "delayBlocks": 24,
+  "owner": "14dWkKfuGoQmjKRH1mHYEie8cwYyx9i3VR4icG59xU92FV91",
+  "delegate": "14rdcMyqhAACP2ZzxkYFhceyAJeoS91Y7btYpWtkXGeX4xGJ",
+  "guardians": [
+    "12gcgRr7K9kdTNnEiRUpXcnAYqVWt9WtZcVtFtQqwLat2iJT",
+    "136gUgpJ1JNpEG47egzRn3db3RNozwUSHfTvvGrdbLrNWT2E",
+    "14gPyFjPgmcYZQyvencYJfhzpGLu5smUsX1odXGUwfR5hAPD"
+  ],
+  "threshold": 2,
+  "intendedRecipient": "13Kf15s3ttvCAAQr1KRLPSWQKSjqWMHRLZLAsjrZg7QCrhrQ",
+  "alternateRecipient": "131TgJpVrzQcrVDNW7VP77VSSaTSJspARzuFKwXbqbD5ExHb",
+  "receipts": {
+    "fund": {
+      "hash": "0x0b9ba32a6c6a780c0956b2727bb01cefb557964f1948847f5b346bac28b19e4d",
+      "blockHash": "0x2705dc2ff09458fd428ee9e9569911045b0fc5e64a7db68eb54c9bac46574b7c",
+      "height": 3,
+      "events": [
+        "balances.Withdraw",
+        "system.NewAccount",
+        "balances.Endowed",
+        "balances.Transfer",
+        "utility.ItemCompleted",
+        "system.NewAccount",
+        "balances.Endowed",
+        "balances.Transfer",
+        "utility.ItemCompleted",
+        "system.NewAccount",
+        "balances.Endowed",
+        "balances.Transfer",
+        "utility.ItemCompleted",
+        "system.NewAccount",
+        "balances.Endowed",
+        "balances.Transfer",
+        "utility.ItemCompleted",
+        "system.NewAccount",
+        "balances.Endowed",
+        "balances.Transfer",
+        "utility.ItemCompleted",
+        "system.NewAccount",
+        "balances.Endowed",
+        "balances.Transfer",
+        "utility.ItemCompleted",
+        "system.NewAccount",
+        "balances.Endowed",
+        "balances.Transfer",
+        "utility.ItemCompleted",
+        "system.NewAccount",
+        "balances.Endowed",
+        "balances.Transfer",
+        "utility.ItemCompleted",
+        "utility.BatchCompleted",
+        "balances.Deposit",
+        "balances.Deposit",
+        "transactionPayment.TransactionFeePaid",
+        "system.ExtrinsicSuccess"
+      ],
+      "finalized": true
+    },
+    "ownerEnroll": {
+      "hash": "0x1d8cdeec44f83990920b5a208b0f11cfdfbfcf2811c4875fb57b15901694caab",
+      "blockHash": "0x297da51b9045abb1bbd2275ccb3bf6c3e920cf4169137cd6e20899a514d064da",
+      "height": 4,
+      "events": [
+        "balances.Withdraw",
+        "balances.Reserved",
+        "proxy.ProxyAdded",
+        "balances.Deposit",
+        "balances.Deposit",
+        "transactionPayment.TransactionFeePaid",
+        "system.ExtrinsicSuccess"
+      ],
+      "finalized": true
+    },
+    "firstGuardianApproval": {
+      "hash": "0x60499441efd8418db037bad68f39751f6f887992235fbee0289821647da7a08b",
+      "blockHash": "0x2bb722b77581817bdf35611601fff140c8bf7f6fbb9d88ca8f35484793325fdd",
+      "height": 7,
+      "events": [
+        "balances.Withdraw",
+        "balances.Reserved",
+        "multisig.NewMultisig",
+        "balances.Deposit",
+        "balances.Deposit",
+        "balances.Deposit",
+        "transactionPayment.TransactionFeePaid",
+        "system.ExtrinsicSuccess"
+      ],
+      "finalized": true
+    },
+    "quorumAnnounce": {
+      "hash": "0xfcef88f5e1546594f5e74d67fc1a0c2be489b27bcc2c9d53bdfb0a7f50bf67ce",
+      "blockHash": "0xb2c0fe848997f1d3790db7a2db19340bd311f5c51e32c0942e63e8e902d07680",
+      "height": 9,
+      "events": [
+        "balances.Withdraw",
+        "balances.Unreserved",
+        "balances.Reserved",
+        "proxy.Announced",
+        "utility.ItemCompleted",
+        "balances.Reserved",
+        "proxy.Announced",
+        "utility.ItemCompleted",
+        "balances.Reserved",
+        "proxy.Announced",
+        "utility.ItemCompleted",
+        "utility.BatchCompleted",
+        "multisig.MultisigExecuted",
+        "balances.Deposit",
+        "balances.Deposit",
+        "balances.Deposit",
+        "transactionPayment.TransactionFeePaid",
+        "system.ExtrinsicSuccess"
+      ],
+      "finalized": true
+    },
+    "earlyFirstApproval": {
+      "hash": "0x48b57e4ebe3d33d354b7fd68ca14f3d53580f0c9ed06a77ba35fe30a95de8733",
+      "blockHash": "0xba5c8ea30ba4af20f37a12415e2cbc90da5ff7fa340755b40325aaccda192b40",
+      "height": 10,
+      "events": [
+        "balances.Withdraw",
+        "balances.Reserved",
+        "multisig.NewMultisig",
+        "balances.Deposit",
+        "balances.Deposit",
+        "balances.Deposit",
+        "transactionPayment.TransactionFeePaid",
+        "system.ExtrinsicSuccess"
+      ],
+      "finalized": true
+    },
+    "ownerActivityAndVeto": {
+      "hash": "0xea4f3cadc2f6fa2cc5ccc033529188d1d457e973f1bf1cf4dd64f4ae45c3f13c",
+      "blockHash": "0xc91c0404ae143c08ca75db15f13618d347e4995a7a05243ceb63b4ba01c1c1e3",
+      "height": 12,
+      "events": [
+        "balances.Withdraw",
+        "utility.ItemCompleted",
+        "balances.Unreserved",
+        "utility.ItemCompleted",
+        "utility.BatchCompleted",
+        "balances.Deposit",
+        "balances.Deposit",
+        "transactionPayment.TransactionFeePaid",
+        "system.ExtrinsicSuccess"
+      ],
+      "finalized": true
+    },
+    "payoutFirstApproval": {
+      "hash": "0x8916a8bf00cf965a5b12f9f6c666c39f39a00e7124ba71431aed7a9cea25d27f",
+      "blockHash": "0x3d6b8af4b773f57ee4e43ea8deb586cac4f6bfe8fa4eb39422bad6b0bdff06bf",
+      "height": 13,
+      "events": [
+        "balances.Withdraw",
+        "balances.Reserved",
+        "multisig.NewMultisig",
+        "balances.Deposit",
+        "balances.Deposit",
+        "balances.Deposit",
+        "transactionPayment.TransactionFeePaid",
+        "system.ExtrinsicSuccess"
+      ],
+      "finalized": true
+    },
+    "matureQuorumPayoutAndCanceledDenial": {
+      "hash": "0x785bf06a1fe508679f8202990a0588fd68f39fc55326911b7fe2c9729a969cdc",
+      "blockHash": "0x49c3aecafbdf0c73085b39800fbbbba3ee3da064a7b3e22146858a5cbaf9a886",
+      "height": 34,
+      "events": [
+        "balances.Withdraw",
+        "balances.Unreserved",
+        "balances.Unreserved",
+        "balances.Transfer",
+        "proxy.ProxyExecuted",
+        "utility.ItemCompleted",
+        "balances.Unreserved",
+        "balances.Transfer",
+        "proxy.ProxyExecuted",
+        "utility.ItemCompleted",
+        "utility.ItemFailed",
+        "utility.BatchCompletedWithErrors",
+        "multisig.MultisigExecuted",
+        "balances.Deposit",
+        "balances.Deposit",
+        "balances.Deposit",
+        "transactionPayment.TransactionFeePaid",
+        "system.ExtrinsicSuccess"
+      ],
+      "finalized": true
+    },
+    "ownerRevokeProxy": {
+      "hash": "0x947bccc64b337581beefc83215b7e15ccbccc5bc5a0dc103f5b1a6fedd76b271",
+      "blockHash": "0xb2f6bd3e3376452e33193057f1a7db436f93d320084f762aba32263ab000a710",
+      "height": 35,
+      "events": [
+        "balances.Withdraw",
+        "balances.Unreserved",
+        "proxy.ProxyRemoved",
+        "balances.Deposit",
+        "balances.Deposit",
+        "transactionPayment.TransactionFeePaid",
+        "system.ExtrinsicSuccess"
+      ],
+      "finalized": true
+    }
+  },
+  "denials": {
+    "outsiderAnnounce": {
+      "hash": "0x533d0e10c2dd2e9f691dbe789efff2c0670556fe340d4dffd5953e57a7d03012",
+      "blockHash": "0x81c63880b4783b3a97bd1b394d0480408c3b47ce00793e50cca91ac53dbb62fb",
+      "height": 5,
+      "events": [
+        "balances.Withdraw",
+        "balances.Deposit",
+        "balances.Deposit",
+        "transactionPayment.TransactionFeePaid",
+        "system.ExtrinsicFailed"
+      ],
+      "error": "proxy.NotProxy",
+      "finalized": true
+    },
+    "singleGuardianDirectAnnounce": {
+      "hash": "0x01c68abd331f01257c6672cfd5397de046f6d005ce3b033dedd2caa3cc038703",
+      "blockHash": "0xe763cea0f890e982bf51e553115768b21185ed43ff8b202bb8fc458906915b93",
+      "height": 6,
+      "events": [
+        "balances.Withdraw",
+        "balances.Deposit",
+        "balances.Deposit",
+        "transactionPayment.TransactionFeePaid",
+        "system.ExtrinsicFailed"
+      ],
+      "error": "proxy.NotProxy",
+      "finalized": true
+    },
+    "duplicateApproval": {
+      "hash": "0xbde9d32129781f0d9b59adf59437e69b030773ccf883fa075970e39f85c53a8d",
+      "blockHash": "0xb941572be7429a35372ec01c989841d77f475777a3fc6ee9c0aba6c2323b1794",
+      "height": 8,
+      "events": [
+        "balances.Withdraw",
+        "balances.Deposit",
+        "balances.Deposit",
+        "transactionPayment.TransactionFeePaid",
+        "system.ExtrinsicFailed"
+      ],
+      "error": "multisig.AlreadyApproved",
+      "finalized": true
+    },
+    "earlyQuorumDenied": {
+      "hash": "0xa7ad6b789de94a275d36d298884ac50a78134e8e74017c8dd1c002baf2d0a0e2",
+      "blockHash": "0x8b6e5006fe2f018ebdd87ca0ac4d667a7d7c07e4442f84429e655ef49d5d0846",
+      "height": 11,
+      "events": [
+        "balances.Withdraw",
+        "balances.Unreserved",
+        "multisig.MultisigExecuted",
+        "balances.Deposit",
+        "balances.Deposit",
+        "balances.Deposit",
+        "transactionPayment.TransactionFeePaid",
+        "system.ExtrinsicSuccess"
+      ],
+      "error": "proxy.Unannounced",
+      "innerDispatch": true,
+      "finalized": true
+    },
+    "canceledPayout": {
+      "hash": "0x785bf06a1fe508679f8202990a0588fd68f39fc55326911b7fe2c9729a969cdc",
+      "blockHash": "0x49c3aecafbdf0c73085b39800fbbbba3ee3da064a7b3e22146858a5cbaf9a886",
+      "height": 34,
+      "events": [
+        "balances.Withdraw",
+        "balances.Unreserved",
+        "balances.Unreserved",
+        "balances.Transfer",
+        "proxy.ProxyExecuted",
+        "utility.ItemCompleted",
+        "balances.Unreserved",
+        "balances.Transfer",
+        "proxy.ProxyExecuted",
+        "utility.ItemCompleted",
+        "utility.ItemFailed",
+        "utility.BatchCompletedWithErrors",
+        "multisig.MultisigExecuted",
+        "balances.Deposit",
+        "balances.Deposit",
+        "balances.Deposit",
+        "transactionPayment.TransactionFeePaid",
+        "system.ExtrinsicSuccess"
+      ],
+      "error": "proxy.Unannounced",
+      "innerDispatch": true,
+      "finalized": true
+    }
+  },
+  "canonicalRecovery": false,
+  "ownerActivityDidNotReset": true,
+  "exactReplayDenied": true,
+  "finalizedHead": "0xb2f6bd3e3376452e33193057f1a7db436f93d320084f762aba32263ab000a710",
+  "finalizedHeight": 35,
+  "intendedReceivedPlanck": "100000000000",
+  "alternateReceivedPlanck": "100000000000",
+  "nativeFixedDestinationEnforced": false,
+  "nativeWaitingFromOwnerActivity": false,
+  "announcementHeight": 9,
+  "peerCount": 0
+}
