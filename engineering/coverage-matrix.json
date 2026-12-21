@@ -3,8 +3,8 @@
   "asOf": "2026-12-20",
   "controllingDirective": "a657a092e448e7ef80485025c5c304888e2647e3",
   "cumulativeParent": {
-    "github": "0dae0ab5fe1352afa5a085a7faa804aacf91b049",
-    "gitlab": "457dba374fe35579d7061976588ea74038834a62"
+    "github": "5710b6ddbebf57d6faf6a5fb95f28884ba505720",
+    "gitlab": "b2ced5c04059e60132c1a70cd8c50c42e721d79b"
   },
   "phase": "B IN PROGRESS \u2014 Phase A complete for all non-frozen targets; Phase C gated",
   "gate": "Phase A COMPLETE for all 21 active targets; Phase B requires native positive and negative canonical recovery execution on each active target. Phase C requires every non-frozen Phase B row COMPLETE. Sui FROZEN. No production readiness or legal novelty claim.",
@@ -1218,10 +1218,10 @@
           "positive": "Owner-authorized enrollment; native BIP68/112 CSV plus distinct 2-of-3 guardian signatures; seven mined receipts including renewal, cancellation and arbitrary-recipient counterexample. Intended payout 999800000 base units; alternate payout 999700000 base units.",
           "negative": "Ten native denials including wrong enrollment key, immature quorum, single guardian, duplicate, outsider, disabled sequence, stale input, post-renewal immaturity, canceled input and replay. Native fixed destination NOT enforced.",
           "sha256": "ecd2c14e0f3e319bbce44bf8ff103c1a9d832444dddc852ffecd23ebe01006e5",
-          "evidenceCommit": "SELF"
+          "evidenceCommit": "5710b6ddbebf57d6faf6a5fb95f28884ba505720"
         }
       ],
-      "evidenceCommit": "SELF",
+      "evidenceCommit": "5710b6ddbebf57d6faf6a5fb95f28884ba505720",
       "blockers": [
         "Actual pinned Litecoin regtest BIP68/112 CSV and distinct guardian quorum confirmed owner-authorized enrollment, renewal, cancel and recovery; same valid mature quorum confirmed arbitrary destination (tx 0efd6677b99eb1bde85a1ce3a4b775f7b776e173557ea2e54615f97001179081). No immutable native recipient constraint. Ordinary account activity does not reset outpoint age."
       ],
@@ -1292,10 +1292,10 @@
           "positive": "Owner-authorized enrollment; native BIP65 CLTV plus distinct 2-of-3 guardian signatures; seven mined receipts including renewal, cancellation and arbitrary-recipient counterexample. Intended payout 980000000 base units; alternate payout 970000000 base units.",
           "negative": "Ten native denials including wrong enrollment key, immature quorum, single guardian, duplicate, outsider, disabled sequence, stale input, post-renewal immaturity, canceled input and replay. Native fixed destination NOT enforced.",
           "sha256": "d0848872844cdc40655765fa977881eee1563aa6714406f1cc9b328c782fc882",
-          "evidenceCommit": "SELF"
+          "evidenceCommit": "5710b6ddbebf57d6faf6a5fb95f28884ba505720"
         }
       ],
-      "evidenceCommit": "SELF",
+      "evidenceCommit": "5710b6ddbebf57d6faf6a5fb95f28884ba505720",
       "blockers": [
         "Actual pinned Dogecoin regtest BIP65 CLTV and distinct guardian quorum confirmed owner-authorized enrollment, renewal, cancel and recovery; same valid mature quorum confirmed arbitrary destination (tx 08f4a8c6389b35d3dbe427922040e0dab9d1fb72b12b50a31ce1f937400714c1). No immutable native recipient constraint. Ordinary account activity does not reset outpoint age. Stock regtest CSV inactive; CLTV requires owner-authorized new absolute-height script on renewal."
       ],
@@ -1415,7 +1415,8 @@
       "integrationPaths": [
         "integrations/multichain/enrollment.mjs",
         "integrations/multichain/xrpl-policy/README.md",
-        "integrations/multichain/xrpl-policy/run-disposable.sh"
+        "integrations/multichain/xrpl-policy/run-disposable.sh",
+        "integrations/multichain/xrpl-policy/escrow-ledger.mjs"
       ],
       "nativeRuntime": "rippled standalone native ledger",
       "evidence": [
@@ -1423,22 +1424,32 @@
           "path": "integrations/multichain/xrpl-policy/evidence-20261218.json",
           "scope": "Actual validated ledger",
           "positive": "Native wallet, signed enrollment, key rotation and confirmed 1,000,000 drops payment",
-          "negative": "Wrong signer/quorum, replay, old key denied"
+          "negative": "Wrong signer/quorum, replay, old key denied",
+          "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7"
         },
         {
           "path": "integrations/multichain/xrpl-policy/ows-evidence-20261218.json",
           "scope": "Detached signer native evidence",
           "positive": "SDK review and native ledger",
-          "negative": "Wrong signer and modified signatures"
+          "negative": "Wrong signer and modified signatures",
+          "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7"
+        },
+        {
+          "path": "integrations/multichain/xrpl-policy/escrow-evidence-20261220.json",
+          "scope": "Actual isolated pinned rippled standalone conditional escrow counterexample",
+          "positive": "Nine validated successes: signed owner guardian enrollment, fixed native destination, valid fulfillment by outsider, exactly 1000000 drops and expiry refund of 1000000 drops confirmed. Native owner activity leaves escrow schedule unchanged.",
+          "negative": "Early finish and owner early cancel tecNO_PERMISSION; wrong/missing fulfillment tecCRYPTOCONDITION_ERROR; same signed payload replay tefPAST_SEQ. Native quorum, inactivity reset and immediate veto NOT enforced.",
+          "sha256": "01fd88ec7e5838db30603194bfefc8014b99fef52eabebb4d2eacac9815a7272",
+          "evidenceCommit": "SELF"
         }
       ],
-      "evidenceCommit": "6255a305c0dae1a448ae097a74acf31b9e673ca7",
+      "evidenceCommit": "SELF",
       "blockers": [
-        "Pinned prior validated signer-list regular-key rotation permitted arbitrary replacement keys and no heartbeat-reset delay. Native escrow fixes destination but uses immutable timing, hash-preimage fulfillment and expiry-only cancellation, not owner-resettable native quorum/veto."
+        "Pinned prior signer-list regular-key rotation permits arbitrary alternative key and immediate quorum. Actual native fixed-recipient conditional escrow counterexample: enrolled 2-of-3 guardians not required for outsider finish (tx 10AC18B6A15BD9096B98890E18DB4945C1523608B968EDA3C748FCAE2880560E); signed owner activity leaves deadline unchanged; owner early cancellation rejected and outsider expiry cancellation accepted. No native resettable quorum and veto in this mechanism."
       ],
-      "nextMissingOperation": "Determine enforceable native constraints and evidence; do not claim canonical recovery from key rotation.",
+      "nextMissingOperation": "Identify supported native programmable enforcement combining destination, owner inactivity/heartbeat, veto, distinct guardian quorum and replay constraints; no unsupported mainnet amendment assumption.",
       "phaseBBlockers": [
-        "Native signer list/regular key path alone cannot enforce resettable inactivity and immutable destination; no XRPL mainnet Hooks assumption."
+        "Pinned prior signer-list regular-key rotation permits arbitrary alternative key and immediate quorum. Actual native fixed-recipient conditional escrow counterexample: enrolled 2-of-3 guardians not required for outsider finish (tx 10AC18B6A15BD9096B98890E18DB4945C1523608B968EDA3C748FCAE2880560E); signed owner activity leaves deadline unchanged; owner early cancellation rejected and outsider expiry cancellation accepted. No native resettable quorum and veto in this mechanism."
       ],
       "phaseBConstraintRecord": "engineering/phase-b-native-constraints-20261220.md"
     },

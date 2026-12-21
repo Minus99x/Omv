@@ -1,0 +1,154 @@
+{
+  "schema": "omegavault.xrpl-escrow-counterexample.v1",
+  "receipts": {
+    "fund_owner": {
+      "hash": "2A05982185691B3BE713445BF0454520C0A3A6D32975BAA2EB26E58C1C7095D0",
+      "code": "tesSUCCESS",
+      "account": "rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh",
+      "sequence": 1,
+      "ledgerIndex": 4,
+      "ledgerHash": "40620D327847329C00D03F64E0A13C4D3ED50881B2ED013C23266D88B8BEDFDB",
+      "closeTime": 851131181
+    },
+    "fund_rescue": {
+      "hash": "A77A6DCACEB15EECF1C092E3CBB0CA7DAABB24329B894F24FED8D2DD82452F1E",
+      "code": "tesSUCCESS",
+      "account": "rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh",
+      "sequence": 2,
+      "ledgerIndex": 5,
+      "ledgerHash": "C3E39D8081500B66C5FB1F297AEF1F7BB8937A96EFC0FB3E54AAFD0E3E4D9565",
+      "closeTime": 851131182
+    },
+    "fund_outsider": {
+      "hash": "9063E9DFB6FB49D072D9DBC225E820A6A89E6EFBF90C7C6118F783B4F5A19F43",
+      "code": "tesSUCCESS",
+      "account": "rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh",
+      "sequence": 3,
+      "ledgerIndex": 6,
+      "ledgerHash": "BD6CFA7DD10431C2496DC808D2B3BFBE77E8579BD470E8D7E1D0652C8E18725A",
+      "closeTime": 851131183
+    },
+    "ownerGuardianEnrollment": {
+      "hash": "2F3489683F87B423549745F7D05392C86F008FE8DF721A99F6AE30B6629C96B5",
+      "code": "tesSUCCESS",
+      "account": "rhFnSj85PgoLr3HkgdY6G9ereXaJhWaJSc",
+      "sequence": 4,
+      "ledgerIndex": 7,
+      "ledgerHash": "00C3F523189DA38C01DC0F24D120F791185D77C7730178260FB03916E3E39DA3",
+      "closeTime": 851131184
+    },
+    "ownerEscrow": {
+      "hash": "745D972B42D67AF8CFB29CB280FA4D7C7EE8555795CACFC7D10274EC81CACF51",
+      "code": "tesSUCCESS",
+      "account": "rhFnSj85PgoLr3HkgdY6G9ereXaJhWaJSc",
+      "sequence": 5,
+      "ledgerIndex": 8,
+      "ledgerHash": "3E0533B213BF9E6E475F3FEEE8D4AC5DEC69461468B5049B8B90072B8FF9C493",
+      "closeTime": 851131185
+    },
+    "ownerActivity": {
+      "hash": "6C5001E2F189CAFACA745AE8FE06131307EC61ED347A5A36A8B157882146D1A7",
+      "code": "tesSUCCESS",
+      "account": "rhFnSj85PgoLr3HkgdY6G9ereXaJhWaJSc",
+      "sequence": 7,
+      "ledgerIndex": 11,
+      "ledgerHash": "2D8A192C7094CA27579618EB6BD781CC27F5F3A11FBBC33716CDAC01AC85909D",
+      "closeTime": 851131188
+    },
+    "outsiderFinishWithoutGuardianQuorum": {
+      "hash": "10AC18B6A15BD9096B98890E18DB4945C1523608B968EDA3C748FCAE2880560E",
+      "code": "tesSUCCESS",
+      "account": "rnDuVW9HADJnUfcxmJPzrnbnvy3wg5B8b9",
+      "sequence": 9,
+      "ledgerIndex": 71,
+      "ledgerHash": "1A3D6E96F4648F51B2167B5159F7A7F95F6A41C099FDAEC256B4D79B7D6E01C2",
+      "closeTime": 851131248
+    },
+    "secondConditionalEscrow": {
+      "hash": "C603A735F8FB2E84F2C4192D89A66DD4A25C215D3444DCFC87A7A56F6298A645",
+      "code": "tesSUCCESS",
+      "account": "rhFnSj85PgoLr3HkgdY6G9ereXaJhWaJSc",
+      "sequence": 8,
+      "ledgerIndex": 72,
+      "ledgerHash": "532AD9BA8575012AE1B2AF781C4C84974C801B39CE0447A3D1F8F3FC591B1413",
+      "closeTime": 851131249
+    },
+    "outsiderCancelAfterExpiry": {
+      "hash": "3D8E4973D4B802AF7F44F8D8A87757CFA5A9B86333C525758DC41A9D56AB59A5",
+      "code": "tesSUCCESS",
+      "account": "rnDuVW9HADJnUfcxmJPzrnbnvy3wg5B8b9",
+      "sequence": 10,
+      "ledgerIndex": 113,
+      "ledgerHash": "AA67CEBBEA5C127521EB1B63D7AA12744D3979B568C07FCF297E523F0BF8FD63",
+      "closeTime": 851131290
+    }
+  },
+  "denials": {
+    "earlyFinish": {
+      "hash": "E7C4B27F6BE1F9CA34F749C175FB5A77BAB612BE63B2CFB412C49917081036A3",
+      "code": "tecNO_PERMISSION",
+      "account": "rnDuVW9HADJnUfcxmJPzrnbnvy3wg5B8b9",
+      "sequence": 6,
+      "ledgerIndex": 9,
+      "ledgerHash": "3C5269350E301DE8881DB21BA36B5782128C9112D7B473ED4D01A2F62B8A935F",
+      "closeTime": 851131186
+    },
+    "ownerEarlyCancel": {
+      "hash": "70B4E00F918E46C019F2AC3448748FB491A070615581D5C44A6DF6DB4A0878E8",
+      "code": "tecNO_PERMISSION",
+      "account": "rhFnSj85PgoLr3HkgdY6G9ereXaJhWaJSc",
+      "sequence": 6,
+      "ledgerIndex": 10,
+      "ledgerHash": "F4EAC7A2966F40A87F54696BE4D7FE2423B3FB32A997DF40BAAC79E750093366",
+      "closeTime": 851131187
+    },
+    "wrongFulfillment": {
+      "hash": "4E44417EF3AF4799F82595F1C532BD5D86A3D0C7C396A8EF8D37B1DCAD783162",
+      "code": "tecCRYPTOCONDITION_ERROR",
+      "account": "rnDuVW9HADJnUfcxmJPzrnbnvy3wg5B8b9",
+      "sequence": 7,
+      "ledgerIndex": 69,
+      "ledgerHash": "E13CC4ECD6C3AA964EBA6D09B045E843F774BF283132C7B1BC1042AB66212147",
+      "closeTime": 851131246
+    },
+    "missingFulfillment": {
+      "hash": "EFCCE3A1D77F37AB5CDCCA2B34D482EF41E435937BFFB5C6CF9AA522A41DA059",
+      "code": "tecCRYPTOCONDITION_ERROR",
+      "account": "rnDuVW9HADJnUfcxmJPzrnbnvy3wg5B8b9",
+      "sequence": 8,
+      "ledgerIndex": 70,
+      "ledgerHash": "2436D2B95E38C0883DF5E20284F2807B87F354562DCB5D468CC754E32212046F",
+      "closeTime": 851131247
+    },
+    "signedReplay": {
+      "hash": "10AC18B6A15BD9096B98890E18DB4945C1523608B968EDA3C748FCAE2880560E",
+      "code": "tefPAST_SEQ"
+    }
+  },
+  "canonicalRecovery": false,
+  "buildVersion": "3.1.3",
+  "scope": {
+    "owner": "rhFnSj85PgoLr3HkgdY6G9ereXaJhWaJSc",
+    "destination": "r9SydApvFPLWb8Jjw5mNsZLkoJXxdkurhv",
+    "outsider": "rnDuVW9HADJnUfcxmJPzrnbnvy3wg5B8b9",
+    "guardians": [
+      "rByXPtrDGFospdzhNrJwg5T8oxaLj9AUDW",
+      "r3gp668TCsqUrnLkzLqwEp6QHsosrxgyjD",
+      "rDoQ24jBhEw78FeTbmhL1YsAih14tdbgP4"
+    ],
+    "threshold": 2
+  },
+  "immutableTiming": {
+    "finishAfter": 851131244,
+    "cancelAfter": 851131344,
+    "activityTime": 851131188,
+    "unchanged": true
+  },
+  "receivedDrops": "1000000",
+  "quorumEnforced": false,
+  "ownerHeartbeatResetsEscrow": false,
+  "ownerImmediateCancellation": false,
+  "expiredReturnDrops": "1000000",
+  "outsiderExpiryCancellation": true,
+  "peerCount": 0
+}

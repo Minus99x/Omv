@@ -66,3 +66,44 @@ the rotation; the replacement payment delivers exactly 1,000,000 drops.
 See ows-evidence-20261218.json for transaction and validated ledger hashes.
 The arbitrary-key rotation is intentionally successful: this remains
 reduced semantics and is not a canonical OmegaVault recovery policy.
+
+## Independent native escrow counterexample — 2026-12-20
+
+The same verified official rippled 3.1.3 package and existing locked xrpl
+6.0.0 SDK (ISC) run a separate escrow-only experiment, without repeating
+the prior regular-key tests:
+
+```sh
+bash integrations/multichain/xrpl-policy/run-disposable.sh /path/to/rippled_3.1.3-1_amd64.deb escrow
+```
+
+The native [EscrowCreate](https://xrpl.org/docs/references/protocol/transactions/types/escrowcreate)
+and [EscrowFinish](https://xrpl.org/docs/references/protocol/transactions/types/escrowfinish)
+references provide the exact public empty-preimage fixture used here. It
+is deliberately **not** a secret or guardian proof. The standalone
+ledger advances using its official ledger_accept API; close times are
+read from validated ledger headers, not a simulated coordinator clock.
+No runtime overrides, new dependencies, external connections or real funds.
+
+Actual execution exited 0: nine validated successes (including three
+funding transfers) and five native denials, four of which are included
+and validated tec failures. A real owner enrolls a 2-of-3 signer list,
+then creates a fixed-recipient conditional XRP escrow. The node rejects
+early finish and immediate owner cancellation; after a native signed
+owner activity transaction the escrow schedule and recipient remain
+unchanged. At maturity, absent or wrong fulfillment is rejected.
+A distinct, non-enrolled outsider then submits the matching public
+fulfillment alone. The intended recipient actually gains 1,000,000 drops;
+the outsider pays only their own fee. Replay fails. A second escrow
+expires and the outsider's cancel returns 1,000,000 drops to the owner.
+Actual validated ledger/transaction hashes and result codes are in
+[escrow-evidence-20261220.json](escrow-evidence-20261220.json).
+
+This independently confirms native escrow fixes the recipient but
+does not use the source account's enrolled guardian quorum as its
+authorization mechanism, does not reset from signed owner activity and
+does not permit immediate owner cancellation. The expiry path is not
+owner-exclusive. A threshold-held secret would add off-chain trust,
+not native distinct-guardian identity enforcement. Existing signer-list
+rotation evidence and the Phase B BLOCKED classification remain intact.
+No assumption about deployed SmartEscrow, Hooks, testnet or mainnet.
